@@ -1,0 +1,148 @@
+<template name="cardDetalleUsuario">
+    {{#with isElse (getProperty this 'cardOptions') this}}
+		{{> cardDetalleUsuarioStyles options=options}}
+		<div class={{ getCSSClass options.containerClass }}>
+			<div class="user-card-outline">
+				{{#unless instance.subReady}}
+					{{> spinner }}
+				{{else}}
+					{{#if action}}
+						<div class="user-card-edit-button z-depth-2 waves-effect waves-proyecto {{ options.eventClass }}">
+							{{#if options.iconType}}
+								<i class="material-icons user-card-edit-icon">{{ options.iconName }}</i>
+							{{else}}
+								<i class="fa fa-{{ options.iconName }} user-card-edit-icon" aria-hidden="true"></i>
+							{{/if}}
+						</div>
+					{{/if}}
+					<div class="user-card-container z-depth-1">
+						<div class="user-card-icon-id-container">
+							<div class="user-card-icon-container">
+								{{#if options.profileIconType}}
+									<i class="material-icons user-card-icon">{{ options.profileIconName }}</i>
+								{{else}}
+									<i class="fa fa-{{ options.profileIconName }} user-card-icon" aria-hidden="true"></i>
+								{{/if}}
+							</div>
+							<div class="user-card-id-container proyecto-truncate">
+								<span class="user-card-id">{{ getProperty instance.info id }}</span>
+							</div>
+						</div>
+						<div class="user-card-title-subtitle-container ">
+							<div class="user-card-title-container proyecto-truncate">
+								<span class="user-card-title">{{ getProperty instance.info title }}</span>
+							</div>
+							<div class="user-card-subtitle-container proyecto-truncate">
+								<span class="user-card-subtitle">{{ getProperty instance.info subtitle }}</span>
+							</div>
+						</div>
+					</div>
+				{{/unless}}
+			</div>
+		</div>
+    {{/with}}
+</template>
+
+<template name="cardDetalleUsuarioStyles">
+    <style>
+
+        {{options.containerClass}} .user-card-outline{
+            width: 450px;
+            height: 100px;
+            position: relative;
+			margin: 32px;
+        }
+        {{options.containerClass}} .user-card-container{
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            border-radius: 2px;
+        }
+        {{options.containerClass}} .user-card-icon-id-container{
+            width: 33%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        {{options.containerClass}} .user-card-title-subtitle-container{
+            width: 67%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        {{options.containerClass}} .user-card-icon-container{
+            height: 71%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+        }
+        {{options.containerClass}} .user-card-id-container{
+            height: 29%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        {{options.containerClass}} .user-card-title-container{
+            height: 56%;
+            width: 100%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-start;
+            padding-right: 15px;
+        }
+        {{options.containerClass}} .user-card-subtitle-container{
+            height: 44%;
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            padding-right: 15px;
+        }
+        {{options.containerClass}} .user-card-id{
+            font-size: {{options.idFontSize}};
+            font-family: {{options.idFont}};
+            font-weight: {{options.idFontWeight}};
+            color:{{options.idColor}};
+			max-width: 80%;
+        }
+        {{options.containerClass}} .user-card-title{
+            font-size: {{options.titleFontSize}};
+            font-family: {{options.titleFont}};
+            font-weight: {{options.titleFontWeight}};
+            color:{{options.titleColor}};
+        }
+        {{options.containerClass}} .user-card-subtitle{
+            font-size: {{options.subTitleFontSize}};
+            font-family: {{options.subTitleFont}};
+            font-weight: {{options.subTitleFontWeight}};
+            color: {{options.subTitleColor}};
+        }
+        {{options.containerClass}} .user-card-icon{
+            font-size:{{options.profileIconHeight}} ;
+            color: {{options.profileIconColor}};
+        }
+        {{options.containerClass}} .user-card-edit-icon{
+            font-size:{{options.iconHeight}} ;
+            color: {{options.iconColor}};
+        }
+        {{options.containerClass}} .user-card-edit-button{
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            cursor: pointer;
+            background-color: {{options.circleColor}}
+        }
+
+    </style>
+</template>

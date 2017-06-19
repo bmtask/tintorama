@@ -1,0 +1,82 @@
+<template name='catalogoDeportes'>
+
+	<div class='page-title'>DEPORTES</div>
+
+	<div class='search-n-add'>
+		<div>
+			<i class='material-icons'>search</i>
+			<input type='text' placeholder="Buscar" class='search-box js-busqueda-deportes'/>
+		</div>
+		<button class="btn-floating add-deporte"><i class="material-icons">add</i></button>
+	</div>
+
+	<div class='cards2'>
+		<div class='cards'>
+			{{#each deporte in instance.deportes}}
+			<div class='z-depth-1 deporte-card js-deporte-card' rel='{{deporte._id}}'>
+				<div class='circle-card'>
+					<div class='circle'>
+						<i class='medium material-icons' style='color:white;font-size:36px'>directions_run</i>
+					</div>
+				</div>
+				<div class='nombre-card'>{{deporte.nombre}}</div>
+			</div>
+			{{/each}}
+		</div>
+	</div>
+
+	{{>modalAddDeporte parent=instance}}
+
+
+</template>
+
+<template name='modalAddDeporte'>
+	{{>modalStyles}}
+	<div id="addDeporteModal" class="modal">
+
+		<div class="modal-header">
+			Agregar Deporte
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+
+					<div class="modal-input">
+						<div class="modal-input-label">Nombre</div>
+						<input class="modal-input js-nombre-deporte input-bar" type="text" placeholder="Nombre del Deporte">
+					</div>
+					<!-- boton: agregar imagen  y  preview -->
+
+					<div class="file-field input-field">
+						<div class="btn boton-img">
+							<span>Adjuntar Imagen</span>
+							<input type="file" class='js-imagen-agregada' accept="image/jpeg,image/x-png"/>
+						</div>
+					</div>
+
+					<div class='img-preview-box'>
+						<div class='img-preview'>
+							{{#if parent.img.url}}
+							<img src="{{parent.img.url}}"/>
+							{{else}}
+							<i class='material-icons' style='color:#bdbdbd;font-size:80px'>image</i>
+							<!-- <img src='methodresult'/> -->
+							{{/if}}
+						</div>
+					</div>
+
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-deporte-agregar-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-deporte-agregar-accept waves-effect waves-proyecto">
+						AGREGAR
+					</div>
+				</div>
+
+			</div>
+		</form>
+
+	</div>
+</template>

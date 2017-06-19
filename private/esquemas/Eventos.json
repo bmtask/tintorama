@@ -1,0 +1,8 @@
+Eventos{
+"idDeporte":"idDeporte",
+"nombre":"String",
+"neutral":"boolean",
+"anotacion":"Number",
+"imagen":"jpg",
+"generaNotificacion":"boolean"
+}

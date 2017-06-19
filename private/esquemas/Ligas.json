@@ -1,0 +1,8 @@
+"Division"{
+"_id":"_id",
+"nombre":"String",
+"imagen":"imagen",
+"contacto":"String",
+"telefono":"String",
+"idLiga":"idLiga",
+}

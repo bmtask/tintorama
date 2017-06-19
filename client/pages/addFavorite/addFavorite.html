@@ -1,0 +1,101 @@
+<template name="addFavorite">
+  <div class="content-container">
+    {{> Template.dynamic template=instance.templateActual data=instance}}
+  </div>
+</template>
+
+<template name="deporteYliga">
+  {{#each dep in instance.data.deportes}}
+    {{>sportsSticker deporte=dep parent=instance.data}}
+  {{/each}}
+</template>
+
+<template name='sportsSticker'>
+
+  <div class="dep-div-row js-deporte-selector">
+    <div class="dep-div-container">
+      <div class="icon">
+        <img src="{{deporte.image.url}}"/>
+      </div>
+      <div class="title">
+        <span>{{deporte.nombre}}</span>
+      </div>
+    </div>
+
+    <div class="dropdown-icon">
+      <i class='material-icons'>keyboard_arrow_down</i>
+    </div>
+  </div>
+
+  <div class="my-collapsible {{#if instance.openDD}}open-collapsible{{/if}}">
+    {{#each liga in instance.data.parent.ligas (deporte._id)}}
+    {{>ligasSticker liga=liga parent=instance.data.parent}}
+    {{/each}}
+  </div>
+</template>
+
+<template name='ligasSticker'>
+  <div class="liga-row js-liga-selector">
+    <div class="icon">
+      <img src="{{liga.imagen.url}}"/>
+    </div>
+
+    <div class="title">
+      <span>{{liga.nombre}}</span>
+    </div>
+  </div>
+</template>
+
+<template name="divisionYequipo">
+  {{#each division in instance.data.divisiones}}
+    {{>divisionesSticker division=division parent=instance.data}}
+  {{/each}}
+</template>
+
+<template name='divisionesSticker'>
+  <div class="division-row">
+    <div class="icon js-fav-div">
+      {{#if instance.favorite}}
+        <i class='material-icons'>star</i>
+      {{else}}
+        <i class='material-icons'>star_border</i>
+      {{/if}}
+    </div>
+    <div class="title-dd-combo js-division-selector">
+      <div class="title">
+        <span>{{division.nombre}}</span>
+      </div>
+      <div class="dropdown-icon">
+        <i class='material-icons'>keyboard_arrow_down</i>
+      </div>
+    </div>
+  </div>
+
+  <div class="my-collapsible {{#if instance.openDD}}open-collapsible{{/if}}">
+    {{#each equipo in instance.data.parent.equipos (division._id)}}
+      {{>equiposSticker equipo=equipo parent=instance.data.parent}}
+    {{/each}}
+  </div>
+</template>
+
+<template name='equiposSticker'>
+  <div class="team-row">
+    <div class="dep-div-container">
+      <div class="icon">
+        <img src="{{equipo.imagen.url}}"/>
+      </div>
+
+      <div class="title">
+        <span>{{equipo.profile.name}}</span>
+      </div>
+    </div>
+
+    <div class="favorite-icon js-fav-team">
+      {{#if instance.favoriteEq}}
+        <i class='material-icons'>star</i>
+      {{else}}
+        <i class='material-icons'>star_border</i>
+      {{/if}}
+    </div>
+  </div>
+</template>

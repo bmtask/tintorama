@@ -1,0 +1,12 @@
+<!-- CONTENIDO/DISPLAY DE LA PÁGINA -->
+
+<template name="pruebasNinaContent">
+	{{> tabsApp tabs=instance.tabInfo}}
+	
+	<div class="proyecto-btn-container">
+		<button class="js-toast btn waves-effect waves-proyecto proyecto-btn">Toast Trigger</button>
+	</div>
+	<input type="checkbox" class="filled-in checkbox-proyecto" id="filled-in-box" checked="checked" />
+    <label for="filled-in-box">Filled in</label>
+	{{> tabsApp tabs=instance.tab1}}
+</template>

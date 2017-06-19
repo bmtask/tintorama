@@ -1,0 +1,14 @@
+<template name="homeVisor">
+  <div class="contenedor-tabs font-title">
+    {{> tabsApp tabs=instance.tabInfo}}
+  </div>
+
+  <div class="content-container font-title">
+    <div class="contenedor-partidos">
+      {{#each game in instance.partidos}}
+        {{> partido idPartido=game._id}}
+      {{/each}}
+    </div>
+  </div>
+
+</template>

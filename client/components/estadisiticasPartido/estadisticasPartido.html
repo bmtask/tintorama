@@ -1,0 +1,249 @@
+<template name="estadisticasPartido">
+    {{> estadisticasPartidoStyles}}
+    <div class="estadisticas-container ">
+        <div class="estadisticas-header"><span>ESTADÍSTICAS</span></div>
+        <div class="equipos-container">
+            <div class="equipo home">
+                <div class="imagen ">
+                    <img src={{instance.equipoCasa.get.imagen}} alt="" />
+                </div>
+                <div class="nombre proyecto-truncate">
+                    <span>{{instance.equipoCasa.get.nombre}}</span>
+                </div>
+            </div>
+            <div class="equipo away inverted">
+                <div class="imagen">
+                    <img src={{instance.equipoVisita.get.imagen}} alt="" />
+                </div>
+                <div class="nombre proyecto-truncate">
+                    <span>{{instance.equipoVisita.get.nombre}}</span>
+                </div>
+            </div>
+        </div>
+        {{#each evento in instance.estadisticas.get}}
+            <div class="estadistica">
+                <div class="cuenta home">
+                    <span>{{evento.home}}</span>
+                </div>
+                <div class="evento proyecto-truncate">
+                    <span>{{evento.evento}}</span>
+                </div>
+                <div class="cuenta away">
+                    <span>{{evento.away}}</span>
+                </div>
+            </div>
+        {{/each}}
+    </div>
+</template>
+
+<template name="estadisticasPartidoStyles">
+    <style>
+        .estadisticas-container{
+            width: 100%;
+            height: 100%;
+            color: white;
+            font-family: 'Roboto Condensed', sans-serif;
+        }
+        .estadisticas-container>
+        .estadisticas-header{
+            height: 32px;
+            width: 100%;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            background-color: #21282E;
+            margin-bottom: 2px;
+            font-size: 18px;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+        .estadisticas-container>
+        .equipos-container{
+            width: 100%;
+            height: 32px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            background-color: #21282e;
+            margin-bottom: 2px;
+            padding: 0 16px;
+            font-size: 10px;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+        .estadisticas-container .equipos-container>
+        .equipo{
+            height: 100%;
+            width: 50%;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            -webkit-box-pack: start;
+                -ms-flex-pack: start;
+                    justify-content: flex-start;
+        }
+        .estadisticas-container .equipos-container>
+        .equipo.away{
+            -webkit-box-orient: horizontal;
+            -webkit-box-direction: reverse;
+                -ms-flex-direction: row-reverse;
+                    flex-direction: row-reverse;
+        }
+        .estadisticas-container .equipo>
+        .imagen{
+            max-width: 30%;
+            height: 24px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+        .estadisticas-container .equipo.home>
+        .imagen{
+            margin-right: 10px;
+        }
+        .estadisticas-container .equipo.away>
+        .imagen{
+            margin-left: 10px;
+        }
+        .estadisticas-container .imagen>
+        img{
+            height: 100%;
+            width: auto;
+            -o-object-fit: contain;
+               object-fit: contain;
+        }
+        .estadisticas-container .equipo>
+        .nombre{
+            max-width: 60%;
+            height: 100%;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+        }
+        .estadisticas-container .nombre>
+        span{
+            font-size: 10px;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+        .estadisticas-container>
+        .estadistica{
+            height: 24px;
+            width: 100%;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            margin-bottom: 1px;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+        .estadisticas-container>
+        .estadistica:nth-child(odd){
+            background-color: #2b333b
+        }
+        .estadisticas-container>
+        .estadistica:nth-child(even){
+            background-color: #21282e
+        }
+        .estadisticas-container .estadistica>
+        .cuenta{
+            width: calc(100%/3);
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            font-size: 10px;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+        }
+        .estadisticas-container .estadistica>
+        .evento{
+            width: calc(100%/3);
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            font-size: 11px;
+            font-weight: lighter;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+        .estadisticas-container>
+        .end-div{
+            background-color: #2a3239;
+            height: 0;
+            width: 100%;
+            -webkit-transition: all .8s ease-in-out;
+                    transition: all .8s ease-in-out;
+        }
+		
+        @media only screen and (min-width:600px) {
+            .estadisticas-container>
+            .estadisticas-header{
+                height: 48px;
+				background-color: #2A3239;
+            }
+            .estadisticas-container>
+            .equipos-container{
+                height: 48px;
+                padding: 0 33px;
+				background-color: #2A3239;
+            }
+            .estadisticas-container .equipo>
+            .imagen{
+                height: 35px;
+            }
+            .estadisticas-container .nombre>
+            span{
+                font-size: 12px;
+            }
+            .estadisticas-container>
+            .estadistica{
+                height: 40px;
+            }
+            .estadisticas-container .estadistica>
+            .cuenta{
+                font-size: 14px;
+            }
+            .estadisticas-container .estadistica>
+            .evento{
+                font-size: 16px;
+            }
+            .estadisticas-container>
+            .estadistica:nth-child(odd){
+                background-color: #2a3239
+            }
+            .estadisticas-container>
+            .estadistica:nth-child(even){
+                background-color: #353d45
+            }
+        }
+    </style>
+</template>

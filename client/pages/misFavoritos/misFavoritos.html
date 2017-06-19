@@ -1,0 +1,43 @@
+<template name="misFavoritos">
+  <div class="content-container">
+
+    <div class="title-container">
+        <i class="fa fa-star"></i>
+        <span class="titulos">Mis Equipos</span>
+    </div>
+    <div class="varied-container">
+        <div class="favorites-container ">
+          {{#each equipo in instance.equipos}}
+            {{> favSticker info=equipo data=instance}}
+          {{/each}}
+        </div>
+    </div>
+
+    <div class="title-container">
+        <i class="fa fa-star"></i>
+        <span class="titulos">Mis Divisiones</span>
+    </div>
+    <div class="varied-container">
+        <div class="favorites-container ">
+          {{#each division in instance.divisiones}}
+            {{> favSticker info=division data=instance}}
+          {{/each}}
+        </div>
+
+    </div>
+
+    <div class="boton-container">
+      <a class="btn-floating waves-effect waves-light js-add-favorite add-favorite-btn"><i class="material-icons">add</i></a>
+    </div>
+
+  </div>
+</template>
+
+<template name="favSticker">
+  <div class="fav-content js-click-fav">
+    <img src="{{info.imagen.url}}"/>
+    <div class="title proyecto-truncate">
+      <span>{{info.profile.name}}</span>
+    </div>
+  </div>
+</template>

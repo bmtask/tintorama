@@ -1,0 +1,53 @@
+"usuarios (rol=admin)"
+{
+"_id":"_id",
+"profile":{"name":"String","email":"email
+"},
+"roles":["admin"],
+"bloqueado":"boolean"
+}
+
+"usuarios (rol=liga)"
+{
+"_id":"_id",
+"profile":{"name":"String","email":"email
+"},
+"roles":["liga"],
+"idDeporte":"idDeporte",
+"bloqueado":"boolean"
+
+}
+
+"usuarios (rol=equipo)"
+{
+"_id":"_id",
+"profile":{"name":"String","email":"email
+"},
+"roles":["equipo"],
+"idDivision":"idDivision",
+"imagen":"imagen", "//Logo del equipo"
+"bloqueado":"boolean",
+}
+
+"usuarios (rol=visor)"
+{
+"_id":"_id",
+"profile":{"name":"String","email":"email
+"},
+"roles":["visor"],
+"idLiga":"idLiga",
+"bloqueado":"boolean"
+}
+
+"usuarios (rol=usuario)"
+{
+"_id":"_id",
+"profile":{"name":"String","email":"email
+"},
+"roles":["usuario"],
+"bloqueado":"boolean",
+"favoritos":{
+        "Divisiones":["idDivision"],
+        "Equipos":["idEquipo"]
+    }
+}

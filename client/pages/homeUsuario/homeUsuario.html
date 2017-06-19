@@ -1,0 +1,96 @@
+<template name="homeUsuario">
+	<div class="home-tabs">
+		{{> tabsApp tabs=instance.tabInfo}}
+	</div>
+	<div class="content-container">
+		{{> Template.dynamic template=instance.selectedTab data=instance}}
+	</div>
+</template>
+
+<template name="partidosUsuario">
+	{{> partidosUsuarioStyles}}
+	<div class="partidos-container font-title">
+		{{#if instance.loading.get}}
+			{{> spinner}}
+		{{else}}
+			{{#if instance.partidosFavoritos.get}}
+				<div class="red-divisor-container">
+					<div class="red-divisor-title">
+						<div class="icon">
+							<i class="fa fa-star" aria-hidden="true"></i>
+						</div>
+						<div class="text"><span>Favoritos</span></div>
+					</div>
+				</div>
+				{{#each favorito in instance.partidosFavoritos.get}}
+					{{> favoritosSection favorito=favorito parent=instance}}
+				{{/each}}
+			{{/if}}
+			<div class="red-divisor-container">
+				<div class="red-divisor-title">
+					<div class="icon">
+						<i class="material-icons">timer</i>
+					</div>
+					<div class="text">
+						<span>Próximos</span>
+					</div>
+				</div>
+			</div>
+			{{#each division in instance.partidosProximos.get}}
+				{{#if (instance.getPartidosDivision division.divisionId)}}
+					{{> proximosSection division=division parent=instance}}
+				{{/if}}
+			{{/each}}
+		{{/if}}
+	</div>
+</template>
+
+<template name="favoritosSection">
+	{{#if (parent.getPartidosDivision favorito.divisionId)}}
+		<div class="match-divisor-container {{#if favorito.equipo}} js-goto-equipo {{else}} js-goto-division {{/if}}">
+			<div class="title">
+				<span>{{favorito.deporte}} - {{favorito.liga}} - {{favorito.division}}{{#if favorito.equipo}} - {{favorito.equipo}}{{/if}}</span>
+			</div>
+			<div class="go-to">
+				<span>Ver todo ></span>
+			</div>
+		</div>
+		{{#if favorito.equipoId}}
+			{{#each partidoId in parent.getPartidosEquipo favorito.equipoId}}
+				{{> partido idPartido=partidoId}}
+			{{/each}}
+		{{else}}
+			{{#each partidoId in parent.getPartidosDivision favorito.divisionId}}
+				{{> partido idPartido=partidoId}}
+			{{/each}}
+		{{/if}}
+	{{/if}}
+</template>
+
+<template name="proximosSection">
+	<div class="match-divisor-container js-goto-division">
+		<div class="title">
+			<span>{{division.deporte}} - {{division.liga}} - {{division.division}}</span>
+		</div>
+		<div class="go-to">
+			<span>Ver todo ></span>
+		</div>
+	</div>
+	{{#each partidoId in parent.getPartidosDivision division.divisionId}}
+		{{> partido idPartido=partidoId}}
+	{{/each}}
+</template>
+
+<template name="noticiasUsuario">
+	<div class="noticias-container">
+		{{> blogContent reactVarName='filter' parent=instance}}
+	</div>
+</template>
+
+<template name="deportesUsuario">
+	<div class="stickers-container">
+		{{#each deporte in instance.data.deportes}}
+			{{> sticker info=deporte selector="js-deporte-selector"}}
+		{{/each}}
+	</div>
+</template>

@@ -1,0 +1,250 @@
+<template name="partidoEnCurso">
+	{{#unless instance.subReady}}
+		{{> spinner }}
+	{{else}}
+		<div class="js-partido-en-curso-selector"></div>
+		{{#if instance.eventsLayer.get}}
+			{{> eventsLayer parent=instance}}
+		{{/if}}
+		{{> partidoEnCursoStyles parent=instance}}
+		<div class="partido-en-curso-container">
+			<div class="partido-scoreboard font-title color-text-app">
+				<div class="liga app-card-bg">
+					<span>{{ instance.info.liga.nombre }}</span>
+				</div>
+				<div class="equipos-badge app-card-bg">
+					<div class="equipo home">
+						<div class="escudo">
+							<img src={{ instance.info.equipoHome.imagen.secure_url }} alt="Equipo Casa" />
+						</div>
+						<div class="marcador">
+							<span>{{ instance.getScore instance.info.equipoHome._id }}</span>
+						</div>
+					</div>
+					<div class="vs">
+						<span>vs</span>
+					</div>
+					<div class="equipo away">
+						<div class="escudo">
+							<img src={{ instance.info.equipoAway.imagen.secure_url }} alt="Equipo Visitante" />
+						</div>
+						<div class="marcador">
+							<span>{{ instance.getScore instance.info.equipoAway._id }}</span>
+						</div>
+					</div>
+				</div>
+				<div class="equipos-name app-card-bg">
+					<div class="equipo-cont home">
+						<div class="equipo proyecto-truncate">
+							<span>{{ instance.info.equipoHome.profile.name }}</span>
+						</div>
+					</div>
+					<div class="equipo-cont away">
+						<div class="equipo proyecto-truncate">
+							<span>{{ instance.info.equipoAway.profile.name }}</span>
+						</div>
+					</div>
+				</div>
+				<div class="partido-info">
+					<div class="partido-horario">
+						<div class="partido-fecha app-card-bg proyecto-truncate">
+							<span>{{ getMoment instance.info.fechaPartido "dddd, D [de] MMMM" }}</span>
+						</div>
+						<div class="partido-hora app-card-bg proyecto-truncate">
+							<span>{{ getMoment instance.info.fechaPartido "H:mmA" }}</span>
+						</div>
+					</div>
+					<div class="partido-lugar app-card-bg proyecto-truncate">
+						<span>{{ instance.info.lugar }}</span>
+					</div>
+				</div>
+			</div>
+			<div class="dynamic-container font-title">
+				{{> Template.dynamic template=instance.page.get data=instance }}
+			</div>
+		</div>
+	{{/unless}}
+</template>
+
+<template name="partidoTimeline">
+	<div class="template-title">
+		<span>Línea del Tiempo</span>
+	</div>
+	<div class="resumen-navigation z-depth-2 left js-goto-summary waves-effect waves-proyecto">
+		<i class="material-icons">description</i>
+	</div>
+	<div class="resumen-navigation z-depth-2 right js-goto-crono waves-effect waves-proyecto">
+		<i class="material-icons">view_list</i>
+	</div>
+	{{#unless isEquals this.info.estado 2}}
+		<div class="resumen-navigation z-depth-2 bottom inverted js-new-event waves-effect waves-proyecto">
+			<i class="material-icons">add</i>
+		</div>
+	{{/unless}}
+	<div class="space-need"></div>
+	<div class="scrollable-envelope">
+		{{> eventsTimeline idPartido=(routeParam "idPartido")}}
+	</div>
+</template>
+
+<template name="partidoResumen">
+	<div class="template-title">
+		<span>Resumen</span>
+	</div>
+	<div class="resumen-navigation z-depth-2 right js-goto-timeline waves-effect waves-proyecto">
+		<i class="material-icons">timeline</i>
+	</div>
+	<div class="resumen-navigation z-depth-2 bottom inverted js-edit-summary waves-effect waves-proyecto">
+		<i class="material-icons">edit</i>
+	</div>
+	<div class="scrollable-envelope">
+		<div class="partido-resumen">
+			{{#unless this.info.resumen}}
+				<span>No se cuenta con ningún resumen actualmente.</span>
+			{{else}}
+				{{{ this.info.resumen }}}
+			{{/unless}}
+		</div>
+	</div>
+</template>
+
+<template name="partidoCrono">
+	<div class="template-title">
+		<span>Cronología</span>
+	</div>
+	<div class="resumen-navigation z-depth-2 left js-goto-timeline waves-effect waves-proyecto">
+		<i class="material-icons">timeline</i>
+	</div>
+	{{#unless isEquals this.info.estado 2}}
+		<div class="resumen-navigation z-depth-2 bottom inverted js-new-event waves-effect waves-proyecto">
+			<i class="material-icons">add</i>
+		</div>
+	{{/unless}}
+	<div class="scrollable-envelope">
+		{{> eventsCrono idPartido=(routeParam "idPartido")}}
+	</div>
+</template>
+
+<template name="eventsLayer">
+	<div class="js-events-layer-selector"></div>
+	{{> eventsLayerStyles}}
+	<div class="black-overlay"></div>
+	<div class="events-layer-container font-title">
+		{{> Template.dynamic template=instance.newEventPage.get data=parent }}
+	</div>
+</template>
+
+<template name="eventsAll">
+	<div class="events-dynamic-container">
+		{{#unless isEquals this.info.estado 2}}
+			{{#if isEquals this.info.estado 0}}
+				{{> eventDeporteButton inicio=true}}
+			{{/if}}
+			{{#if isEquals this.info.estado 1}}
+				{{#each evento in this.eventos}}
+					{{> eventDeporteButton evento=evento}}
+				{{/each}}
+			{{/if}}
+			{{#if isEquals this.info.estado 1}}
+				{{> eventDeporteButton fin=true}}
+			{{/if}}
+		{{else}}
+			<span>El partido ha concluido, no se pueden agregar más eventos.</span>
+		{{/unless}}
+	</div>
+	{{> eventExit }}
+</template>
+
+<template name="teamSelector">
+	<div class="events-dynamic-container">
+		{{> teamSelectButton equipo=this.info.equipoHome}}
+		{{> teamSelectButton equipo=this.info.equipoAway}}
+	</div>
+	{{> eventExit }}
+</template>
+
+<template name="eventExit">
+	<div class="z-depth-2 exit waves-effect waves-proyecto js-event-exit">
+		<i class="material-icons">close</i>
+	</div>
+</template>
+
+<template name="eventDescription">
+	{{> eventDescriptionStyles}}
+	<div class="event-time-container">
+		<div class="title">
+			<span>Tiempo Marcación (minutos):</span>
+		</div>
+		<div class="time-marker">
+			<div class="icon-timer">
+				<i class="material-icons">timer</i>
+			</div>
+			<input class="materialize-input js-tiempo-evento" placeholder="00' + 0'" />
+		</div>
+	</div>
+	<div class="event-description-container">
+		<div class="title">
+			<span>Redacción del Evento</span>
+		</div>
+		<textarea name="Redaccion" class="materialize-textarea js-redaccion-evento" placeholder="Resumen o descripción del detalle del evento. (Opcional)"></textarea>
+	</div>
+	<div class="z-depth-2 finish-event js-create-event waves-effect waves-proyecto">
+		<i class="material-icons">arrow_forward</i>
+	</div>
+	{{> eventExit }}
+</template>
+
+<template name="matchSummary">
+	{{> eventDescriptionStyles}}
+	<div class="event-description-container">
+		<div class="title">
+			<span>Resumen del Partido</span>
+		</div>
+		<textarea name="Resumen" class="materialize-textarea js-resumen-partido" placeholder="Resumen o descripción del partido."></textarea>
+	</div>
+	<div class="z-depth-2 finish-event js-done-edit-summary waves-effect waves-proyecto">
+		<i class="material-icons">arrow_forward</i>
+	</div>
+	{{> eventExit }}
+</template>
+
+<template name="eventDeporteButton">
+	{{> eventDeporteButtonStyles}}
+	<div class="event-button-container {{#unless or inicio fin}}js-select-evento{{else}}{{#if inicio}}js-evento-inicio{{/if}}{{#if fin}}js-evento-fin{{/if}}{{/unless}}">
+		<div class="outside-title proyecto-truncate">
+			{{#unless or inicio fin}}
+				<span>{{ evento.displayName }}</span>
+			{{else}}
+				{{#if inicio}}
+					<span>Inicio del Partido</span>
+				{{/if}}
+				{{#if fin}}
+					<span>Fin del Partido</span>
+				{{/if}}
+			{{/unless}}
+		</div>
+		<div class="button-outline waves-effect waves-proyecto-2">
+			<div class="icon">
+				{{#unless or inicio fin}}
+					<img src={{ evento.imagen.secure_url }} alt="Imagen Evento" />
+				{{else}}
+					<img src="/Escudos/badge1.png" alt="Imagen Evento" />
+				{{/unless}}
+			</div>
+		</div>
+	</div>
+</template>
+
+<template name="teamSelectButton">
+	{{> teamSelectButtonStyles}}
+	<div class="team-button-container js-select-team">
+		<div class="outside-title proyecto-truncate">
+			<span>{{ equipo.profile.name }}</span>
+		</div>
+		<div class="button-outline waves-effect waves-proyecto-2">
+			<div class="icon">
+				<img src={{ equipo.imagen.secure_url }} alt="Imagen Equipo" />
+			</div>
+		</div>
+	</div>
+</template>

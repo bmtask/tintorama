@@ -1,0 +1,25 @@
+<template name="componentsPrueba">
+    <div class="container center" style="padding-top:10%; display:flex; align-items:center;justify-content:center">
+        <div class="cardUser1">
+            {{!-- mandar titulo subtituloe e id como info a desplegar; action para escoger si es que la tarjeta tendra boton o accion; options para enviar la configuracion generada --}}
+            {{> cardDetalleUsuario title='Mr Fuckin Droid ' subtitle='an_droid@gmail.com' id='ANDR01D' action=true options=instance.cardUserOptions.get}}
+        </div>
+    </div>
+    <div class="container center" style="padding-top:10%; display:flex; align-items:center;justify-content:center">
+        <div class="cardDetalle1">
+            {{!-- mandar imagen titulo y subtitulo como info a desplegar; solo enviar imagen y titulo o titulo y subtitulo, nunca los tres; options para enviar la configuracion generada --}}
+            {{> cardDetallePerfil image='/logos/clickngo01.png' title='Titulo' subtitle=''  icon=true options=instance.cardPerfilOptions.get}}
+        </div>
+    </div>
+    <div class="container center" style="padding-top:10%; display:flex; flex-direction:row; justify-content:space-around;">
+        <div class="card1class">
+            {{!-- mandar titulo subtituloe como info a desplegar;id es selector que se aplica en rel a la tarjeta; puedes o no enviar subtitle; options para enviar la configuracion generada --}}
+            {{> cardIconTitulo options=instance.card1Options.get title='Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem IpsumLorem Ipsum' subtitle='Ipsum Lorem ' id='a00918868' }}
+            {{> cardIconTitulo options=instance.card1Options.get title='Lorem Ipsum Lorem ' subtitle='' id='a00918868' }}
+        </div>
+        <div class="card2class">
+            {{> cardIconTitulo options=instance.card2Options.get title='Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem IpsumLorem Ipsum' subtitle=' Ipsum Lorem IpsumLorem Ipsum' id='a00918868' }}
+            {{> cardIconTitulo options=instance.card2Options.get title='Lorem Ipsum Lorem Ipsum Lorem Ipsum Lorem IpsumLorem Ipsum' subtitle='' id='a00918868' }}
+        </div>
+    </div>
+</template>

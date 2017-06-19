@@ -1,0 +1,47 @@
+<template name="blogContent">
+	{{> blogStyles}}
+	<div class="row js-blog-content">
+		{{#each post in instance.noticias.get}}
+			<div class="js-blog-post agr-blog-post col s12 m6 l3" id="{{ post._id }}">
+				<div class="blog-title proyecto-truncate app-card-bg font-title">
+					<span>{{ post.titulo }}</span>
+				</div>
+				<div class="blog-subtitle proyecto-truncate app-card-bg font-title">
+					<span>{{post.subtitleString}}</span>
+				</div>
+				<div class="blog-img ">
+					{{#if post.image}}
+						<img src="{{ post.image.secure_url }}" />
+					{{else}}
+						<img src="/logos/placeHolder-1.jpg" />
+					{{/if}}
+				</div>
+				<div class="blog-time-summary app-card-bg">
+					<div class="time proyecto-truncate font-title">
+						<span>{{post.fechaFormateada}}</span>
+					</div>
+					<div class="summary">
+						<span>{{{post.resumen}}}</span>
+					</div>
+				</div>
+			</div>
+		{{/each}}
+		<div class="js-blog-loading font-title">
+			{{#if instance.subscriptionsReady}}
+				{{#if instance.morePosts.get}}
+					<div class="js-blog-load agr-blog-post agr-blog-load col s12">
+						<p>Cargar más publicaciones</p>
+					</div>
+				{{else}}
+					<div class="agr-blog-post agr-blog-load col no-interaction s12">
+						<p>No hay más publicaciones por el momento.</p>
+					</div>
+				{{/if}}
+			{{else}}
+				<div class="agr-blog-post agr-blog-load no-interaction col s12">
+					<p>{{> spinner }}</p>
+				</div>
+			{{/if}}
+		</div>
+	</div>
+</template>

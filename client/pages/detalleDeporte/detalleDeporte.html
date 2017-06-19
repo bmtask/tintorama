@@ -1,0 +1,495 @@
+<template name="detalleDeporte">
+<div class='dDContainer'>
+
+  <div class='info-deporte'>
+    {{> cardDetallePerfil image="image.secure_url" title="nombre" collection="Deportes" id=(getProperty instance.idDeporte "idDeporte") icon=true options=instance.infoDeporteSettings}}
+  </div>
+
+  <div class='tabs-eventos'>
+    <div class='row'>
+      <ul class='tabs'>
+        <li class='tab'><a class='active' href='#eventos'>Eventos</a></li>
+        <li class='tab'><a href='#juegos-especiales'>Juegos Especiales</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="eventos" class="tabContentContain">
+   {{> tabularTable table='eventos' tabularOptions=instance.tableEventos id="tableEventos" selector=(concatObject (instance.verificador))}}
+  </div>
+
+  <div id="juegos-especiales">
+   {{> tabularTable table='juegosEspeciales' tabularOptions=instance.tableJE id="tableJE" selector=(concatObject (instance.verificador))}}
+  </div>
+
+  {{> modalDeporteUpdate parent=instance}}
+  {{> modalAddJuegoEspecial parent=instance}}
+  {{> modalEditJuegoEspecial parent=instance}}
+  {{> modalAddEvento parent=instance}}
+  {{> modalEditEvento parent=instance evento=instance.selectedEvento}}
+  {{> modalBloquearJuegoEspecial evento=instance.selectedEvento}}
+  {{> modalBloquearEvento evento=instance.selectedEvento}}
+
+
+</div>
+</template>
+
+<template name="modalDeporteUpdate">
+  {{>modalStyles}}
+  <div id="updateDeporteModal" class="modal">
+
+    <div class="modal-header">
+        Editar Deporte
+    </div>
+    <form class="js-update-deporte-form">
+      <div class="modal-form">
+          {{#if parent.updating}}
+          {{> spinner}}
+          {{/if}}
+        <div class="modal-container">
+          <div class="modal-input">
+            <div class="modal-input-label">Nombre</div>
+            <input class="modal-input js-nombre-deporte input-bar " type="text" value="{{parent.deporteActual.nombre}}">
+          </div>
+
+          <div class="file-field input-field">
+            <div class="btn boton-img">
+              <span>Adjuntar Imagen</span>
+              <input type="file" class='js-imagen-agregada ' accept="image/jpeg,image/x-png"/>
+            </div>
+          </div>
+
+          <div class='img-preview-box'>
+            <div class='img-preview'>
+              {{#if parent.img.url}}
+              <img src="{{parent.img.url}}"/>
+              {{else}}
+              <img src="{{parent.deporteActual.image.url}}"/>
+              {{/if}}
+            </div>
+          </div>
+        </div>
+          <div class="modal-actions">
+            <div class="modal-cancel js-deporte-editar-cancel waves-effect waves-proyecto">
+                    CANCELAR
+            </div>
+            <div class="modal-confirm {{#unless parent.updating}}js-deporte-editar-accept waves-effect waves-proyecto{{/unless}} ">
+                {{#if parent.updating}}
+                    CARGANDO...
+                {{else}}
+                    GUARDAR CAMBIOS
+                {{/if}}
+            </div>
+          </div>
+      </div>
+    </form>
+
+  </div>
+</template>
+
+<template name='modalAddJuegoEspecial'>
+  {{>modalStyles}}
+  <div id="addJuegoEspecial" class="modal">
+
+    <div class="modal-header">
+        Agregar Juego Especial
+    </div>
+    <form class="js-add-juegoEspecial-form">
+      <div class="modal-form">
+        {{#if parent.updating}}
+        {{> spinner}}
+        {{/if}}
+        <div class="modal-container">
+          <div class="modal-input">
+            <div class="modal-input-label">Nombre</div>
+            <input class="modal-input js-nombre-juegoEspecial input-bar " type="text" placeholder="Nombre del Juego Especial">
+          </div>
+
+        </div>
+          <div class="modal-actions">
+            <div class="modal-cancel js-juegoEspecial-add-cancel waves-effect waves-proyecto">
+                    CANCELAR
+            </div>
+            <div class="modal-confirm {{#unless parent.updating}}js-juegoEspecial-add-accept waves-effect waves-proyecto{{/unless}} ">
+                {{#if parent.updating}}
+                    CARGANDO...
+                {{else}}
+                    CREAR JUEGO ESPECIAL
+                {{/if}}
+            </div>
+          </div>
+      </div>
+    </form>
+
+  </div>
+</template>
+
+<template name='modalEditJuegoEspecial'>
+  {{>modalStyles}}
+  <div id="editJuegoEspecial" class="modal">
+
+    <div class="modal-header">
+        Editar Juego Especial
+    </div>
+    <form class="js-edit-juegoEspecial-form">
+      <div class="modal-form">
+        {{#if parent.updating}}
+        {{> spinner}}
+        {{/if}}
+        <div class="modal-container">
+          <div class="modal-input">
+            <div class="modal-input-label">Nombre</div>
+            <input class="modal-input js-nombre-edit-juegoEspecial input-bar " type="text">
+          </div>
+        </div>
+
+          <div class="modal-actions">
+            <div class="modal-cancel js-juegoEspecial-edit-cancel waves-effect waves-proyecto">
+                    CANCELAR
+            </div>
+            <div class="modal-confirm {{#unless parent.updating}}js-juegoEspecial-edit-accept waves-effect waves-proyecto{{/unless}} ">
+                {{#if parent.updating}}
+                    CARGANDO...
+                {{else}}
+                    GUARDAR CAMBIOS
+                {{/if}}
+            </div>
+          </div>
+      </div>
+    </form>
+
+  </div>
+</template>
+
+<template name='modalAddEvento'>
+  {{>modalStyles}}
+  <div id="addEvento" class="modal width-override">
+  <!-- HEADER -->
+    <div class="modal-header">
+        Agregar Evento
+    </div>
+  <!-- INICIO DE FORM -->
+    <form class="js-add-evento-form" action='#'>
+      <div class="modal-form">
+        {{#if parent.updating}}
+        {{> spinner}}
+        {{/if}}
+  <!-- CONTENIDO DEL FORM   -->
+        <div class="modal-container2">
+  <!-- MITAD IZQUIERDA DEL FORM -->
+          <div class='modal-left-half'>
+  <!-- NOMBRE DEL EVENTO -->
+            <div class="modal-input">
+              <div class="modal-input-label">Nombre Identificador</div>
+              <input class="modal-input js-nombre-add-evento input-bar " type="text" placeholder="Nombre del Evento">
+            </div>
+  <!-- TITULO EN PANTALLA -->
+            <div class="modal-input">
+              <div class="modal-input-label">Título en Pantalla</div>
+              <input class="modal-input js-tituloPantalla-add-evento input-bar " type="text" placeholder="Título en Pantalla de Aplicación">
+            </div>
+  <!-- EVENTOS (CHECKBOX) -->
+            <div class='modal-input eventos-block'>
+              <div class="modal-input-label evento-neutral">
+                <span>Evento Neutral</span>
+                <form action='#'>
+                  <p>
+                    <input type="checkbox" class="filled-in js-checkbox-eventoN-addE checkbox-evento" id="addEventCB"/>
+                    <label for="addEventCB"></label>
+                  </p>
+                </form>
+              </div>
+
+              <div class='modal-input-label evento-neutral'>
+                <span>Fin de Periodo</span>
+                <form action='#'>
+                  <p>
+                    <input type="checkbox" class="filled-in js-checkbox-endTimeline-addE checkbox-evento" id="addEndTimeline" />
+                    <label for="addEndTimeline"></label>
+                  </p>
+                </form>
+              </div>
+            </div>
+  <!-- ES ANOTACION(SLIDER) -->
+            <div class='modal-input'>
+              <div class="modal-input-label switch-anotacion">
+                <span>¿Es Anotación?</span>
+                <div class="switch">
+                  <label>
+                    No
+                    <input type="checkbox" class="js-anotacion-addE">
+                    <span class="lever"></span>
+                    Sí
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+  <!-- MITAD DERECHA DEL FORM -->
+          <div class="modal-right-half">
+  <!-- IMAGE PREVIEW -->
+            <div class="file-field input-field">
+              <div class="btn boton-img">
+                <span>Adjuntar Imagen</span>
+                <input type="file" class='js-imagen-agregada-evento' accept="image/jpeg,image/x-png"/>
+              </div>
+            </div>
+
+            <div class='img-preview-evento'>
+              {{#if parent.img.url}}
+              <img src="{{parent.img.url}}"/>
+              {{else}}
+              <i class='material-icons' style='color:#bdbdbd;font-size:80px'>image</i>
+              {{/if}}
+            </div>
+  <!-- COLOR PALETTE -->
+            <div class="color-picker-container font-title">
+              	<span>Color del Evento</span>
+        			<div class="proyecto-color-container" >
+        				<input type='text' class="proyecto-color-picker-add "/>
+        			</div>
+            </div>
+  <!-- PUNTUACIÓN(BUTTONS) -->
+            <div class='modal-input'>
+              <div class="modal-input-label puntuacion">
+                <span>Puntuación</span>
+                <div class='score-buttons-container'>
+                  <i class="material-icons js-minus-score-addE" style='cursor:pointer'>remove_circle_outline</i>
+                  <span class='color-puntuacion'>{{parent.tempScore.valor}}</span>
+                  <i class="material-icons js-add-score-addE" style='cursor:pointer'>add_circle_outline</i>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+  <!-- ACCEPT Y CANCEL -->
+        <div class="modal-actions">
+          <div class="modal-cancel js-evento-add-cancel waves-effect waves-proyecto">
+                  CANCELAR
+          </div>
+          <div class="modal-confirm {{#unless parent.updating}}js-evento-add-accept waves-effect waves-proyecto{{/unless}} ">
+              {{#if parent.updating}}
+                  CARGANDO...
+              {{else}}
+                  CREAR EVENTO
+              {{/if}}
+          </div>
+        </div>
+
+      </div>
+    </form>
+
+  </div>
+</template>
+
+<template name='modalEditEvento'>
+  {{>modalStyles}}
+  <div id="editEvento" class="modal width-override">
+  <!-- HEADER -->
+    <div class="modal-header">
+        Editar Evento
+    </div>
+  <!-- INICIO DE FORM -->
+    <form class="js-edit-evento-form" action='#'>
+      <div class="modal-form">
+        {{#if parent.updating}}
+        {{> spinner}}
+        {{/if}}
+  <!-- CONTENIDO DEL FORM   -->
+        <div class="modal-container2">
+  <!-- MITAD IZQUIERDA DEL FORM -->
+          <div class='modal-left-half'>
+  <!-- NOMBRE DEL EVENTO -->
+            <div class="modal-input">
+              <div class="modal-input-label">Nombre Identificador</div>
+              <input class="modal-input js-nombre-edit-evento input-bar " type="text" placeholder="Nombre del Evento" value="{{evento.nombre}}">
+            </div>
+  <!-- TITULO EN PANTALLA -->
+            <div class="modal-input">
+              <div class="modal-input-label">Título en Pantalla</div>
+              <input class="modal-input js-tituloPantalla-edit-evento input-bar " type="text" placeholder="Título en Pantalla de Aplicación" value="{{evento.displayName}}">
+            </div>
+  <!-- EVENTOS (CHECKBOX) -->
+            <div class='modal-input eventos-block'>
+              <div class="modal-input-label evento-neutral">
+                <span>Evento Neutral</span>
+                <form action='#'>
+                  <p>
+                    <input type="checkbox" class="filled-in js-checkbox-eventoN-editE checkbox-evento" id="editEventCB"/>
+                    <label for="editEventCB"></label>
+                  </p>
+                </form>
+              </div>
+
+              <div class='modal-input-label evento-neutral'>
+                <span>Fin de Periodo</span>
+                <form action='#'>
+                  <p>
+                    <input type="checkbox" class="filled-in js-checkbox-endTimeline-editE checkbox-evento" id="editEndTimeline" />
+                    <label for="editEndTimeline"></label>
+                  </p>
+                </form>
+              </div>
+            </div>
+  <!-- ES ANOTACION(SLIDER) -->
+            <div class='modal-input'>
+              <div class="modal-input-label switch-anotacion">
+                <span>¿Es Anotación?</span>
+                <div class="switch">
+                  <label>
+                    No
+                    <input type="checkbox" class="js-anotacion-editE" checked="{{evento.anotacion}}">
+                    <span class="lever"></span>
+                    Sí
+                  </label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+  <!-- MITAD DERECHA DEL FORM -->
+          <div class="modal-right-half">
+  <!-- IMAGE PREVIEW -->
+            <div class="file-field input-field">
+              <div class="btn boton-img">
+                <span>Adjuntar Imagen</span>
+                <input type="file" class='js-imagen-agregada-evento-edit' accept="image/jpeg,image/x-png"/>
+              </div>
+            </div>
+
+            <div class='img-preview-evento'>
+              {{#if parent.img.url}}
+              <img src="{{parent.img.url}}"/>
+              {{else}}
+              <img src="{{evento.image.url}}"/>
+              {{/if}}
+            </div>
+  <!-- COLOR PALETTE -->
+            <div class="color-picker-container">
+              Color del Evento
+              <div class="proyecto-color-container" >
+                <input type='text' class="proyecto-color-picker-edit"/>
+              </div>
+            </div>
+  <!-- PUNTUACIÓN(BUTTONS) -->
+            <div class='modal-input'>
+              <div class="modal-input-label puntuacion">
+                <span>Puntuación</span>
+                <div class='score-buttons-container'>
+                  <i class="material-icons js-minus-score-editE" style='cursor:pointer'>remove_circle_outline</i>
+                  <span class='color-puntuacion'>{{parent.tempScore.valor}}</span>
+                  <i class="material-icons js-add-score-editE" style='cursor:pointer'>add_circle_outline</i>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+  <!-- ACCEPT Y CANCEL -->
+        <div class="modal-actions">
+          <div class="modal-cancel js-evento-edit-cancel waves-effect waves-proyecto">
+                  CANCELAR
+          </div>
+          <div class="modal-confirm {{#unless parent.updating}}js-evento-edit-accept waves-effect waves-proyecto{{/unless}} ">
+              {{#if parent.updating}}
+                  CARGANDO...
+              {{else}}
+                  GUARDAR CAMBIOS
+              {{/if}}
+          </div>
+        </div>
+
+      </div>
+    </form>
+
+  </div>
+</template>
+
+<template name='modalBloquearEvento'>
+  {{>modalStyles}}
+  <div id="bloquearEvento" class="modal">
+
+    <div class="modal-header">
+        {{#if evento.bloqueado}}
+        Desbloquear Evento
+        {{else}}
+        Bloquear Evento
+        {{/if}}
+    </div>
+    <form class="js-bloquear-evento-form">
+      <div class="modal-form">
+        <div class="modal-container">
+          <div class="modal-input">
+            <div class="modal-input-label block-text">
+              {{#if evento.bloqueado}}
+              Estas a punto de desbloquear un evento ¿Estás seguro?
+              {{else}}
+              Estas a punto de bloquear un evento ¿Estás seguro?
+              {{/if}}
+            </div>
+          </div>
+
+        </div>
+          <div class="modal-actions">
+            <div class="modal-cancel js-evento-block-cancel waves-effect waves-proyecto">
+                    CANCELAR
+            </div>
+            <div class="modal-confirm js-evento-block-accept waves-effect waves-proyecto">
+                {{#if evento.bloqueado}}
+                    DESBLOQUEAR EVENTO
+                {{else}}
+                    BLOQUEAR EVENTO
+                {{/if}}
+            </div>
+          </div>
+      </div>
+    </form>
+
+  </div>
+</template>
+
+<template name='modalBloquearJuegoEspecial'>
+  {{>modalStyles}}
+  <div id="bloquearJuegoEspecial" class="modal">
+
+    <div class="modal-header">
+        {{#if evento.bloqueado}}
+        Desbloquear Juego Especial
+        {{else}}
+        Bloquear Juego Especial
+        {{/if}}
+    </div>
+    <form class="js-bloquear-juegoEspecial-form">
+      <div class="modal-form">
+        <div class="modal-container">
+          <div class="modal-input">
+            <div class="modal-input-label block-text">
+              {{#if evento.bloqueado}}
+              Estas a punto de desbloquear un juego especial ¿Estás seguro?
+              {{else}}
+              Estas a punto de bloquear un juego especial ¿Estás seguro?
+              {{/if}}
+            </div>
+          </div>
+
+        </div>
+          <div class="modal-actions">
+            <div class="modal-cancel js-JE-block-cancel waves-effect waves-proyecto">
+                    CANCELAR
+            </div>
+            <div class="modal-confirm js-JE-block-accept waves-effect waves-proyecto">
+                {{#if evento.bloqueado}}
+                    DESBLOQUEAR JUEGO
+                {{else}}
+                    BLOQUEAR JUEGO
+                {{/if}}
+            </div>
+          </div>
+      </div>
+    </form>
+
+  </div>
+</template>

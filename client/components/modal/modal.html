@@ -1,0 +1,24 @@
+<template name="modalComponent">
+	{{> modalComponentStyles}}
+    <div class="modal {{options.name}}">
+		<div class="modal-header">
+			{{ options.header }}
+		</div>
+		<div class="modal-form">
+            {{ #each options.inputs }}
+                <div class="modal-input">
+                    <div class="modal-input-label">{{label}}</div>
+                    <input {{configInput this}}>
+                </div>
+            {{ /each }}
+		</div>
+		<div class="modal-actions">
+			<div class="modal-cancel waves-effect waves-p3 modal-close {{options.cancel}}">
+				CANCELAR
+			</div>
+			<div class="modal-confirm waves-effect waves-p3 {{options.confirm}}" data-action=".{{options.name}}">
+				ACEPTAR
+			</div>
+		</div>
+    </div>
+</template>

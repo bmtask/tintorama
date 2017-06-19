@@ -1,0 +1,123 @@
+<template name="cardDetallePerfil">
+    {{#with isElse (getProperty this 'cardOptions') this}}
+		{{> cardDetallePerfilStyles options=options }}
+		<div class={{ getCSSClass options.containerClass }}>
+			<div class="profile-card-outline">
+				{{#unless instance.subReady}}
+					{{> spinner }}
+				{{else}}
+					{{#if icon}}
+						<div class="profile-card-edit-button z-depth-2 waves-effect waves-proyecto {{options.eventClass}}">
+							{{#if options.iconType}}
+								<i class="material-icons profile-card-edit-icon-options" >{{options.iconName}}</i>
+							{{else}}
+								<i class="fa fa-{{options.iconName}} profile-card-edit-icon-options" aria-hidden="true" ></i>
+							{{/if}}
+						</div>
+					{{/if}}
+					<div class="profile-card-container z-depth-1">
+						{{#if image}}
+							<div class="profile-card-image-container">
+								<img src={{ getProperty instance.info image }} alt="Imagen Perfil" class="profile-card-image"/>
+							</div>
+						{{/if}}
+						{{#if title}}
+							<div class="profile-card-title-container proyecto-truncate {{#if image}}profile-card-title-container-heigth-with-image{{else}}profile-card-title-container-heigth-with-subtitle{{/if}}">
+								<span class="profile-card-title">{{ getProperty instance.info title }}</span>
+							</div>
+						{{/if}}
+						{{#if subtitle}}
+							<div class="profile-card-subtitle-container proyecto-truncate">
+								<span class="profile-card-subtitle">{{ getProperty instance.info subtitle }}</span>
+							</div>
+						{{/if}}
+					</div>
+				{{/unless}}
+			</div>
+		</div>
+    {{/with}}
+</template>
+
+<template name="cardDetallePerfilStyles">
+    <style>
+        {{options.containerClass}} .profile-card-outline{
+            z-index: 0;
+            position: relative;
+            height: 130px;
+            width: 350px;
+            margin: 32px;
+        }
+        {{options.containerClass}} .profile-card-container{
+            z-index: 0;
+            height: 100%;
+            width: 100%;
+            border-radius: 2px;
+        }
+        {{options.containerClass}} .profile-card-image-container{
+            height: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-top: 15px;
+        }
+        {{options.containerClass}} .profile-card-image{
+            width:auto;
+            height: 100%;
+        }
+        {{options.containerClass}} .profile-card-title-container-heigth-with-image{
+            height: 50%;
+        }
+        {{options.containerClass}} .profile-card-title-container-heigth-with-subtitle{
+            height:62%;
+        }
+        {{options.containerClass}} .profile-card-title-container{
+            padding: 0 10px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 15px;
+        }
+        {{options.containerClass}} .profile-card-title {
+			text-transform: uppercase;
+			font-size: {{options.titleFontSize}};
+            font-family: {{options.titleFont}};
+            font-weight: {{options.titleFontWeight}};
+            color: {{options.titleColor}};
+        }
+        {{options.containerClass}} .profile-card-subtitle-container{
+            padding: 0 10px;
+            height: 38%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 15px;
+        }
+        {{options.containerClass}} .profile-card-subtitle{
+            font-size: {{options.subTitleFontSize}};
+            font-family: {{options.subTitleFont}};
+            font-weight: {{options.subTitleFontWeight}};
+            color: {{options.subTitleColor}};
+        }
+        {{options.containerClass}} .profile-card-edit-button{
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            cursor: pointer;
+            background-color: {{options.circleColor}};
+        }
+        {{options.containerClass}} .profile-card-edit-icon-options{
+            font-size:{{options.iconHeight}};
+            color: {{options.iconColor}};
+        }
+    </style>
+</template>

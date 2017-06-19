@@ -1,0 +1,11 @@
+"Torneo"{
+    "_id":"_id",
+    "idLiga":"idLiga",
+    "nombre":"String",
+    "tipo":"1 por jornada,2 por llave",
+    "jornadas":"Number", "//Total de Jornadas"
+    "///"
+    "idDivision":"idDivision", "//Id de la division para agregar automaticamente a los equipos de esta Division No Bloqueados"
+    "Vigente":"Boolean", "//Vigencia se utiliza para marcar si el torneo esta en curso o no"
+    "equipos":"array", "idUser"
+}

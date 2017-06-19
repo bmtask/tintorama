@@ -1,0 +1,127 @@
+<template name="cardIconTitulo">
+    <div class="card-outline" rel='{{id}}'>
+        {{#if options.onHover}}
+            <div class="on-hover-button {{options.onHoverEventClass}} z-depth-2 waves-effect waves-proyecto">
+                {{#if options.onHoverIcontype}}
+                    <i class="material-icons on-hover-icon-options">{{options.onHoverIconName}}</i>
+                {{else}}
+                    <i class="fa fa-{{options.onHoverIconName}} on-hover-icon-options" aria-hidden="true"></i>
+                {{/if}}
+            </div>
+        {{/if}}
+        <div class="card-container z-depth-1 {{options.cardEventClass}} waves-effect waves-proyecto">
+            <div class="icon-container {{#if subtitle}} icon-container-height-subtitle {{else}} icon-container-height {{/if}}">
+                <div class="icon-circle">
+                    {{#if options.iconType}}
+                        <i class="material-icons icon-options" >{{options.iconName}}</i>
+                    {{else}}
+                        <i class="fa fa-{{options.iconName}} icon-options" aria-hidden="true" ></i>
+                    {{/if}}
+                </div>
+            </div>
+            <div class="title-container multi-truncate {{#if subtitle}} title-container-height-subtitle {{else}} title-container-height {{/if}}">
+                <span class="title-options" >{{title}}</span>
+            </div>
+            {{#if subtitle}}
+	            <div class="subtitle-container proyecto-truncate">
+	                <span class="subtitle-options" >{{subtitle}}</span>
+	            </div>
+            {{/if}}
+        </div>
+    </div>
+</template>
+
+<template name="cardIconStyles">
+    <style>
+        {{options.containerClass}} .card-outline{
+            z-index: 0;
+            position: relative;
+            height: 155px;
+            width: 165px;
+            margin: 16px;
+        }
+        {{options.containerClass}} .card-container{
+            z-index: 0;
+            height: 100%;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+        {{options.containerClass}} .icon-container-height-subtitle{
+            height: 48%;
+        }
+        {{options.containerClass}} .icon-container-height{
+            height: 55%;
+        }
+        {{options.containerClass}} .icon-container,
+        {{options.containerClass}} .icon-container > *{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        {{options.containerClass}} .icon-circle{
+            height: 50px;
+            width: 50px;
+            border-radius: 50px;
+            background-color:{{options.circleColor}};
+        }
+        {{options.containerClass}} .icon-options{
+            font-size:{{options.iconHeight}} ;
+            color: {{options.iconColor}};
+        }
+        {{options.containerClass}} .title-container-height-subtitle{
+            height: 32%;
+        }
+        {{options.containerClass}} .title-container-height{
+            height: 45%;
+        }
+        {{options.containerClass}} .title-container{
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            text-align: center;
+        }
+        {{options.containerClass}} .title-options{
+            font-size: {{options.titleFontSize}};
+            font-family: {{options.titleFont}};
+            font-weight: {{options.titleFontWeight}};
+            color:{{options.titleColor}}
+        }
+        {{options.containerClass}} .on-hover-button{
+            position: absolute;
+            top:-12px;
+            right: -12px;
+            height: 30px;
+            width: 30px;
+            border-radius: 30px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: default;
+            z-index: 1;
+            background-color: {{options.onHoverCircleColor}};
+        }
+        {{options.containerClass}} .on-hover-show{
+            display:flex;
+        }
+        {{options.containerClass}} .on-hover-icon-options{
+            font-size:{{options.onHoverIconHeight}} ;
+            color: {{options.onHoverIconColor}};
+        }
+        {{options.containerClass}} .subtitle-container{
+            height: 20%;
+            width: 100%
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            text-align: center;
+        }
+        {{options.containerClass}} .subtitle-options{
+            height: 100%;
+            font-size: {{options.subTitleFontSize}};
+            font-family: {{options.subTitleFont}};
+            font-weight: {{options.subTitleFontWeight}};
+            color:{{options.subTitleColor}}
+        }
+    </style>
+</template>

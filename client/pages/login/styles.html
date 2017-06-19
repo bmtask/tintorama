@@ -1,0 +1,372 @@
+
+<template name="loginStyles">
+	<style>
+		@media (max-width: 750px) {
+			body{
+				background-color: #21282E;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.pageContain{
+				display:flex;
+				justify-content: flex-end;
+				align-items: center;
+				flex-direction: column;
+				border: 1px solid #D92027;
+				border-radius: 2px;
+				height: 94vh;
+				width:90vw;
+				max-height: 750px;
+				min-height: 548px;
+				max-width:575px;
+				min-width: 300px
+			}
+
+			.logo-block{
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				flex-direction: column;
+			}
+
+			.logoDAM{
+				height: 32.2222vmin;
+				max-height: 133.4px;
+				min-height: 102.95px;
+				max-width: 133.4px;
+				min-width: 102.95;
+				margin-bottom: 2.34375vh;
+			}
+
+			.iniciar-sesion{
+				color: white;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 18px;
+				/*margin-bottom: 3.90625vh;*/
+				height: 6.71875vh;
+				max-height: 46.75px;
+				min-height: 40.1875px;
+			}
+
+			.smedia-block{
+				display: flex;
+				justify-content: center;
+				align-items: center;
+			}
+
+			.logos{
+				width: 40.27778vw;
+				max-width: 167px;
+				min-width: 129px;
+				display: flex;
+				justify-content: space-between;
+				/*margin-bottom: 7.8125vh;*/
+				min-height: 77.375px;
+				max-height: 90.5px;
+				height: 12.96875vh;
+			}
+
+			.smedia-title{
+				display: none;
+			}
+
+			.smedia-logos{
+				font-size: 33px;
+				color: #fff;
+			}
+
+			.input-block{
+				display: flex;
+				justify-content: center;
+				flex-direction: column;
+				align-items: center;
+			}
+
+			.input-spacing{
+				height: 10.90625vh;
+				min-height: 66.762px;
+				max-height: 73.85px;
+			}
+
+			.inputContain{
+				display: flex;
+				flex-direction: row;
+				justify-content: space-between;
+				align-items: center;
+				width: 65vw;
+				max-width: 269.1px;
+				min-width: 208px;
+				/*margin-bottom: 4.21875vh;*/
+			}
+
+			input[type=email]{
+				-webkit-appearance: none;
+			}
+
+			input[type=password]{
+				-webkit-appearance: none;
+			}
+
+			.inputLogin{
+				color: white !important;
+				font-family: "Roboto Condensed",sans-serif !important;
+				font-size: 18px !important;
+				font-weight: lighter !important;
+				border-bottom: 1px solid white !important;
+				width: 55.55556vw !important;
+				max-width: 230px;
+				min-width: 178px;
+				margin-bottom: 0px !important;
+			}
+
+			.account-icon{
+				color:#fff;
+				font-size: 24px;
+				/*padding-right: 1.4vw;*/
+			}
+
+			.loginButtonContain{
+				height: 9.375vh;
+				min-height: 53.25px;
+				max-height: 69px;
+			}
+
+			.loginButtonStyle{
+				width:41.66667vw;
+				max-width: 172.5px;
+				min-width: 133px;
+				height:5.46875vh;
+				min-height: 31px;
+				max-height: 40.25px;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 16px;
+				border-radius: 2px;
+				color: #fff;
+				background-color: #D61F26;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				/*margin-top: 1.5625vh;*/
+				margin-top: 6.6667%;
+				/*margin-bottom: 2.34375vh;*/
+			}
+
+			.forgPassword{
+				height: 10.0625vh;
+				min-height: 58.775px;
+				max-height: 71.9px;
+				/*margin-bottom: 7.8125vh;*/
+			}
+
+			.forgPassword a{
+				color: white;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 12px;
+			}
+
+			.registro{
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 14px ;
+				/*margin-bottom: 1.5625vh;*/
+				height: 4.1875vh;
+				min-height: 25.675px;
+				max-height: 28.3px;
+			}
+
+			.registro span{
+				color: #fff;
+				font-weight: lighter;
+			}
+
+			.registro a{
+				font-weight: bold;
+				color: #d61f26;
+			}
+
+		}
+
+		@media (min-width: 750px) {
+			body{
+				background-color: #21282E;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.pageContain{
+				display:flex;
+				justify-content: flex-end;
+				align-content: center;
+				flex-direction: column;
+				border: 2px solid #D92027;
+				border-radius: 2px;
+				height: 408px;
+				width:605px;
+				position: relative;
+			}
+
+			.logo-block{
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				flex-direction: column;
+				/*margin-bottom: 25px;*/
+				position: absolute;
+				top:0;
+				transform: translateY(-37%);
+				width: 100%;
+			}
+
+			.logoDAM{
+				height: 116px;
+				background-color: #21282E;
+				margin-bottom: 8px;
+			}
+
+			.iniciar-sesion{
+				color: white;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 22px;
+			}
+
+			.block-divisor{
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				justify-content: center;
+				height: 220px;
+				margin-bottom: 30px;
+			}
+
+			.smedia-block{
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: flex-start;
+				height: 100%;
+				width: 259px;
+				border-right: 2px solid white;
+				padding-left: 11px;
+			}
+
+			.smedia-title{
+				width:193px;
+				display: flex;
+				justify-content: center;
+				color: white;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 20px;
+				font-weight: lighter;
+				margin-bottom: 34px;
+			}
+
+			.logos{
+				width: 193px;
+				display: flex;
+				justify-content: space-between;
+			}
+
+			.smedia-logos{
+				font-size: 50px;
+				color: #fff;
+			}
+
+			.input-block{
+				display: flex;
+				justify-content: center;
+				flex-direction: column;
+				align-items: center;
+				height: 100%;
+				margin-left: 25px;
+			}
+
+			.input-spacing{
+			}
+
+			.inputContain{
+				display: flex;
+				flex-direction: row;
+				justify-content: space-between;
+				align-items: center;
+				width: 234px;
+				margin-bottom: 24px;
+			}
+
+			input[type=email]{
+				-webkit-appearance: none;
+			}
+
+			input[type=password]{
+				-webkit-appearance: none;
+			}
+
+			.inputLogin{
+				color: white !important;
+				font-family: "Roboto Condensed",sans-serif !important;
+				font-size: 18px !important;
+				font-weight: lighter !important;
+				border-bottom: 1px solid white !important;
+				width: 200px !important;
+				margin-bottom: 0px !important;
+			}
+
+			.account-icon{
+				color:#fff;
+				font-size: 24px;
+			}
+
+			.loginButtonContain{
+			}
+
+			.loginButtonStyle{
+				width:41.66667vw;
+				max-width: 172.5px;
+				min-width: 133px;
+				height:5.46875vh;
+				min-height: 31px;
+				max-height: 40.25px;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 16px;
+				border-radius: 2px;
+				color: #fff;
+				background-color: #D61F26;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				margin-top: 8px;
+				margin-bottom: 12px;
+			}
+
+			.forgPassword{
+				/*height: 10.0625vh;*/
+			}
+
+			.forgPassword a{
+				color: white;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 12px;
+			}
+
+			.registro{
+				display: flex;
+				justify-content: center;
+				font-family: "Roboto Condensed",sans-serif;
+				font-size: 14px ;
+				margin-bottom: 10px;
+			}
+
+			.registro span{
+				color: #fff;
+				font-weight: lighter;
+			}
+
+			.registro a{
+				font-weight: bold;
+				color: #fff;
+			}
+
+		}
+	</style>
+</template>

@@ -1,0 +1,10 @@
+<template name="breadcrumb">
+	{{> breadcrumbStyles }}
+	{{#if instance.crumb.get}}
+		<div class="agr-breadcrumb">
+			{{#each crumb in instance.crumb.get}}
+				<a class="breadcrumb js-crumb font-title" rel="{{ crumb.path }}">{{ crumb.crumbName }}</a>
+			{{/each}}
+		</div>
+	{{/if}}
+</template>

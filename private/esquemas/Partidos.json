@@ -1,0 +1,15 @@
+"Partido": {
+	"_id":"_id",
+	"fechaPartido":"Date",
+	"idEquipoHome":"idEquipoHome",
+	"idEquipoAway":"idEquipoAway",
+	"lugar": "String",
+	"Jornada":"Number",
+	"arbitro":"string",
+	"idVisor":"idVisor",
+	"idTorneo":"idTorneo",
+	"Especial":"boolean",
+	"idJuegoEspecial":"idJuegoEspecial",
+	"generarNotificacion":"boolean",
+	"resumen":"String"
+}

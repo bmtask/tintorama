@@ -1,0 +1,129 @@
+<template name="divisionUser">
+  <div class="home-tabs">
+    {{> tabsApp tabs=instance.tabInfo}}
+  </div>
+
+  <div class="content-container">
+    {{> Template.dynamic template=instance.selectedTab data=instance}}
+  </div>
+
+</template>
+
+<template name="partidosDivUser">
+  <div class="franja-negra">
+    <div class="botones">
+      <div class="boton js-boton-proximos {{instance.data.proximos}}">
+        Próximos
+      </div>
+      <div class="boton js-boton-resultados {{instance.data.resultados}}">
+        Resultados
+      </div>
+    </div>
+  </div>
+  <div class="">
+    {{> partidosDisplay parent=instance}}
+  </div>
+</template>
+
+<Template name="partidosDisplay">
+	{{> partidosUsuarioStyles}}
+  <div class="partidos-container font-title">
+	  {{#if parent.loading.get}}
+	  	{{>spinner}}
+	  {{else}}
+		  {{#each torneo in parent.torneos.get}}
+			  {{#if (parent.getPartidosTorneo torneo.torneoId)}}
+			  	{{> torneoSection torneo=torneo parent=parent}}
+			  {{/if}}
+		  {{/each}}
+	  {{/if}}
+
+  </div>
+</template>
+
+<template name="torneoSection">
+        <div class="match-divisor-container ">
+            <div class="title">
+                <span>{{torneo.deporte}} - {{torneo.liga}} - {{torneo.division}} - {{torneo.torneo}}</span>
+            </div>
+        </div>
+        {{#each partidoId in parent.getPartidosTorneo torneo.torneoId}}
+          {{>partido idPartido=partidoId}}
+        {{/each}}
+</template>
+
+
+
+<template name="noticiasDivUser">
+	<div class="noticias-container">
+      {{> blogContent reactVarName='filter' parent=instance }}
+    </div>
+</template>
+
+<template name="posicionesDivUser">
+  {{#each torneo in instance.torneos}}
+    {{>torneosSticker torneo=torneo data=instance}}
+  {{/each}}
+</template>
+
+<template name="torneosSticker">
+  <div class="torneo-row js-torneo-selector">
+    <div class="torneo-title">
+		<span>{{torneo.nombre}}</span>
+	</div>
+	<div class="torneo-icon">
+		<i class="material-icons">expand_more</i>
+	</div>
+  </div>
+
+  <div class="my-collapsible font-title {{#if instance.openDD}}open-collapsible{{/if}}">
+    <div class="tabla-header">
+      <div class="header-equipo">
+        <span>Equipo</span>
+      </div>
+      <div class="tabla-info">
+        <div class="tabla-juegos">
+          <span>J.G.</span>
+        </div>
+        <div class="tabla-juegos">
+          <span>J.P.</span>
+        </div>
+        <div class="tabla-porcentaje">
+          <span>%</span>
+        </div>
+      </div>
+    </div>
+    <div class="positions-table-container">
+  		{{#each posicion in instance.posiciones (torneo._id)}}
+  		  {{>posicionesSticker posicion=posicion parent=instance.data}}
+  		{{/each}}
+      <!-- {{consoleLog (instance.posiciones (torneo._id))}} -->
+      <!-- {{>posicionesSticker}} -->
+    </div>
+  </div>
+
+</template>
+
+<template name="posicionesSticker">
+      <div class="table-row">
+        <div class="contenido-equipo">
+          <div class="imagen-equipo">
+            <img src="{{posicion.imageUrl}}"/>
+          </div>
+          <div class="nombre-equipo">
+            <span>{{posicion.name}}</span>
+          </div>
+        </div>
+        <div class="tabla-info">
+          <div class="tabla-juegos">
+            <span>{{posicion.juegosGanados}}</span>
+          </div>
+          <div class="tabla-juegos">
+            <span>{{posicion.juegosPerdidos}}</span>
+          </div>
+          <div class="tabla-porcentaje">
+            <span>{{posicion.porcentaje}}</span>
+          </div>
+        </div>
+      </div>
+</template>

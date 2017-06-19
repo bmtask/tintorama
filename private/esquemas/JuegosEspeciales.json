@@ -1,0 +1,5 @@
+"JuegosEspeciales"{
+"_id":"_id",
+"idDeporte":"idDeporte",
+"nombre":"String",
+}

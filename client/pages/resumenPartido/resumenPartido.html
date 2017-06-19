@@ -1,0 +1,123 @@
+<template name="resumenPartido">
+	{{#unless instance.subReady}}
+		{{> spinner }}
+	{{else}}
+		<div class="resumen-partido-container color-text-app">
+			<div class="col s12">
+				{{> tabsApp tabs=instance.tabInfo}}
+			</div>
+			<div class="partido-scoreboard font-title">
+				<div class="liga">
+					<span>{{ instance.info.liga.nombre }}</span>
+				</div>
+				<div class="equipos-badge">
+					<div class="equipo home">
+						<div class="escudo">
+							<img src={{ instance.info.equipoHome.imagen.secure_url }} alt="Equipo Casa" />
+						</div>
+						<div class="marcador">
+							<span>{{ instance.getScore instance.info.equipoHome._id }}</span>
+						</div>
+					</div>
+					<div class="vs">
+						<span>vs</span>
+					</div>
+					<div class="equipo away">
+						<div class="escudo">
+							<img src={{ instance.info.equipoAway.imagen.secure_url }} alt="Equipo Visitante" />
+						</div>
+						<div class="marcador">
+							<span>{{ instance.getScore instance.info.equipoAway._id }}</span>
+						</div>
+					</div>
+				</div>
+				<div class="equipos-name">
+					<div class="equipo-cont home">
+						<div class="equipo proyecto-truncate">
+							<span>{{ instance.info.equipoHome.profile.name }}</span>
+						</div>
+					</div>
+					<div class="equipo-cont away">
+						<div class="equipo proyecto-truncate">
+							<span>{{ instance.info.equipoAway.profile.name }}</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			{{> Template.dynamic template=instance.resumenTab.get data=instance }}
+		</div>
+	{{/unless}}
+</template>
+
+<template name="resumenPartidoDetalle">
+	<div class="partido-resumen">
+		<div class="resumen-title-container font-title">
+			<span>RESUMEN</span>
+		</div>
+		<div class="resumen">
+			<span>{{{ this.info.resumen }}}</span>
+			<div class="more-info">
+				<i class="material-icons">more_horiz</i>
+			</div>
+			<div class="expand-button">
+				<i class="material-icons">keyboard_arrow_down</i>
+			</div>
+		</div>
+	</div>
+	<div class="partido-info">
+		<div class="info-title font-title">
+			<span>INFORMACIÓN</span>
+		</div>
+		<div class="info-data">
+			<div class="campo">
+				<div class="titulo proyecto-truncate font-title">
+					<span>Lugar</span>
+				</div>
+				<div class="info proyecto-truncate">
+					<span>{{ this.info.lugar }}</span>
+				</div>
+			</div>
+			<div class="campo">
+				<div class="titulo proyecto-truncate font-title">
+					<span>Fecha</span>
+				</div>
+				<div class="info proyecto-truncate">
+					<span>{{ getMoment this.info.fechaPartido "dddd, D [de] MMMM" }}</span>
+				</div>
+			</div>
+			<div class="campo">
+				<div class="titulo proyecto-truncate font-title">
+					<span>Hora</span>
+				</div>
+				<div class="info proyecto-truncate">
+					<span>{{ getMoment this.info.fechaPartido "H:mmA" }}</span>
+				</div>
+			</div>
+			<div class="campo">
+				<div class="titulo proyecto-truncate font-title">
+					<span>Árbitro</span>
+				</div>
+				<div class="info proyecto-truncate">
+					<span>{{ this.info.arbitro }}</span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="timeline-container">
+		<div class="timeline-title font-title app-card-bg-2">
+			<span>LÍNEA DEL TIEMPO</span>
+		</div>
+		<div class="app-card-bg-2">
+			{{> eventsTimeline idPartido=(routeParam "idPartido")}}
+		</div>
+	</div>
+	<div class="statistics-container">
+		{{> estadisticasPartido idPartido=(routeParam "idPartido")}}
+	</div>
+</template>
+
+<template name="resumen-partido-crono">
+	<div class="crono-container">
+		{{> eventsCrono idPartido=(routeParam "idPartido")}}
+	</div>
+</template>

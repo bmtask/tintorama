@@ -1,0 +1,15 @@
+<template name="sticker">
+  {{> stickerStyles}}
+  <div class="sticker-container {{selector}}">
+    <div class="sticker-image">
+		{{#if info.image}}
+		<img src="{{info.image.url}}">
+		{{else}}
+		<img src="{{info.imagen.url}}">
+		{{/if}}
+    </div>
+    <div class="span-truncator multi-truncate">
+      	<span>{{info.nombre}}</span>
+    </div>
+  </div>
+</template>

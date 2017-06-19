@@ -1,0 +1,1361 @@
+// LIST vars COLORS
+
+@proyecto-font-title:		'Roboto Condensed', sans-serif;
+@color-bg-web: 				#FAFAFA; //Background del web app - Lightest grey
+						 	//@color-bg-lightest-grey: 		#FAFAFA;
+@color-white:			    #FFF;
+						 	//@proyecto-white:			#FFF;
+@color-text:		        #1E3447; //texto - darker blue
+							//@proyecto-text-coloWr:		#1E3447;
+							//@proyecto-dark-bluWe:		#1E3447;
+@color-input-borders:       #BDBDBD; //input borders - lighter grey
+							//@proyecto-text-color-2:	#BDBDBD;
+@color-main-1:			    #D61F26; // 1er color principal del proyecto - bright red
+							//@proyecto-main-red:		#D61F26;
+@color-secondary:			#962D32;
+@color-highlight:			#7F0000; //Highlight selected SideNAv, titulos de inputs en modales y/o tarjetas, calendar bg weekday - medium dark red
+							//@proyecto-red-text:		#7F0000;
+@color-main-2:	 			#21282E; //2do color principal del proyecto - dark grey
+							//@proyecto-dark-grey:		#21282E;
+@color-unblock:				#64707A; //Candado (Unblocked)
+							//@proyecto-dark-grey-2:	#64707A;
+@color-tab-unhighlight:		#252C33; //tab unhighlight (no seleccionado)
+							// @proyecto-blacWk:		#252C33;
+@color-modal-title-bg:		#27273B; //Fondo del area del titulo del modal, boton Aceptar y circulo detrás del add icon - darkest blue
+							//@proyecto-blacWk-2:		#27273B;
+@color-bg-elements:			#962D31; //bg-circle icon en tarjetas y bg title bar en tablas - medium bright red
+							//@proyecto-dark-red:		#962D31; **NO SE ENCONTRO MATCH**
+@color-big-title:			#400000; // Titulos grandes y boton adjuntar imagen - darkest red
+							//@proyecto-dark-reWd-2:		#400000;
+@color-btn-img:				@color-big-title;
+@color-block:				#89060B; // Candado (Bloqueado) - darker red
+							//@proyecto-dark-reWd-3:	#89060B;
+@color-tab-highlight:		#8FADC7; //Tab seleccionado
+							//@proyecto-bluWe:			#8FADC7;
+@color-detail-icon:		    #2F3094; //Icono en tabla de Ir a Detalle
+							//@proyecto-dark-bluWe-2:	#2F3094;
+@color-tab-disabled-text:	#90A4AE; // Color del Texto en tab que esta disabled
+							//@proyecto-disabled-texWt:	#9E9E9E;
+@color-tab-disabled-bg:		#E0E0E0; // color del bg en tab que esta disabled
+							//@proyecto-disabled-bWg:	#E0E0E0;
+@color-cancel-bg:			#939CA3; // Boton Cancelar de modales
+							//@proyecto-light-greWy:		#939CA3;
+@color-text-input:			#90A4AE; // Texto placeholder de los inputs
+							//@proyecto-light-greWy-2:	#90A4AE;
+@color-wave: 				#EDB5B7; // color anterior #FCF8F4
+@color-wave-2: 				rgba(214, 31, 38, .5);
+
+@toast-positive-bg: 		#2D9648;
+@toast-positive-text: 		@color-white;
+@toast-negative-bg: 		@color-secondary;
+@toast-negative-text: 		@color-white;
+
+//APP
+@color-bg-app-1: 			#121212; //BG Usuario
+@color-bg-app-2: 			@color-main-2; //BG Visor
+@color-app-card:			#2A3239;
+
+//Tabular table
+@color-delete: 				#FA5C4A;
+
+//DATE PICKER
+@datepicker-hover-arrows: 	#FDD6D8;
+@datepicker-body-text:		#586B7A;
+
+//INPUTS
+//~default
+@color-input-placeholder:	#5F6E76;
+
+// Fonts
+
+html {
+	font-family: 'Open Sans', sans-serif;
+	color: @color-text;
+}
+
+.font-title {
+	font-family: @proyecto-font-title;
+}
+// Fonts End
+
+//BG
+body {
+	background-color: @color-bg-web;
+	width: 100vw;
+	height: 100vh;
+}
+
+body.app-1 {
+	background-color: @color-bg-app-1;
+	transition: background-color .4s ease;
+}
+@media only screen and (min-width:600px) {
+	body.app-1 {
+		background-color: @color-bg-app-2;
+	}
+	
+}
+
+//App "Tarjetas" BG
+
+.app-card-bg {
+	background-color: @color-main-2;
+	transition: background-color .4s ease;
+}
+
+@media only screen and (min-width:600px) {
+	.app-card-bg {
+		background-color: @color-app-card;
+	}
+}
+
+.app-card-bg-2 {
+	background-color: @color-main-2;
+	transition: background-color .4s ease;
+}
+
+@media only screen and (min-width:600px) {
+	.app-card-bg-2 {
+		background-color: #121415;
+	}
+}
+
+//
+
+.to-bold {
+	font-weight: 600 !important;
+}
+
+.hide-this {
+	display: none !important;
+}
+
+.datetimepicker-holder {
+	display: none;
+}
+
+.show-this {
+	border: 1px solid green;
+	height: 5rem;
+	width: 100%;
+}
+
+//toast default
+.toast {
+	font-size: 1.375rem;
+	word-break: keep-all;
+	background-color: @color-main-2;
+}
+
+// spinner color
+
+.spinner-container .spinner > div > div {
+	background-color: @color-main-1 !important;
+}
+
+// Waves proyecto
+
+.waves-effect.waves-proyecto .waves-ripple {
+	background-color: @color-wave !important;
+}
+
+.waves-effect.waves-proyecto-2 .waves-ripple {
+	background-color: @color-wave-2 !important;
+}
+
+// Checkbox proyecto
+
+.checkbox-proyecto[type="checkbox"] + label:before {
+	border: 2px solid @color-main-1;
+	background: transparent;
+}
+
+.checkbox-proyecto[type="checkbox"]:checked + label:before {
+	border: 2px solid transparent;
+	border-bottom: 2px solid @color-main-1;
+	border-right: 2px solid @color-main-1;
+	background: transparent;
+}
+
+.checkbox-proyecto.filled-in[type="checkbox"] + label:after {
+	border: 2px solid @color-main-1;
+	background: transparent;
+}
+
+.checkbox-proyecto.filled-in[type="checkbox"]:checked + label:after {
+	background: @color-main-1;
+}
+
+.checkbox-proyecto.filled-in[type="checkbox"]:checked + label:before {
+	border-top: 2px solid transparent;
+	border-left: 2px solid transparent;
+	border-right: 2px solid @color-white;
+	border-bottom: 2px solid @color-white;
+}
+
+// TOASTS
+
+.proyecto-toast-positive {
+	background-color: @toast-positive-bg;
+	color: @toast-positive-text;
+	font-weight: normal;
+}
+
+.proyecto-toast-negative {
+	background-color: @toast-negative-bg;
+	color: @toast-negative-text;
+	font-weight: normal;
+}
+
+//Container para botones
+
+.proyecto-btn-container > * {
+	opacity: 1;
+	transition: all 0.3s ease 0s;
+}
+
+.proyecto-btn-container .proyecto-btn:hover:not(:disabled),
+.proyecto-btn-container .proyecto-btn:focus:not(:disabled) {
+	opacity: 0.85;
+}
+
+
+// HOVER
+
+.color-btn-img,
+.color-btn-img:hover,
+.color-btn-img:focus {
+	background-color: @color-btn-img;
+}
+
+
+//TEXT APP
+
+.color-text-app {
+	color: @color-white;
+}
+
+.color-highlight {
+	color: @color-main-1;
+}
+
+
+.color-block-text {
+	color: @color-block;
+}
+
+.color-tab-highlight-text {
+	color: @color-tab-highlight;
+}
+
+//Tabla stuff
+
+.color-table-delete {
+	color: @color-delete;
+}
+
+//CALENDARIO CON ELECCIÓN DE HORA
+
+.c-datepicker {
+	font-family: @proyecto-font-title;
+}
+
+.c-datepicker__header-date {
+	background-color: @color-main-1;
+	
+}
+.c-datepicker__header-date__day {
+	font-weight: lighter;
+}
+.c-datepicker__header-day {
+	background-color: @color-highlight;
+	font-size: 14px;
+}
+
+.rd-month-label {
+	font-size: 16px;
+	font-weight: normal;
+}
+
+.c-datepicker__day-head {
+	color: #999;
+	font-weight: normal;
+}
+
+.c-datepicker__day-body {
+	font-size: 14px;
+	color: #586B7A ;
+}
+
+.c-datepicker__day--selected {
+	color: @color-white;
+	font-weight: bold;
+}
+
+.c-datepicker__day--selected::after {
+	background-color: @color-tab-unhighlight;
+	z-index: -1;
+}
+
+.u-hover-ball-effect:hover:before, .c-datepicker__day-body:hover:before {
+	background-color: @color-tab-unhighlight;
+}
+
+.modal-btns {
+	text-transform: uppercase;
+	font-size: 16px;
+}
+
+.modal-btns .js-cancel {
+	color: @color-text;
+}
+
+.modal-btns .js-ok {
+	color: @color-secondary;
+}
+
+.c-datepicker__clock__am-pm-toggle label {
+	font-size: 14px;
+}
+
+.c-datepicker__clock__am-pm-toggle label.c-datepicker__toggle--checked::before {
+	color: @color-tab-unhighlight;
+	font-weight: bold;
+}
+
+.c-datepicker__clock__am-pm-toggle label:hover {
+	color: #FFF;
+}
+
+.c-datepicker__clock__am-pm-toggle label.c-datepicker__toggle--checked::after {
+	background-color: @color-main-2;
+}
+
+
+.c-datepicker__day-body--active:not(.hide-hand):before, .c-datepicker__clock__num--active:not(.hide-hand):before {
+	background-color: @color-highlight;
+}
+
+.c-datepicker__day-body--active:not(.hide-hand):before, .c-datepicker__clock__num--active:not(.hide-hand):before
+
+.c-datepicker__month button:hover {
+	background-color: @datepicker-hover-arrows;
+}
+
+.c-datepicker__month button:focus {
+	background-color: @color-main-2;
+	color: #FFF;
+}
+
+//MANECILLAS DEL RELOJ DEL CALENDARIO CON HORA
+
+.c-datepicker__day-body--active:not(.hide-hand):before, .c-datepicker__clock__num--active:not(.hide-hand):before {
+	background-color: @color-tab-unhighlight;
+}
+
+.u-hover-ball-effect:hover:before, .c-datepicker__day-body:hover:before, .c-datepicker__clock__num:hover:before, .c-datepicker__clock__am-pm-toggle label:hover:before {
+	background-color: @color-tab-unhighlight;
+}
+.c-datepicker__hour-hand {
+	background-color: @color-tab-unhighlight;
+}
+
+.c-datepicker__clock-hands {
+	background-color: @color-tab-unhighlight;
+}
+//MANCECILLA DEL RELOJ
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(1):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(2):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(3):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(4):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(5):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(6):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(7):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(8):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(9):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(10):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(11):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(12):hover ~ .c-datepicker__clock-hands .c-datepicker__hour-hand {
+	background: @color-tab-unhighlight;
+}
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(1).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(2).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(3).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(4).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(5).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(6).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(7).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(8).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(9).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(10).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(11).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand,
+.c-datepicker__clock .c-datepicker__clock__num:nth-of-type(12).c-datepicker__clock__num--active:not(.hide-hand) ~ .c-datepicker__clock-hands .c-datepicker__hour-hand {
+    background: @color-tab-unhighlight;
+}
+
+
+//    ▄████████ ████████▄   ███    █▄   ▄█         ▄▄▄▄███▄▄▄▄      ▄████████      ████████▄   ███    █▄     ▄████████ ████████▄     ▄████████
+//   ███    ███ ███    ███  ███    ███ ███       ▄██▀▀▀███▀▀▀██▄   ███    ███      ███    ███  ███    ███   ███    ███ ███   ▀███   ███    ███
+//   ███    ███ ███    ███  ███    ███ ███▌      ███   ███   ███   ███    █▀       ███    ███  ███    ███   ███    █▀  ███    ███   ███    █▀
+//   ███    ███ ███    ███  ███    ███ ███▌      ███   ███   ███  ▄███▄▄▄          ███    ███  ███    ███  ▄███▄▄▄     ███    ███  ▄███▄▄▄
+// ▀███████████ ███    ███  ███    ███ ███▌      ███   ███   ███ ▀▀███▀▀▀          ███    ███  ███    ███ ▀▀███▀▀▀     ███    ███ ▀▀███▀▀▀
+//   ███    ███ ███    ███  ███    ███ ███       ███   ███   ███   ███    █▄       ███    ███  ███    ███   ███    █▄  ███    ███   ███    █▄
+//   ███    ███ ███  ▀ ███  ███    ███ ███       ███   ███   ███   ███    ███      ███  ▀ ███  ███    ███   ███    ███ ███   ▄███   ███    ███
+//   ███    █▀   ▀██████▀▄█ ████████▀  █▀         ▀█   ███   █▀    ██████████       ▀██████▀▄█ ████████▀    ██████████ ████████▀    ██████████
+
+.color-text-text {
+	color: @color-text;
+}
+
+.color-detail-icon-text {
+	color: @color-detail-icon;
+}
+
+.proyecto-purple-text {
+	color: #8C09B2;
+}
+
+.proyecto-light-brown-text {
+	color: #A29479;
+}
+
+.proyecto-green-text {
+	color: #00C853;
+}
+
+.color-unblock-text {
+	color: @color-unblock;
+}
+
+// .proyecto-green-text {
+// 	color: #00C853;
+// }
+
+.proyecto-habilitado-text {
+	color: #7B281E;
+}
+
+.proyecto-nohabilitado-text {
+	color: #607D8B;
+}
+
+.proyecto-editar-text {
+	color: #148588;
+}
+
+.proyecto-eliminar-text {
+	color: @color-delete;
+}
+
+.proyecto-detalle-text {
+	color: #863CAE;
+}
+
+.divinata-green-title {
+	color: #536118;
+}
+
+// colors proyecto
+
+.fontboldtitle{
+	font-size: 35px !important;
+}
+//divinata inputs start
+.inputDropdownDivinata{
+	height: 45px !important;
+	width: 100% !important;
+	background-color: white !important;
+	border: 1px #ddd solid !important;
+	font-family: 'Open Sans', sans-serif !important;
+	font-size: 14px !important;
+	padding-left: 10px !important;
+	.caret{
+		right:5px !important;
+		bottom: 15px !important;
+		top: initial !important;
+	}
+	.select-dropdown:not(.active){
+		border-bottom: none !important;
+		line-height: 0 !important;
+		font-size: inherit !important;
+		margin: 0 !important;
+	}
+	.select-dropdown.active{
+		margin-bottom: 20px !important;
+	}
+}
+
+// truncate text
+
+.proyecto-truncate,
+.proyecto-truncate > * {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.multi-truncate,
+.multi-truncate > * {
+	line-height: 1.5;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+// text truncate
+
+// Proyecto select
+
+.proyecto-select-wrap {
+	height: 100px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select {
+	height: 35px;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select span.caret {
+	top: 12px;
+	right: 8px;
+	font-size: 10px;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select::before {
+	content: '';
+	width: 260px;
+	height: 100%;
+	position: absolute;
+	background-color: @color-white;
+	top: 0;
+	left: 0;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select.select-top-label::after {
+	content: attr(select-label);
+	position: absolute;
+	left: 0;
+	top: -28px;
+	font-size: 16px;
+	font-family: @proyecto-font-title;
+	color:@color-highlight;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select.select-left-label::after {
+	content: attr(select-label);
+	position: absolute;
+	width: 50%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	left: -50%;
+	top: 20%;
+	text-align: center;
+	font-size: 16px;
+	font-family: @proyecto-font-title;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select input.select-dropdown {
+	height: 100%;
+	width: 250px;
+	margin: 0;
+	border: 1px solid @color-input-borders;
+	padding-left: 8px;
+	color: @color-input-placeholder;
+}
+
+.select-dropdown li.disabled, .select-dropdown li.disabled > span, .select-dropdown li.optgroup {
+	color: @color-tab-disabled-text;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select input.select-dropdown.agr-input-color {
+	color: initial;
+}
+
+.proyecto-select-container .select-wrapper.proyecto-select ul.dropdown-content {
+	max-height: 225px;
+	margin-bottom: 24px;
+}
+
+.select-wrapper.proyecto-select ul.dropdown-content li:not(.disabled) span {
+	color: @color-main-2;
+}
+
+// select proyecto
+
+// proyecto input
+
+.input-text-placeholder::-webkit-input-placeholder {
+	color: @color-input-placeholder;
+}
+
+.color-picker-container > span {
+	font-size: 16px;
+}
+
+.proyecto-input-container {
+	position: relative;
+	height: 100px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.proyecto-input-container::before {
+	content: attr(input-title);
+	position: absolute;
+	left: 0;
+	font-size: 16px;
+	font-family: @proyecto-font-title;
+	color: @color-highlight;
+}
+
+.proyecto-input-container.input-text::before {
+	top: 4px;
+}
+
+.proyecto-input-container.input-textarea::before {
+	top: -12px;
+}
+
+.proyecto-input-container.input-textarea-wysiwyg {
+	top: 0;
+	height: inherit;
+	margin: 12px 0px;
+}
+.proyecto-input-container.input-textarea-wysiwyg::before {
+	top:0;
+}
+.proyecto-input-container.input-textarea-wysiwyg .note-editor {
+	margin-top: 30px;
+}
+
+.proyecto-input-container.increase-decrease::before {
+	top: 4px;
+}
+
+.proyecto-input-container.increase-decrease {
+	width: 260px;
+}
+
+.proyecto-input-container input.proyecto-input,
+.proyecto-input-container textarea.proyecto-input {
+	height: 36px;
+	border: 1px solid @color-input-borders;
+	padding-left: 8px;
+	margin: 0;
+	font-size: 14px;
+	background-color: @color-white;
+}
+
+
+.proyecto-input-container input.proyecto-increase-decrease {
+	height: 36px;
+	border: none;
+	padding: 0;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	background-color: transparent;
+	width: 48px;
+	text-align: center;
+}
+
+.proyecto-input-container input.proyecto-increase-decrease:read-only {
+	color: initial;
+	cursor: not-allowed;
+}
+
+.proyecto-input-container .increase-decrease-container,
+.proyecto-input-container .increase-decrease-container > * {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.proyecto-input-container .increase-decrease-container > div {
+	cursor: pointer;
+}
+
+.proyecto-input-container input.proyecto-input {
+	width: 250px;
+}
+
+.proyecto-input-container textarea.proyecto-input {
+	width: 260px;
+}
+
+.proyecto-input-container input.proyecto-input.proyecto-search {
+	width: 180px;
+	background-color: @color-white;
+}
+
+.proyecto-input-container input.proyecto-input:focus,
+.proyecto-input-container textarea.proyecto-input:focus {
+	border-bottom: 1px solid @color-input-borders;
+	box-shadow: none;
+}
+
+.proyecto-input-container input.proyecto-increase-decrease:focus {
+	border: none;
+	box-shadow: none;
+}
+
+.proyecto-input-container input.proyecto-input:disabled,
+.proyecto-input-container input.proyecto-input:disabled:focus,
+.proyecto-input-container textarea.proyecto-input:disabled,
+.proyecto-input-container textarea.proyecto-input:disabled:focus,
+.proyecto-input-container input.proyecto-increase-decrease:disabled,
+.proyecto-input-container input.proyecto-increase-decrease:disabled:focus {
+	cursor: not-allowed;
+}
+
+.proyecto-input-container input.proyecto-input.proyecto-input-color:disabled,
+.proyecto-input-container input.proyecto-input.proyecto-input-color:disabled:focus,
+.proyecto-input-container textarea.proyecto-input.proyecto-input-color:disabled,
+.proyecto-input-container textarea.proyecto-input.proyecto-input-color:disabled:focus {
+	border: 1px solid #F7ABA3;
+	cursor: not-allowed;
+}
+
+.proyecto-input-container input.proyecto-input.proyecto-not-valid-color,
+.proyecto-input-container textarea.proyecto-input.proyecto-not-valid-color,
+.proyecto-select-container .select-wrapper.proyecto-select input.select-dropdown.proyecto-not-valid-color,
+.proyecto-file-container .proyecto-image-container.proyecto-not-valid-color,
+.proyecto-input-container .increase-decrease-container.proyecto-not-valid-color {
+	border: 1px solid #FF6150;
+}
+
+.proyecto-input-container input.proyecto-input.proyecto-input-color:not(:disabled),
+.proyecto-input-container input.proyecto-input.proyecto-input-color:not(:disabled):focus,
+.proyecto-input-container textarea.proyecto-input.proyecto-input-color:not(:disabled),
+.proyecto-input-container textarea.proyecto-input.proyecto-input-color:not(:disabled):focus {
+	border: 1px solid #97AE3C;
+}
+
+// input proyecto
+
+// proyecto textarea
+
+.proyecto-input-container textarea.proyecto-input {
+	min-height: 5rem;
+	resize: none;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+
+// textarea proyecto
+
+/****** inputs containers ****/
+.proyecto-inline-input-container{
+	width: 250px;
+	height: 48px;
+	display: flex;
+	justify-content: flex-start;
+	align-items: flex-start;
+}
+.proyecto-inline-checkbox-container {
+	display: inherit;
+	justify-content: center;
+	align-items: center;
+}
+.proyecto-inline-input-container > .inline-input-title{
+	font-size: 16px;
+    font-family: 'Roboto Condensed', sans-serif;
+	margin-right: 20px;
+	color: @color-highlight;
+}
+.proyecto-checkbox-container{
+	height: 50px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.proyecto-switch-container{
+	height: 50px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.proyecto-switch-container > .switch > label {
+	display: flex;
+}
+.proyecto-color-container{
+	height: 40px;
+	width: 150px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.inputs-width-equalizer{
+	width: 250px;
+	display: flex;
+	justify-content: flex-start;
+}
+/****** Inputs container ****/
+
+// proyecto tabs
+
+.proyecto-tabs-container .tabs {
+	background-color: @color-tab-unhighlight;
+}
+
+.proyecto-tabs-container .proyecto-tabs > .indicator {
+	background-color: @color-tab-highlight;
+}
+
+.proyecto-tabs-container .proyecto-tabs > .tab a.active {
+	color: @color-text;
+}
+
+.proyecto-tabs-container .proyecto-tabs > .tab a:not(.active) {
+	color: @color-white;
+}
+
+.proyecto-tabs-container .proyecto-tabs > .tab a:not(.active):hover {
+	color: @color-white;
+	transition: all 0.3s ease 0s;
+}
+
+.proyecto-tabs-container .proyecto-tabs .tab.disabled a {
+	color: @color-tab-disabled-text;
+	cursor: not-allowed;
+	background-color: @color-tab-disabled-bg;
+}
+
+// tabs proyecto
+
+.content-hide {
+	position: absolute;
+	left: -150vw;
+}
+
+// proyecto modal
+
+.proyecto-modal .proyecto-modal-content .proyecto-modal-header {
+	background-color: @color-modal-title-bg;
+	color: @color-white;
+}
+
+.proyecto-modal-btn-cancelar button.proyecto-btn {
+	background-color: @color-cancel-bg;
+}
+
+.proyecto-modal-btn-aceptar button.proyecto-btn {
+	background-color: @color-modal-title-bg;
+}
+
+// modal proyecto
+
+// proyecto img/file inputs
+
+.proyecto-file-container {
+	width: 260px;
+	height: 250px;
+	margin-top: 16px;
+}
+
+.proyecto-file-container .proyecto-image-input {
+	position: absolute;
+	top: 0;
+	left: -120vw;
+	right: 0;
+	bottom: 0;
+	opacity: 0;
+	z-index: -1;
+}
+
+.proyecto-file-container .proyecto-btn-container span.proyecto-btn {
+	text-transform: capitalize;
+	font-size: 14px;
+}
+
+.proyecto-file-container,
+.proyecto-file-container > * {
+	cursor: pointer;
+}
+
+.proyecto-file-container .proyecto-image-container {
+	width: 100%;
+	height: 200px;
+}
+
+.proyecto-file-container .proyecto-image-container,
+.proyecto-file-container .proyecto-image-container > * {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.proyecto-file-container .proyecto-image-container {
+	.proyecto-image-placeholder,
+	.proyecto-image-contain {
+		width: 150px;
+		height: 150px;
+	}
+	.proyecto-image-placeholder {
+		border: 1px solid @color-input-borders;
+		i.material-icons {
+			color: @color-input-borders;
+			font-size: 80px;
+		}
+	}
+	.proyecto-image-contain {
+		img.proyecto-image-preview {
+			max-width: 100%;
+
+			max-height: 100%;
+			object-fit: contain;
+		}
+		&.with-border {
+			border: 1px solid @color-input-borders;
+		}
+	}
+}
+
+// img/file inputs proyecto
+
+// proyecto datepicker
+
+.proyecto-input-container .proyecto-input.datepicker {
+	cursor: pointer;
+}
+
+// datepicket proyecto
+
+/*Datepicker styles*/
+.picker__weekday-display {
+	background-color: @color-highlight;
+}
+.picker__date-display {
+	background-color: @color-main-1;
+}
+.picker__nav--prev::before,
+.picker__nav--next::before {
+	border-right-color: @color-main-2;
+}
+.picker__nav--next::before {
+	border-left-color: @color-main-2;
+}
+.picker__nav--prev:hover,
+.picker__nav--next:hover {
+	background-color: @datepicker-hover-arrows;
+}
+.picker__select--month,
+.picker__select--year {
+	color: @color-text;
+}
+.picker__table .picker__day--infocus {
+	color: #586B7A;
+}
+.picker__table .picker__day--today {
+	color: @color-main-1;
+	font-weight: bold;
+}
+.picker__table .picker__day--selected {
+	color: @color-white;
+	background-color: @color-tab-unhighlight;
+}
+.picker__footer .picker__today,
+.picker__footer .picker__close {
+	color: @color-bg-elements;
+}
+.picker__footer .picker__clear {
+	color: @color-modal-title-bg;
+}
+.picker__footer .picker__today:focus,
+.picker__footer .picker__clear:focus,
+.picker__footer .picker__close:focus {
+	color: @color-white;
+	background-color: #DBEFFF;
+}
+/*Datepicker styles*/
+
+/****** Color Picker Stykes *******/
+/**
+* asColorPicker v0.4.3
+* https://github.com/amazingSurge/jquery-asColorPicker
+*
+* Copyright (c) amazingSurge
+* Released under the LGPL-3.0 license
+*/
+.asColorPicker-wrap {
+  position: relative;
+  display: inline-block;
+  width: inherit;
+  height: inherit;
+}
+
+.asColorPicker_hideInput {
+  display: none;
+}
+
+.asColorPicker_hideInput .asColorPicker-clear {
+  display: none;
+}
+
+.asColorPicker-dropdown {
+  position: absolute;
+  z-index: 9999;
+  display: none;
+  -webkit-user-select: none;
+     -moz-user-select: none;
+      -ms-user-select: none;
+          user-select: none;
+}
+.asColorPicker-dropdown * {
+  padding: 0;
+  margin: 0;
+}
+
+.asColorPicker_open {
+  display: block;
+}
+
+.asColorPicker-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9998;
+  width: 100%;
+  height: 100%;
+}
+
+.asColorPicker-trigger {
+  position: relative;
+  display: inline-block;
+
+}
+
+.asColorPicker-trigger {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  background-image: url("../images/transparent.png");
+}
+.asColorPicker-trigger span {
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.asColorPicker-input, .asColorPicker-trigger {
+  vertical-align: middle;
+}
+
+.asColorPicker-clear {
+  position: absolute;
+  top: 0;
+  right: 26px;
+  display: none;
+  color: #777;
+  text-decoration: none;
+}
+.asColorPicker-clear:after {
+  content: "x";
+}
+
+.asColorPicker-wrap:hover .asColorPicker-clear {
+  display: inline-block;
+}
+
+.asColorPicker-preview {
+  float: left;
+  list-style: none;
+}
+.asColorPicker-preview li {
+  display: inline-block;
+  vertical-align: top;
+  background-image: url("../images/transparent.png");
+
+  *display: inline;
+  *zoom: 1;
+}
+.asColorPicker-preview li span {
+  display: block;
+  height: 100%;
+}
+.asColorPicker-preview-previous {
+  cursor: pointer;
+}
+
+.asColorPicker-palettes ul {
+  display: block;
+}
+.asColorPicker-palettes ul:before, .asColorPicker-palettes ul:after {
+  display: table;
+  content: "";
+}
+.asColorPicker-palettes ul:after {
+  clear: both;
+}
+
+.asColorPicker-palettes li {
+  display: block;
+  float: left;
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
+  cursor: pointer;
+  background-image: url("../images/transparent.png");
+}
+.asColorPicker-palettes li span {
+  display: block;
+  height: 100%;
+}
+
+.asColorPicker-saturation {
+  position: relative;
+  display: inline-block;
+  width: 175px;
+  height: 175px;
+  clear: both;
+  background-image: url("../images/saturation.png");
+
+  *display: inline;
+  *zoom: 1;
+}
+.asColorPicker-saturation i {
+  position: absolute;
+}
+
+.asColorPicker-hue, .asColorPicker-alpha {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 175px;
+  cursor: pointer;
+
+  *display: inline;
+  *zoom: 1;
+}
+.asColorPicker-hue i, .asColorPicker-alpha i {
+  position: absolute;
+  cursor: row-resize;
+}
+
+.asColorPicker-hue {
+  background-image: url("../images/hue.png");
+}
+
+.asColorPicker-alpha {
+  background-image: url("../images/alpha.png");
+}
+
+.asColorPicker-buttons a, .asColorPicker-gradient-control a {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.asColorPicker-gradient {
+  display: none;
+}
+.asColorPicker-gradient_enable {
+  display: block;
+}
+.asColorPicker-gradient-preview {
+  float: left;
+  height: 20px;
+}
+.asColorPicker-gradient-markers {
+  position: relative;
+  width: 100%;
+}
+.asColorPicker-gradient-marker {
+  position: absolute;
+  outline: none;
+}
+.asColorPicker-gradient-wheel {
+  position: relative;
+  float: left;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #bbb;
+  border-radius: 100%;
+}
+.asColorPicker-gradient-wheel i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 100%;
+}
+.asColorPicker-gradient-angle {
+  float: left;
+}
+
+.asColorPicker-dropdown {
+  min-width: 205px;
+  max-width: 260px;
+  padding: 10px;
+  background: #fefefe;
+  border-radius: 4px;
+  box-shadow: 0 8px 17px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+[data-mode="palettes"] .asColorPicker-dropdown {
+  min-width: auto;
+  max-width: auto;
+}
+
+.asColorPicker-trigger {
+  border: none;
+  border-radius: 4px;
+}
+
+.asColorPicker-saturation {
+  -webkit-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+          box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.asColorPicker-saturation i {
+  width: 5px;
+  height: 5px;
+  margin-top: -2px;
+  margin-left: -2px;
+  border: 2px solid #fff;
+  border-radius: 100%;
+}
+
+.asColorPicker-hue, .asColorPicker-alpha {
+  margin-left: 10px;
+  -webkit-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+          box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.asColorPicker-hue i, .asColorPicker-alpha i {
+  left: -2px;
+  width: 20px;
+  height: 2px;
+  margin-top: -2px;
+  border: 2px solid #fff;
+}
+
+.asColorPicker-preview {
+  position: relative;
+  height: 33px;
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+.asColorPicker-preview:after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  content: "";
+  -webkit-box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+          box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.asColorPicker-preview li {
+  width: 48px;
+  height: 33px;
+}
+
+.asColorPicker-hex {
+  width: 100px;
+  border-color: rgba(0, 0, 0, .05);
+}
+
+.asColorPicker-palettes li {
+  width: 21px;
+  height: 15px;
+  margin-right: 6px;
+  margin-bottom: 3px;
+}
+.asColorPicker-palettes li span {
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, .05);
+}
+.asColorPicker-palettes li:nth-child(5n) {
+  margin-right: 0;
+}
+[data-mode="palettes"] .asColorPicker-palettes li:nth-child(5n) {
+  margin-right: 6px;
+}
+
+.asColorPicker-buttons, .asColorPicker-gradient-control {
+  float: right;
+}
+.asColorPicker-buttons a, .asColorPicker-gradient-control a {
+  margin-left: 5px;
+}
+
+.asColorPicker-gradient {
+  padding-top: 20px;
+  margin-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, .05);
+}
+.asColorPicker-gradient-preview {
+  position: relative;
+  width: 160px;
+  border: 1px solid rgba(0, 0, 0, .05);
+}
+.asColorPicker-gradient-preview:after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  content: "";
+  background-image: url("../images/transparent.png");
+}
+.asColorPicker-gradient-markers {
+  top: -16px;
+  display: block;
+  width: 160px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.asColorPicker-gradient-marker {
+  width: 10px;
+  height: 10px;
+  margin-left: -6px;
+  background: #fff;
+  border: 1px solid #bbb;
+}
+.asColorPicker-gradient-marker span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.asColorPicker-gradient-marker i {
+  position: absolute;
+  bottom: -3px;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  background: #fff;
+  border: 1px solid transparent;
+  border-right-color: rgba(0, 0, 0, .05);
+  border-bottom-color: rgba(0, 0, 0, .05);
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+      transform: rotate(45deg);
+}
+.asColorPicker-gradient-marker_active {
+  z-index: 1;
+  border: 2px solid #41a9e5;
+}
+.asColorPicker-gradient-marker_active i {
+  left: 1px;
+  border: 2px solid transparent;
+  border-right-color: #41a9e5;
+  border-bottom-color: #41a9e5;
+}
+.asColorPicker-gradient-wheel {
+  margin-left: 10px;
+}
+.asColorPicker-gradient-wheel i {
+  background-color: #888;
+}
+.asColorPicker-gradient-angle {
+  width: 24px;
+  margin-left: 10px;
+}
+/****** Color Picker Styles *******/

@@ -1,0 +1,124 @@
+<template name="blogStyles">
+	<style>
+		.row {
+			margin-bottom: 0;
+			min-height: 100%;
+			overflow: auto;
+		}
+		.agr-blog-post {
+			background-color: transparent;
+			height: auto;
+			position: relative;
+			padding: 0 !important;
+			cursor: pointer;
+			margin-bottom: 20px;
+			transition: all .4s ease-in-out;
+			color: white;
+		}
+		.agr-blog-post>
+		*{
+			transition: all .4s ease-in-out;
+		}
+		.blog-img {
+			position: relative;
+			height: 144px;
+			width: 100%;
+			overflow: hidden;
+		}
+		.blog-img img {
+			width: 100%;
+			height: auto;
+			transform: translate(-50%,-50%);
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			/*object-fit: contain;
+			object-position: 50% 50%;
+			position: initial;*/
+		}
+		.blog-title {
+			height: 48px;
+			width: 100%;
+			font-size: 16px;
+			position: relative;
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			padding: 0 10px;
+			margin-bottom: 1px;
+		}
+		.blog-subtitle{
+			height: 32px;
+			width: 100%;
+			font-weight: lighter;
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			padding: 0 10px;
+		}
+		.blog-time-summary{
+			height: auto;
+			width: 100%;
+			padding: 10px 12px;
+		}
+		.blog-time-summary>
+		.time{
+			width:100%;
+			height: 24px;
+			font-size: 12px;
+			font-weight: lighter;
+			display: flex;
+			align-items: flex-start;
+			justify-content: flex-end;
+		}
+		.blog-time-summary>
+		.summary{
+			width: 100%;
+			height: 110px;
+			font-size: 12px;
+			line-height: 1.5;
+			display: -webkit-box;
+			-webkit-line-clamp: 5;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
+		}
+		.blog-time-summary>
+		.summary>
+		span{
+		}
+		.blog-time-summary>
+		.summary>
+		span>
+		*{
+			background-color: transparent !important;
+			color: white !important;
+		}
+
+		p {
+			margin: 0 0 2px 0;
+		}
+		.agr-blog-load.agr-blog-post {
+			text-align: center;
+			height: 64px;
+			background-color: transparent;
+			padding: 1rem !important;
+		}
+		.agr-blog-load.agr-blog-post p {
+			position: relative;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+		@media (min-width: 601px) {
+			.blog-content .row {
+				padding-left: 2px;
+				padding-right: 2px;
+			}
+			.agr-blog-post {
+				padding-left: 2px !important;
+				padding-right: 2px !important;
+				margin-top: 4px;
+				margin-bottom: 4px;
+			}
+		}
+	</style>
+</template>

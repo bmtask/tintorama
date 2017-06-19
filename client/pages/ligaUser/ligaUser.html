@@ -1,0 +1,7 @@
+<template name="ligaUser">
+  <div class="stickers-container">
+    {{#each division in instance.divisiones}}
+      {{> sticker info=division selector="js-division-selector"}}
+    {{/each}}
+  </div>
+</template>

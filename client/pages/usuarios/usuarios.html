@@ -1,0 +1,160 @@
+<template name="usuarios">
+
+  <div class="container catalogoUsuarios_">
+    <div class="section">
+      <div class="row">
+        <div class="center col s12">
+          <ul class="tabs">
+            <li class="tab col s3"><a class="active" href="#tabUsuarios">Usuarios</a></li>
+            <li class="tab col s3"><a href="#test2">Roles</a></li>
+          </ul>
+        </div>
+        <div id="test2" class="col s12">Test 2</div>
+      </div>
+    </div>
+
+    <div id="tabUsuarios">
+      <div class="row">
+        <div class="col s12 center">
+          <h5>
+            USUARIOS
+          </h5>
+        </div>
+      </div>
+      <a id="agregarUsuario" class="btn-floating btn-large waves-effect waves-light darken-1 z-depth-2 addButton-aal"><i class="material-icons">add</i></a>
+      {{> agregarUsuario sucursales=instance.sucursales.get}}
+      <div style="margin-top:-3vh" class="row">
+        <div class="col s12">
+          {{> tabularTable table=TabularTables.Usuarios id="tableUsers" selector=(instance.dict.get "tableUsersSelector") }}
+
+        </div>
+      </div>
+    </div>
+    {{> editUsuario usuario=instance.selectedUsuario.get}}
+    {{> blockUsuario usuario=instance.selectedUsuario.get}}
+  </div>
+    {{> cardIconTitulo options=instance }}
+</template>
+
+
+<template name="agregarUsuario">
+
+  <div id="modalAgregarUsuario" class="modal">
+    {{> modalStyles}}
+
+    <div class="modal-header">
+      Agregar Usuario
+    </div>
+    <form class="js-agregar-usuario-form">
+
+      <div class="modal-form">
+          <div class="modal-input">
+            <div class="modal-input-label">Nombre</div>
+            <input placeholder="Nombre" id="nombreUsuario" type="text" class="inputModalDivinata">
+
+            <div class="modal-input-label">Apellido</div>
+            <input placeholder="Apellidos" id="apellidoUsuario" type="text" class="inputModalDivinata">
+
+            <div class="modal-input-label">Correo Electronico</div>
+            <input placeholder="E-mail " id="email" type="email" class="inputModalDivinata">
+
+
+            <div class="modal-input-label">Password</div>
+            <input placeholder="Password" id="password" type="password" class="inputModalDivinata">
+
+            <select id="selectRol">
+              <option value="" disabled selected>Escoge un Rol</option>
+              <option value="1">Administrador</option>
+            </select>
+          </div>
+
+      </div>
+      <div class="modal-actions">
+        <div class="modal-cancel js-usuarios-agregar-cancel waves-effect waves-proyecto">
+          CANCELAR
+        </div>
+        <div onClick="javascript:$('.js-agregar-usuario-form').submit();"  class="modal-confirm js-usuarios-agregar-accept waves-effect waves-proyecto">
+          GUARDAR CAMBIOS
+        </div>
+      </div>
+    </form>
+  </div>
+
+</template>
+
+<template name="editUsuario">
+  <div id="modalEditUsuario" class="modal">
+    {{> modalStyles}}
+    <div class="modal-header">
+      Editar Usuario
+    </div>
+    <form class="js-editar-usuario-form">
+      {{#let info=usuario}}
+      <div class="modal-form">
+        <div class="modal-input">
+          <div class="modal-input-label">Nombre</div>
+          <input placeholder="Nombre" id="editNombreUsuario" type="text" value="{{info.profile.name}}" class="inputModalDivinata">
+          <div class="modal-input-label">Correo Electrónico</div>
+          <input placeholder="E-mail " id="editemail" type="email" value="{{info.emails.[0].address}}" class="inputModalDivinata">
+
+          <div class="section">
+            <div class="modal-input-label">Rol</div>
+            <select id="editselectRol">
+              <option value="" disabled >Escoge un Rol</option>
+              <option value="1" {{rol1}}>Administrador</option>
+            </select>
+          </div>
+       </div>
+      </div>
+      {{/let}}
+      <div class="modal-actions">
+        <div class="modal-cancel js-usuarios-edit-cancel waves-effect waves-proyecto">
+          CANCELAR
+        </div>
+        <div onClick="javascript:$('.js-editar-usuario-form').submit();" class="modal-confirm js-usuarios-edit-accept waves-effect waves-proyecto">
+          GUARDAR CAMBIOS
+        </div>
+      </div>
+    </form>
+  </div>
+
+</template>
+
+<template name="blockUsuario">
+
+  <div id="modalblockUsuario" class="modal">
+    {{> catalogo_usuarios}}
+    {{> modalStyles}}
+
+    {{#let info=usuario}}
+
+    <div class="headerModalContainer">
+      {{#if info.bloqueado}}
+      Desbloquear Usuario
+      {{else}}
+      Bloquear Usuario
+      {{/if}}
+    </div>
+    <div class="formModalContainer">
+      Desea
+
+      {{#if info.bloqueado}}
+      desbloquear al usuario {{info.profile.name}}?
+      {{else}}
+      bloquear al usuario {{info.profile.name}}?
+      {{/if}}
+
+    </div>
+    {{/let}}
+    <div class="buttonModalContainer">
+      <div class="cancelModalButton js-cancel-button-block-usuario waves-effect waves-proyecto">
+        CANCELAR
+      </div>
+      <div class="confirmModalButton js-cancel-button-unblock-usuario waves-effect waves-proyecto">
+        ACEPTAR
+      </div>
+    </div>
+
+  </div>
+
+</template>

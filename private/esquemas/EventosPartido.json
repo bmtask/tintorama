@@ -1,0 +1,7 @@
+EventosPartido:[{
+"idEvento":"idEvento",
+"idPartido":"idPartido",
+"tiempo":"timedate",
+"idEquipo":"idEquipo",
+"redaccionSecundaria":"String"
+}]

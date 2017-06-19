@@ -1,0 +1,79 @@
+
+<template name="login">
+  {{> loginStyles }}
+  <div class="pageContain">
+
+    <!-- HEADER DIV -->
+    <div class='logo-block'>
+      <div class="logoDAM">
+        <img style="height:100%" src="/logos/logoPrimario.png" alt="" />
+      </div>
+
+      <div class='iniciar-sesion'>
+        Iniciar Sesión
+      </div>
+    </div>
+
+    <!-- CUERPO -->
+    <div class='block-divisor'>
+      <!-- SOCIAL MEDIA BLOCK -->
+      <div class='smedia-block'>
+        <div class='smedia-title'>
+          Redes Sociales
+        </div>
+
+        <div class='logos'>
+          <i class="fa fa-facebook-square smedia-logos" aria-hidden="true"></i>
+          <i class="fa fa-google-plus-square smedia-logos" aria-hidden="true"></i>
+          <i class="fa fa-twitter-square smedia-logos" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <!-- LOGIN INPUT BLOCK -->
+      <div class='input-block'>
+        <div class='input-spacing'>
+          <div class="inputContain">
+            <i class="material-icons account-icon" aria-hidden="true">person</i>
+            <input id="loginEmail" class="inputLogin" type="email" placeholder="Correo Electrónico">
+          </div>
+        </div>
+
+        <div class='input-spacing'>
+          <div class="inputContain">
+            <i class="material-icons account-icon" aria-hidden="true">lock</i>
+            <input id="loginPassword" class="inputLogin" type="password" placeholder="Contraseña">
+          </div>
+        </div>
+
+        <div class="loginButtonContain">
+          <div id="loginButton" class="loginButtonStyle waves-effect waves-proyecto">
+            ACCEDER
+          </div>
+        </div>
+
+        <div class="row">
+          <!--<div class="col s6">
+            <a id="facebookLoginButton" style="background-color:#3b5998" href="#" class="btn omb_btn-facebook redSocialLoginBtn">
+              <i style="font-size: 22px !important;line-height: 1.2;"  class="fa fa-facebook "></i>
+            </a>
+          </div>
+          <div class="col s6">
+            <a id="googleLoginButton" style=" background-color:#ff1332" href="#" class="btn omb_btn-google redSocialLoginBtn">
+              <i style="font-size: 22px !important;line-height: 1.2;" class="fa fa-google-plus"></i>
+            </a>
+          </div>-->
+        </div>
+
+        <div class="forgPassword">
+          <a href="/forgot_password">¿Olvidaste tu contraseña?</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTRO -->
+    <div class='registro'>
+      <span>¿Nuevo aquí?</span>''<a href='/registro'>Registrate</a>
+    </div>
+
+  </div>
+</template>

@@ -1,0 +1,193 @@
+<template name="homeLayout">
+	<div class="styles-parent-node"></div>
+	<!-- {{> navStyles }} -->
+	{{> Template.dynamic template=style }}
+	<div class="agr-nav-fixed js-top-nav">
+		<nav class="agr-nav">
+			<div class="nav-wrapper">
+				{{> Template.dynamic template=nav data=data }}
+			</div>
+		</nav>
+	</div>
+	{{> Template.dynamic template=sideNav }}
+	<div class="page-content">
+		{{> Template.dynamic template=content data=contentData}}
+	</div>
+</template>
+
+<template name="homeUser">
+	<a data-activates="nav-mobile" class="button-collapse agr-collapse agr-home-menu js-hamburger-menu waves-effect waves-proyecto">
+		<i class="material-icons">menu</i>
+	</a>
+	{{> breadcrumb }}
+	<div class="agr-brand-logo">
+		<img class="agr-logo" src="/logos/biglogoHorizontal.png" alt="Logo" />
+	</div>
+</template>
+
+<template name="homeUserSideNav">
+	{{#let info=user}}
+		<ul class="side-nav fixed agr-side-nav agr-hide" id="nav-mobile">
+			<div class="agr-side-user left-align">
+				<div class="agr-side-user-icon">
+					<div class="agr-side-icon">
+						{{#if info.profile.picture}}
+							<div class="agr-side-icon-container circle">
+								<img src="{{ info.profile.picture.secure_url }}" alt="Icon" />
+							</div>
+						{{else}}
+							<i class="material-icons">account_circle</i>
+						{{/if}}
+					</div>
+				</div>
+				<div class="agr-side-user-info">
+					<ul class="font-title">
+						<li class="agr-side-name truncate">{{ info.profile.name }}</li>
+						<li class="agr-side-email truncate">{{ info.emails.[0].address }}</li>
+					</ul>
+				</div>
+			</div>
+			<div class="agr-side-8dp"></div>
+			<div class="agr-side-menu font-title">
+				{{#each link in getLinks}}
+					{{> sideNavItems link=link }}
+				{{/each}}
+			</div>
+		</ul>
+	{{/let}}
+</template>
+
+<template name="sideNavItems">
+	<div class="agr-side-item waves-effect waves-proyecto js-side-item js-{{ link.eventClass }}" rel={{ link.route }}>
+		{{#if link.iconType}}
+			<i class="material-icons">{{ link.icon }}</i>
+		{{else}}
+			<i class="fa fa-{{ link.icon }}" aria-hidden="true"></i>
+		{{/if}}
+		<span >{{ link.name }}</span>
+	</div>
+</template>
+
+<template name="backNav">
+	<style>
+		.agr-hide { display: none; }
+	</style>
+	<div class="js-back agr-back waves-effect waves-bm">
+		<i class="material-icons">arrow_back</i>
+	</div>
+	<span class="agr-nav-title">{{ title }}</span>
+	{{> Template.dynamic template=navContent }}
+</template>
+
+<template name="searchNav">
+	<div class="js-nav-search-icon agr-search-icon hide-this">
+		<i class="material-icons js-nav-search-open waves-effect waves-bm">search</i>
+	</div>
+	<div class="js-nav-search-bar agr-search-bar agr-hide">
+		<form id="blog-search">
+			<i class="material-icons agr-nav-search-icon">search</i>
+			<input type="text" name="nav-search" id="blog-search" class="js-nav-search-input" placeholder="Buscar" />
+			<i class="material-icons js-nav-search-close agr-nav-search-close waves-effect waves-bm">close</i>
+		</form>
+	</div>
+</template>
+
+<!-- HOME Y NAV DE APP USER FINAL -->
+<template name="homeApp">
+	<div class="js-app-nav-selector"></div>
+	<div class="app-container">
+		{{#if instance.search}}
+			<div class="nav-wrapper">
+				<form>
+					<div class="input-field">
+						<input id="search" type="search" class="js-app-search-input" required>
+						<label class="label-icon" for="search">
+							<i class="material-icons">search</i>
+						</label>
+						<i class="material-icons js-app-search-close">close</i>
+					</div>
+				</form>
+			</div>
+		{{else}}
+			{{#if or instance.navOptions.get.sideNavIcon instance.navOptions.get.backNav instance.navOptions.get.titleNav}}
+				<div class="nav-section nav-left">
+					{{#if instance.navOptions.get.sideNavIcon}}
+						<div class="js-sideNav-icon sideNav-icon">
+							<a data-activates="nav-mobile" class="button-collapse agr-collapse agr-home-menu js-app-menu waves-effect waves-proyecto">
+								<i class="material-icons">menu</i>
+							</a>
+						</div>
+					{{/if}}
+					{{#if instance.navOptions.get.backNav }}
+						<div class="back-nav js-back-nav">
+							<i class="material-icons">arrow_back</i>
+						</div>
+					{{/if}}
+					{{#if instance.navOptions.get.titleNav}}
+						<div class="title-nav proyecto-truncate">
+							<span>{{instance.customTitle.get}}</span>
+						</div>
+					{{/if}}
+				</div>
+			{{/if}}
+			{{#if instance.navOptions.get.logoNav}}
+				<div class="app-logo-dam nav-section nav-center">
+					{{#if instance.navOptions.get.logoNav}}
+						<img class="app-logo-style" src="/logos/biglogoAloneBlanco.png" alt="Logo" />
+					{{/if}}
+				</div>
+			{{/if}}
+			{{#if or instance.navOptions.get.searchNav instance.navOptions.get.shareNav}}
+				<div class="nav-section nav-right">
+					{{#if instance.navOptions.get.shareNav}}
+						<div class="js-blog-share nav-page-share right waves-effect waves-bm dropdown-button" data-activates="js-blog-share-list">
+							<i class="material-icons">share</i>
+						</div>
+						<ul class="dropdown-content js-blog-share-list nav-page-share-list" id="js-blog-share-list">
+							<li>
+								<a href="https://www.facebook.com/dialog/share?app_id=172109233319431&display=popup&href={{ getPageURI }}&redirect_uri={{ getPageURI }}" target="_blank"><i class="fa fa-facebook-square" aria-hidden="true"></i>Facebook</a>
+							</li>
+							<li>
+								<a href="https://plus.google.com/share?url={{ getPageURI }}" target="_blank"><i class="fa fa-google-plus-square" aria-hidden="true"></i>Google+</a>
+							</li>
+						</ul>
+					{{/if}}
+					{{#if instance.navOptions.get.searchNav}}
+						<div class="js-search search-icon hide-this">
+							<i class='material-icons js-app-search-open waves-effect waves-proyecto'>search</i>
+						</div>
+					{{/if}}
+				</div>
+			{{/if }}
+		{{/if}}
+
+	</div>
+</template>
+
+<template name="homeAppSideNav">
+	{{#let info=user}}
+		<ul class="side-nav agr-side-nav agr-hide" id="nav-mobile">
+			<div class="agr-side-app left-align">
+				<div class="agr-side-user-icon">
+					<div class="agr-side-icon">
+						{{#if info.profile.picture}}
+							<div class="agr-side-icon-container circle">
+								<img src="{{ info.profile.picture.secure_url }}" alt="Icon" />
+							</div>
+						{{else}}
+							<i class="material-icons">account_circle</i>
+						{{/if}}
+					</div>
+				</div>
+				<div class="agr-side-app-info">
+						<span class="agr-side-name truncate font-title">{{ info.profile.name }}</span>
+				</div>
+			</div>
+			<div class="agr-side-menu-app font-title">
+				{{#each link in getLinks}}
+					{{> sideNavItems link=link }}
+				{{/each}}
+			</div>
+		</ul>
+	{{/let}}
+</template>

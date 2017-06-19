@@ -1,0 +1,46 @@
+<template name="registro">
+  {{>registroStyles}}
+
+  <div class="pageContain">
+    <div class="logoDAM">
+      <img style="height:100%" src="/logos/logoPrimario.png" alt="" />
+    </div>
+
+    <div class="welcome font-title ">
+      REGISTRO
+    </div>
+    <div class="registro-instructions">
+      Favor de llenar el siguiente formulario.
+    </div>
+
+    <div class="inputContain">
+      <i class="material-icons account-icon" aria-hidden="true">person</i>
+      <input class="inputRegister js-nombre-registro" type="text" placeholder="Nombre" />
+    </div>
+
+    <div class="inputContain">
+      <i class="material-icons account-icon" aria-hidden="true">person</i>
+      <input class="inputRegister js-apellido-registro" type="text" placeholder="Apellido" />
+    </div>
+
+    <div class="inputContain">
+      <i class="material-icons account-icon" aria-hidden="true">email</i>
+      <input class="inputRegister js-email-registro" type="email" placeholder="Correo electronico" />
+    </div>
+
+    <div class="inputContain">
+      <i class="material-icons account-icon" aria-hidden="true">lock</i>
+      <input class="inputRegister js-pass-registro" type="password" placeholder="Contraseña" />
+    </div>
+
+    <div class="inputContain">
+      <i class="material-icons account-icon" aria-hidden="true">lock</i>
+      <input class="inputRegister js-confirmPass-registro" type="password" placeholder="Confirmar Contraseña" />
+    </div>
+
+    <div class="registroButtonContain">
+      <div class="registroButtonStyle js-register-button waves-effect waves-proyecto">CONTINUAR</div>
+    </div>
+  </div>
+
+</template>

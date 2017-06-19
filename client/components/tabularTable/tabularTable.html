@@ -1,0 +1,108 @@
+<template name="tabularTable">
+	<div class="tabular-table-container">
+		{{> tabular table=(getProperty TabularTables this.table) selector=(concatObject this.selector instance.selector) id=this.id class="highlight centered table-proyecto"}}
+	</div>
+</template>
+
+<template name="tabularGenericButton">
+	{{#unless data.iconType}}
+		<i class="tabular-table-icon fa fa-{{ data.icon }} {{ data.selector }}" aria-hidden="true" style={{ data.style }}></i>
+	{{else}}
+		<i class="tabular-table-icon material-icons {{ data.selector }}" style={{ data.style }}>{{ data.icon }}</i>
+	{{/unless}}
+</template>
+
+<template name="tabularEditButton">
+	<i class="tabular-edit-button material-icons {{ data.selector }} {{ this.color }}" rel="{{ this._id }}">mode_edit</i>
+</template>
+
+<template name="tabularEditButtondata">
+	<i class="tabular-edit-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">border_color</i>
+</template>
+
+<template name="tabularDeleteButton">
+	<i class="tabular-delete-button color-table-delete material-icons {{ this.selector }} {{ this.color }}" rel="{{ this._id }}">delete_forever</i>
+</template>
+
+<template name="tabularDeleteButtondata">
+	<i class="tabular-delete-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">delete_forever</i>
+</template>
+
+<template name="tabularDeleteButton2">
+	<i class="tabular-delete-button color-table-delete material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">cancel</i>
+</template>
+
+<template name="tabularBlockCircleButton">
+	<i class="tabular-block-circle-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">not_interested</i>
+</template>
+
+<template name="tabularCheck">
+	<i class="tabular-block-circle-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">done</i>
+</template>
+
+<template name="tabularDetailButton">
+	<i class="tabular-detail-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">open_in_new</i>
+</template>
+
+<template name="tabularBlockButton">
+	<i class="tabular-block-button fa fa-lock {{ this.selector }} {{ this.color }}" rel="{{ this._id }}"></i>
+</template>
+
+<template name="tabularUnblockButton">
+	<i class="tabular-unBlock-button fa fa-unlock-alt {{ this.selector }} {{ this.color }}" rel="{{ this._id }}"></i>
+</template>
+
+<template name="tabularBlockFunction">
+	<i class="tabular-block-button fa {{data.icon}} {{ data.selector }} {{ data.color }}" rel="{{ self._id }}"></i>
+</template>
+
+<template name="tabularApproveButton">
+	<i class="tabular-approve-button material-icons {{ this.selector }} {{ this.color }}" rel="{{ this._id }}">assignment_turned_in</i>
+</template>
+
+<template name="tabularassignmentti">
+	<i class="tabular-block-circle-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">assignment_turned_in</i>
+</template>
+
+<template name="tabularassignmentlate">
+	<i class="tabular-block-circle-button  material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">assignment_late</i>
+</template>
+
+<template name="tabularDetailUserButton">
+	<i class="tabular-detalleUser-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">assignment_ind</i>
+</template>
+
+<template name="tabularAddBtn">
+	<a class="btn-floating btn-large waves-effect waves-proyecto tabular-proyecto-add-btn {{ this.eventSelector }}">
+		<i class="material-icons">add</i>
+	</a>
+</template>
+
+<template name="tabularSearchPrepa">
+	<div class="tabular-prepa-search">
+		<i class="material-icons">search</i>
+		<label>
+			<input type="search" placeholder="Buscar">
+		</label>
+	</div>
+</template>
+
+<template name="tabularSetDate">
+	<div class="{{ this.containerClass }}">
+		<div class="picker-sub-container">
+			<input type="text" class="datepicker {{ this.inputClass }} {{ this.styleClass }}" />
+		</div>
+	</div>
+</template>
+
+<template name="tabularImagenes">
+	<img src="{{this.data.img}}" class="tabularImage" rel="{{ this.self._id }}" />
+</template>
+
+<template name="tabularLengthLimit">
+	<div class='truncate-div'>
+		<div class="proyecto-truncate title-length">
+			<span>{{self.titulo}}</span>
+		</div>
+	</div>
+</template>

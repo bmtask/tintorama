@@ -1,0 +1,9 @@
+"Noticias"{
+"_id":"_id",
+"nombre":"String",
+"descripcion":"String",
+"idEquipos":["idEquipo","idEquipo"],
+"idDivision":"idDivision",
+"idLiga":"idLiga",
+"imagen":"imagen", "//Lleva Imagen??"
+}
