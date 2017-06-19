@@ -1,19 +1,19 @@
-[submodule "bmtautoforminputs"]
-	path = packages/bmtautoforminputs
-	url = https://raymsa@bitbucket.org/BMTASK/bmtautoforminputs.git
-
-[submodule "bmtexportcsv"]
-	path = packages/bmtexportcsv
-	url = https://raymsa@bitbucket.org/BMTASK/bmtexportcsv.git
-
-[submodule "bmtreactiveaggregate"]
-	path = packages/bmtreactiveaggregate
-	url = https://raymsa@bitbucket.org/BMTASK/bmtreactiveaggregate.git
-
-[submodule "bmtsimplelayout"]
+[submodule "packages/bmtsimplelayout"]
 	path = packages/bmtsimplelayout
 	url = https://raymsa@bitbucket.org/BMTASK/bmtsimplelayout.git
 
-[submodule "bmttabular"]
+[submodule "packages/bmttabular"]
 	path = packages/bmttabular
 	url = https://raymsa@bitbucket.org/BMTASK/bmttabular.git
+
+[submodule "packages/bmtreactiveaggregate"]
+	path = packages/bmtreactiveaggregate
+	url = https://raymsa@bitbucket.org/BMTASK/bmtreactiveaggregate.git
+
+[submodule "packages/bmtexportcsv"]
+	path = packages/bmtexportcsv
+	url = https://raymsa@bitbucket.org/BMTASK/bmtexportcsv.git
+
+[submodule "packages/bmtautoforminputs"]
+	path = packages/bmtautoforminputs
+	url = https://raymsa@bitbucket.org/BMTASK/bmtautoforminputs.git
