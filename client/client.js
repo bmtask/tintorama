@@ -288,7 +288,7 @@ Meteor.startup(function () {
 	}
 
 	findParentView = (name, selector) => {
-		let view = Blaze.getView(selector)
+		let view = (selector instanceof Blaze.View) ? selector : Blaze.getView(selector)
 		while (view.name !== name) {
 			view = view.parentView
 		}
@@ -296,7 +296,7 @@ Meteor.startup(function () {
 	}
 
 	findOwnContext = selector => {
-		let view = Blaze.getView(selector)
+		let view = (selector instanceof Blaze.View) ? selector : Blaze.getView(selector)
 		while (!view.hasOwnProperty('templateInstance')) {
 			view = view.parentView
 		}
