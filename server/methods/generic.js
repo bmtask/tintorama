@@ -80,9 +80,8 @@ Meteor.methods({
 			updateDoc = {
 				$set: {
 					bloqueado			: false,
-					roles				: doc.setRole,
+					roles				: [doc.setRole],
 					"emails.0.verified"	: true,
-					identificador		: Meteor.users.find().count() + 1,
 				},
 			}
 		__.assignIn(updateDoc.$set, doc.other)

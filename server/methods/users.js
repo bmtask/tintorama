@@ -23,6 +23,24 @@ function getUserEmail(userObject){
 Meteor.methods({
 	//Método para crear usuarios funcionario donde checamos contra el esquema
 	// y le agregamos campos extra y mandamos email de verificación
+	// createNewUser (doc) {
+	// 	check(doc, Schemas.User)
+	// 	let user = Accounts.createUser({
+	// 		email: doc.email,
+	// 		password: doc.password,
+	// 		profile: doc.profile,
+	// 	})
+	// 	return Meteor.users.update(
+	// 		{ _id: user },
+	// 		{
+	// 			$set: {
+	// 				bloqueado: false,
+	// 				roles: [doc.roles],
+	// 				"emails.0.verified": true,
+	// 			}
+	// 		}
+	// 	)
+	// },
 	createUserAdmin: function(doc){
 		check(doc,Schemas.User);
 		var newUser = Accounts.createUser({email:doc.email,password:doc.password,profile:doc.profile});
@@ -190,6 +208,4 @@ Meteor.methods({
 			}
 		}
 	},
-
-
-});
+})
