@@ -93,13 +93,15 @@ Meteor.startup(function () {
 				if (route.sideNavDisp.constructor !== Array || route.sideNavDisp.indexOf(role) !== -1) {
 					let routeObj = {},
 						currentRouteConfig = routeDict[route.route]
-					routeObj.name = currentRouteConfig.options.sideNavTitle
-					routeObj.route = currentRouteConfig.name
-					routeObj.iconType = currentRouteConfig.options.iconType
-					routeObj.icon = currentRouteConfig.options.icon
-					routeObj.eventClass = currentRouteConfig.options.eventClass
-					routeObj.params = (!currentRouteConfig.options.params) ? false : currentRouteConfig.options.params
-					userRoutes.push(routeObj)
+					if (currentRouteConfig && currentRouteConfig.hasOwnProperty('options')) {
+						routeObj.name = currentRouteConfig.options.sideNavTitle
+						routeObj.route = currentRouteConfig.name
+						routeObj.iconType = currentRouteConfig.options.iconType
+						routeObj.icon = currentRouteConfig.options.icon
+						routeObj.eventClass = currentRouteConfig.options.eventClass
+						routeObj.params = (!currentRouteConfig.options.params) ? false : currentRouteConfig.options.params
+						userRoutes.push(routeObj)
+					}
 				}
 			}
 		}
@@ -210,16 +212,16 @@ Meteor.startup(function () {
 	AutoForm.setDefaultTemplate('materialize');
 
 	$.extend($.fn.pickadate.defaults, {
-	    monthsFull: [ 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre' ],
-	    monthsShort: [ 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic' ],
-	    weekdaysFull: [ 'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado' ],
-	    weekdaysShort: [ 'Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb' ],
-	    today: 'Hoy',
-	    clear: 'Borrar',
-	    close: 'Cerrar',
-	    firstDay: 0,
-	    format: 'dd mmm!, yyyy',
-	    formatSubmit: 'yyyy/mm/dd',
+		monthsFull: [ 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre' ],
+		monthsShort: [ 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic' ],
+		weekdaysFull: [ 'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado' ],
+		weekdaysShort: [ 'Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb' ],
+		today: 'Hoy',
+		clear: 'Borrar',
+		close: 'Cerrar',
+		firstDay: 0,
+		format: 'dd mmm!, yyyy',
+		formatSubmit: 'yyyy/mm/dd',
 		hiddenName: true,
 		selectMonths: true,
 		selectYears: 20,
@@ -302,21 +304,6 @@ Meteor.startup(function () {
 		}
 		return view.templateInstance()
 	}
-
-	// findView = name => {
-	// 	const searchTemp = name
-	// 	let resultView = null
-	// 	$('*').each(function (i, el) {
-	// 		const view = Blaze.getView(el)
-	// 		if (view && /^Template\./.test(view.name)) {
-	// 			if (view.name === searchTemp) {
-	// 				resultView = view
-	// 				return false
-	// 			}
-	// 		}
-	// 	})
-	// 	return resultView
-	// }
 })
 
 FlowRouter.wait()
@@ -326,23 +313,3 @@ Tracker.autorun(function () {
 		FlowRouter.initialize()
 	}
 })
-
-class modalComponent extends BlazeComponent {
-	onCreated() {
-		super.onCreated();
-	}
-	configInput(config) {
-		console.log(config);
-		let obj = {}
-		obj.placeholder = config.placeholder || config.label
-		if (config.dataset) {
-			for (data in config.dataset) {
-				obj["data-"+data] = config.dataset[data]
-			}
-		}
-		obj.class = config.class
-		return obj
-	}
-}
-
-modalComponent.register("modalComponent")

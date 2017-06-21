@@ -293,39 +293,3 @@ Template.navStyles.onCreated(function () {
 		}
 	}
 })
-
-// Template.homeLayout.onCreated(function () {
-// 	const instance = this
-// 	window.kayako = []
-// 	kayako.readyQueue = []
-// 	kayako._config = {
-// 		apiUrl: "https://bmt.kayako.com/api/v1",
-// 		cdnUrl: "https://bmt.kayako.com/__apps/widget/assets/visitor",
-// 		defaultName: "BMT",
-// 		themeColor: "#3198B6",
-// 		themeAvatar: "https://bmt.kayako.com/__apps/widget/assets/visitor/images/kayaker.png",
-// 		welcomeMessage: "How can we help? We’d love to know what brought you to BMT",
-// 	}
-// 	kayako.ready = function (a) {
-// 		kayako.readyQueue.push(a)
-// 	}
-// })
-//
-// Template.homeLayout.onRendered(function () {
-// 	const instance = this
-// 	let div = document.createElement('div')
-// 	div.id = "Kykw__app"
-// 	div['class'] = "k-widget"
-// 	document.body.appendChild(div)
-// })
-//
-// Template.homeLayout.events({
-// 	'click .agr-brand-logo' (e, instance) {
-// 		e.preventDefault()
-// 		let script = document.createElement('script')
-// 		script.async = !0
-// 		script.type = "text/javascript"
-// 		script.src = "https://bmt.kayako.com/__apps/widget/assets/visitor/javascript/production.min.js"
-// 		document.body.insertBefore(script, document.getElementById('Kykw__app'))
-// 	},
-// })

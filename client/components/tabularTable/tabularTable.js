@@ -182,7 +182,9 @@ Template.tabularTable.onCreated(function () {
 				map = {}
 			map[key] = e => {
 				e.preventDefault()
-				$(`.${modalOptions.selector}`).openModal(eval(modalOptions.openOptions))
+				$(`.${modalOptions.selector}`).openModal(__.assignIn({
+					dismissible: false,
+				}, eval(modalOptions.openOptions)))
 				const modal = findParentView('Template.proyectoModal', document.querySelector(`.${modalOptions.selector}`))
 				Meteor.defer(() => {
 					modal.editAutoForm(false)
@@ -206,7 +208,9 @@ Template.tabularTable.onCreated(function () {
 						const context = findOwnContext(e.target),
 							modal = findOwnContext(document.querySelector(`.${i.modal}`))
 						modal.dataContext(context.data.self)
-						$(`.${modal.data.options.selector}`).openModal(eval(modal.data.options.openOptions))
+						$(`.${modal.data.options.selector}`).openModal(__.assignIn({
+							dismissible: false,
+						}, eval(modal.data.options.openOptions)))
 						Meteor.defer(() => {
 							modal.modalReady(true)
 							if (i.edit) {
