@@ -610,6 +610,15 @@ body.app-1 {
 	color: @color-highlight;
 }
 
+.proyecto-input-container[isrequired=true]::after {
+	content: '*';
+	position: absolute;
+	right: -14px;
+	font-size: 18px;
+	font-family: @proyecto-font-title;
+	color: @color-highlight;
+}
+
 .proyecto-input-container.input-text::before {
 	top: 4px;
 }

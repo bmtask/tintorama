@@ -1,9 +1,12 @@
 import { Schemas, Collections } from "/lib/collections/schema"
+import dtKeyTable from 'datatables.net-keytable'
 
 Meteor.startup(function () {
 	import { roleMap } from "/lib/router/router"
 	autoNumeric = require('/node_modules/autonumeric/dist/autoNumeric.min')
 	asColorPicker = require('jquery-asColorPicker')
+	
+	dtKeyTable(window, $)
 
 	isAdmin = () => (Meteor.user().roles.indexOf('admin') !== -1) ? true : false
 	isRole = role => (Meteor.user().roles.indexOf(role) !== -1) ? true : false
