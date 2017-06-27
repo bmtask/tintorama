@@ -283,7 +283,7 @@ Template.tabularTable.onRendered(function () {
 	if (data.tabularOptions && data.tabularOptions.keyTable) {
 		instance.currentCell = new ReactiveField(null)
 		const opts = data.tabularOptions,
-			options = __.get(opts, opts.keyTable.edit),
+			options = __.get(opts, opts.keyTable),
 			modal = findOwnContext(document.querySelector(`.${options.modal}`))
 		Meteor.defer(() => {
 			modal.keyTable = new ReactiveField(true)
