@@ -193,6 +193,10 @@ Template.tabularTable.onCreated(function () {
 					},
 				}, eval(modalOptions.openOptions)))
 				Meteor.defer(() => {
+					if (modal.keyTable) {
+						const dt = $(`table#${data.id}`).DataTable()
+						dt.keys.disable()
+					}
 					modal.editAutoForm(false)
 					modal.modalReady(true)
 				})
@@ -278,8 +282,11 @@ Template.tabularTable.onRendered(function () {
 	})
 	if (data.tabularOptions && data.tabularOptions.keyTable) {
 		instance.currentCell = new ReactiveField(null)
-		const opts = data.tabularOptions
+		const opts = data.tabularOptions,
+			options = __.get(opts, opts.keyTable.edit),
+			modal = findOwnContext(document.querySelector(`.${options.modal}`))
 		Meteor.defer(() => {
+			modal.keyTable = new ReactiveField(true)
 			const dt = $(`table#${data.id}`).DataTable()
 			$(`table#${data.id}`).one('draw.dt', function () {
 				if (!instance.currentCell()) {
@@ -297,9 +304,7 @@ Template.tabularTable.onRendered(function () {
 			}).on('key', function (e, dataTable, key, cell, originalEvent) {
 				if (key === 13) {
 					dataTable.keys.disable()
-					const options = __.get(opts, opts.keyTable.edit),
-						context = dataTable.row(cell.index().row).data(),
-						modal = findOwnContext(document.querySelector(`.${options.modal}`))
+					const context = dataTable.row(cell.index().row).data()
 					modal.dataContext(context)
 					$(`.${modal.data.options.selector}`).openModal(__.assignIn({
 						dismissible: false,

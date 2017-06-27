@@ -7,7 +7,7 @@ Meteor.startup(function () {
 	asColorPicker = require('jquery-asColorPicker')
 	
 	dtKeyTable(window, $)
-
+	
 	isAdmin = () => (Meteor.user().roles.indexOf('admin') !== -1) ? true : false
 	isRole = role => (Meteor.user().roles.indexOf(role) !== -1) ? true : false
 
