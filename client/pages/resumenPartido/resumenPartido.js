@@ -1,14 +1,5 @@
 import { Collections } from "/lib/collections/schema"
 
-function checkOverflow (el) {
-	let curOverflow = el.style.overflow
-	if (!curOverflow || curOverflow === "visible")
-		el.style.overflow = "hidden";
-	let isOverflowing = el.clientWidth < el.scrollWidth || el.clientHeight < el.scrollHeight
-	el.style.overflow = curOverflow
-	return isOverflowing
-}
-
 Template.resumenPartido.onCreated(function () {
 	const instance = this
 	instance.idPartido = new ReactiveVar(FlowRouter.getParam('idPartido'))

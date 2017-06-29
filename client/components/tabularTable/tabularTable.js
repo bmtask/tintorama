@@ -176,27 +176,40 @@ Template.tabularTable.onCreated(function () {
 	instance.selector = new ReactiveField({})
 	instance.dict = new ReactiveDict()
 	if (data.tabularOptions) {
-		if (data.tabularOptions.addBtn && options && options.modalOptions) {
-			let key = `click .${data.tabularOptions.addBtn}`,
+		const opts = data.tabularOptions
+		if (opts.addBtn && options && options.modalOptions) {
+			let key = `click .${opts.addBtn}`,
 				modalOptions = (options.modalOptions.constructor !== Array) ? options.modalOptions : modalArray(options.modalOptions),
 				map = {}
 			map[key] = e => {
 				e.preventDefault()
+				const modal = findParentView('Template.proyectoModal', document.querySelector(`.${modalOptions.selector}`))
 				$(`.${modalOptions.selector}`).openModal(__.assignIn({
 					dismissible: false,
+					ready () {
+						if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
+							modal.find('.modal input, .modal textarea, .modal select').focus()
+						}
+						if (modal.data.options && modal.data.options.keyTable) {
+							modal.find('.modal[tabindex]').focus()
+						}
+					},
 				}, eval(modalOptions.openOptions)))
-				const modal = findParentView('Template.proyectoModal', document.querySelector(`.${modalOptions.selector}`))
 				Meteor.defer(() => {
+					if (modal.keyTable) {
+						const dt = $(`table#${data.id}`).DataTable()
+						dt.keys.disable()
+					}
 					modal.editAutoForm(false)
 					modal.modalReady(true)
 				})
 			}
 			__.assignIn(instance.view.template.__eventMaps[0], map)
 		}
-		if (data.tabularOptions.events) {
-			const evnts = data.tabularOptions.events
+		if (opts.events) {
+			const evnts = opts.events
 			for (let i of evnts) {
-				let kye = `click .${i.selector}`,
+				let kye = (!i.event) ? `click .${i.selector}` : `${i.event}`,
 					map = {}
 				if (!i.modal) {
 					map[kye] = e => {
@@ -210,6 +223,14 @@ Template.tabularTable.onCreated(function () {
 						modal.dataContext(context.data.self)
 						$(`.${modal.data.options.selector}`).openModal(__.assignIn({
 							dismissible: false,
+							ready () {
+								if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
+									modal.find('.modal input, .modal textarea, .modal select').focus()
+								}
+								if (modal.data.options && modal.data.options.keyTable) {
+									modal.find('.modal[tabindex]').focus()
+								}
+							},
 						}, eval(modal.data.options.openOptions)))
 						Meteor.defer(() => {
 							modal.modalReady(true)
@@ -223,14 +244,22 @@ Template.tabularTable.onCreated(function () {
 				__.assignIn(instance.view.template.__eventMaps[0], map)
 			}
 		}
+		if (opts.functions) {
+			const funcs = opts.functions
+			Meteor.defer(() => {
+				for (let i of funcs) {
+					FlowRouter.current().route.options[i].call(instance)
+				}
+			})
+		}
 	}
 })
 
 Template.tabularTable.onRendered(function () {
 	const instance = this,
-		options = instance.data,
+		data = instance.data,
 		tables = {}
-	tables[options.id] = options.tabularOptions
+	tables[data.id] = data.tabularOptions
 	Meteor.defer(() => {
 		tabularTable(instance, tables)
 		const table = findParentView('Template.tabular', instance.find('table')),
@@ -251,10 +280,55 @@ Template.tabularTable.onRendered(function () {
 						instance.selector({ _id: "FAKE" })
 						Meteor.setTimeout(() => {
 							instance.selector({})
-						}, 10)
+						}, 50)
 					}
 				})
 			}
 		}
 	})
+	if (data.tabularOptions && data.tabularOptions.keyTable) {
+		instance.currentCell = new ReactiveField(null)
+		const opts = data.tabularOptions,
+			options = __.get(opts, opts.keyTable),
+			modal = findOwnContext(document.querySelector(`.${options.modal}`))
+		Meteor.defer(() => {
+			modal.keyTable = new ReactiveField(true)
+			const dt = $(`table#${data.id}`).DataTable()
+			$(`table#${data.id}`).one('draw.dt', function () {
+				if (!instance.currentCell()) {
+					dt.cell({ row: 0, column: 0 }).focus()
+					Meteor.defer(() => {
+						dt.row(0).node().classList.add('keyTable-focus')
+					})
+				}
+			})
+			dt.on('key-focus', function (e, dataTable, cell, originalEvent) {
+				instance.currentCell(cell.index())
+				dataTable.row(cell.index().row).node().classList.add('keyTable-focus')
+			}).on('key-blur', function (e, dataTable, cell, originalEvent) {
+				dataTable.row(cell.index().row).node().classList.remove('keyTable-focus')
+			}).on('key', function (e, dataTable, key, cell, originalEvent) {
+				if (key === 13 && !document.querySelector('.modal.open')) {
+					dataTable.keys.disable()
+					const context = dataTable.row(cell.index().row).data()
+					modal.dataContext(context)
+					$(`.${modal.data.options.selector}`).openModal(__.assignIn({
+						dismissible: false,
+						ready () {
+							if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
+								modal.find('.modal input, .modal textarea, .modal select').focus()
+							}
+						},
+					}, eval(modal.data.options.openOptions)))
+					Meteor.defer(() => {
+						modal.modalReady(true)
+						if (options.edit) {
+							modal.doc(Collections[modal.data.options.autoForm.collection].findOne({ _id: context._id }))
+							modal.editAutoForm(true)
+						}
+					})
+				}
+			})
+		})
+	}
 })
