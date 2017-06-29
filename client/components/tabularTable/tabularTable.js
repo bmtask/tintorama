@@ -190,6 +190,9 @@ Template.tabularTable.onCreated(function () {
 						if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
 							modal.find('.modal input, .modal textarea, .modal select').focus()
 						}
+						if (modal.data.options && modal.data.options.keyTable) {
+							modal.find('.modal[tabindex]').focus()
+						}
 					},
 				}, eval(modalOptions.openOptions)))
 				Meteor.defer(() => {
@@ -223,6 +226,9 @@ Template.tabularTable.onCreated(function () {
 							ready () {
 								if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
 									modal.find('.modal input, .modal textarea, .modal select').focus()
+								}
+								if (modal.data.options && modal.data.options.keyTable) {
+									modal.find('.modal[tabindex]').focus()
 								}
 							},
 						}, eval(modal.data.options.openOptions)))
@@ -274,7 +280,7 @@ Template.tabularTable.onRendered(function () {
 						instance.selector({ _id: "FAKE" })
 						Meteor.setTimeout(() => {
 							instance.selector({})
-						}, 10)
+						}, 50)
 					}
 				})
 			}
@@ -302,7 +308,7 @@ Template.tabularTable.onRendered(function () {
 			}).on('key-blur', function (e, dataTable, cell, originalEvent) {
 				dataTable.row(cell.index().row).node().classList.remove('keyTable-focus')
 			}).on('key', function (e, dataTable, key, cell, originalEvent) {
-				if (key === 13) {
+				if (key === 13 && !document.querySelector('.modal.open')) {
 					dataTable.keys.disable()
 					const context = dataTable.row(cell.index().row).data()
 					modal.dataContext(context)

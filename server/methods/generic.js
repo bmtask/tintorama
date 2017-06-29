@@ -9,6 +9,10 @@ Meteor.methods({
 		delete doc.collection
 		delete doc.schema
 		check(doc, Schemas[schema])
+		if (doc.other) {
+			__.assignIn(doc, doc.other)
+			delete doc.other
+		}
 		return Collections[collection].insert(doc)
 	},
 	autoFormUpdate (doc, _id) {
@@ -19,6 +23,10 @@ Meteor.methods({
 		delete doc.$set.collection
 		delete doc.$set.schema
 		check(doc, Schemas[schema])
+		if (doc.$set.other) {
+			__.assignIn(doc.$set, doc.$set.other)
+			delete doc.$set.other
+		}
 		if (Collections[collection].update({ _id }, doc)) {
 			return _id
 		}

@@ -509,6 +509,17 @@ body.app-1 {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	position: relative;
+}
+
+.proyecto-select-wrap[isrequired=true]::after {
+	content: '*';
+	position: absolute;
+	right: -14px;
+	// top: 0px;
+	font-size: 18px;
+	font-family: @proyecto-font-title;
+	color: @color-highlight;
 }
 
 .proyecto-select-container .select-wrapper.proyecto-select {
