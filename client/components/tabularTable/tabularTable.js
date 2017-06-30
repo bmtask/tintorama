@@ -183,18 +183,26 @@ Template.tabularTable.onCreated(function () {
 				map = {}
 			map[key] = e => {
 				e.preventDefault()
-				const modal = findParentView('Template.proyectoModal', document.querySelector(`.${modalOptions.selector}`))
+				const modal = findParentContext('Template.proyectoModal', document.querySelector(`.${modalOptions.selector}`))
 				$(`.${modalOptions.selector}`).openModal(__.assignIn({
 					dismissible: false,
 					ready () {
-						if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
+						if (modalOptions.autoForm && modalOptions.autoForm.focus) {
 							modal.find('.modal input, .modal textarea, .modal select').focus()
 						}
-						if (modal.data.options && modal.data.options.keyTable) {
+						if (modalOptions.keyTable) {
 							modal.find('.modal[tabindex]').focus()
 						}
+						if (modalOptions.openReady) {
+							FlowRouter.current().route.options[modalOptions.openReady].call(modal, modal)
+						}
 					},
-				}, eval(modalOptions.openOptions)))
+					complete () {
+						if (modalOptions.openComplete) {
+							FlowRouter.current().route.options[modalOptions.openComplete].call(modal, modal)
+						}
+					},
+				}, !modalOptions.openOptions ? {} : FlowRouter.current().route.options[modalOptions.openOptions].call(modal, modal)))
 				Meteor.defer(() => {
 					if (modal.keyTable) {
 						const dt = $(`table#${data.id}`).DataTable()
@@ -224,14 +232,22 @@ Template.tabularTable.onCreated(function () {
 						$(`.${modal.data.options.selector}`).openModal(__.assignIn({
 							dismissible: false,
 							ready () {
-								if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
+								if (modal.data.options.autoForm && modal.data.options.autoForm.focus) {
 									modal.find('.modal input, .modal textarea, .modal select').focus()
 								}
-								if (modal.data.options && modal.data.options.keyTable) {
+								if (modal.data.options.keyTable) {
 									modal.find('.modal[tabindex]').focus()
 								}
+								if (modal.data.options.openReady) {
+									FlowRouter.current().route.options[modal.data.options.openReady].call(modal, modal)
+								}
 							},
-						}, eval(modal.data.options.openOptions)))
+							complete () {
+								if (modal.data.options.openComplete) {
+									FlowRouter.current().route.options[modal.data.options.openComplete].call(modal, modal)
+								}
+							},
+						}, !modal.data.options.openOptions ? {} : FlowRouter.current().route.options[modal.data.options.openOptions].call(modal, modal)))
 						Meteor.defer(() => {
 							modal.modalReady(true)
 							if (i.edit) {
@@ -262,7 +278,7 @@ Template.tabularTable.onRendered(function () {
 	tables[data.id] = data.tabularOptions
 	Meteor.defer(() => {
 		tabularTable(instance, tables)
-		const table = findParentView('Template.tabular', instance.find('table')),
+		const table = findParentContext('Template.tabular', instance.find('table')),
 			tableName = table.data.table.name,
 			tableJoins = table.data.table.options.joins || null
 		if (tableJoins) {
@@ -295,7 +311,7 @@ Template.tabularTable.onRendered(function () {
 			modal.keyTable = new ReactiveField(true)
 			const dt = $(`table#${data.id}`).DataTable()
 			$(`table#${data.id}`).one('draw.dt', function () {
-				if (!instance.currentCell()) {
+				if (!instance.currentCell() && dt.cell({ row: 0, column: 0 }).node()) {
 					dt.cell({ row: 0, column: 0 }).focus()
 					Meteor.defer(() => {
 						dt.row(0).node().classList.add('keyTable-focus')
@@ -318,8 +334,16 @@ Template.tabularTable.onRendered(function () {
 							if (modal.data.options && modal.data.options.autoForm && modal.data.options.autoForm.focus) {
 								modal.find('.modal input, .modal textarea, .modal select').focus()
 							}
+							if (modal.data.options.openReady) {
+								FlowRouter.current().route.options[modal.data.options.openReady].call(modal, modal)
+							}
 						},
-					}, eval(modal.data.options.openOptions)))
+						complete () {
+							if (modal.data.options.openComplete) {
+								FlowRouter.current().route.options[modal.data.options.openComplete].call(modal, modal)
+							}
+						},
+					}, !modal.data.options.openOptions ? {} : FlowRouter.current().route.options[modal.data.options.openOptions].call(modal, modal)))
 					Meteor.defer(() => {
 						modal.modalReady(true)
 						if (options.edit) {

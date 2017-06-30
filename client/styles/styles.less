@@ -535,11 +535,12 @@ body.app-1 {
 .proyecto-select-container .select-wrapper.proyecto-select::before {
 	content: '';
 	width: 260px;
-	height: 100%;
+	height: 37px;
 	position: absolute;
 	background-color: @color-white;
 	top: 0;
 	left: 0;
+	border: 1px solid @color-input-borders;
 }
 
 .proyecto-select-container .select-wrapper.proyecto-select.select-top-label::after {
@@ -570,7 +571,7 @@ body.app-1 {
 	height: 100%;
 	width: 250px;
 	margin: 0;
-	border: 1px solid @color-input-borders;
+	border: none;
 	padding-left: 8px;
 	color: @color-input-placeholder;
 }
@@ -769,10 +770,10 @@ body.app-1 {
 /****** inputs containers ****/
 .proyecto-inline-input-container{
 	width: 250px;
-	height: 48px;
+	height: 66px;
 	display: flex;
 	justify-content: flex-start;
-	align-items: flex-start;
+	align-items: center;
 }
 .proyecto-inline-checkbox-container {
 	display: inherit;
