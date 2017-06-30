@@ -352,6 +352,15 @@ Template.tabularTable.onRendered(function () {
 						}
 					})
 				}
+				if (key === 79 && !document.querySelector('.modal.open') && dataTable.context[0].oInit.path) {
+					const path = dataTable.context[0].oInit.path,
+						vars = {},
+						name = path.name
+					for (let i of path.vars) {
+						vars[Object.keys(i)[0]] = dataTable.row(cell.index().row).data()[i[Object.keys(i)[0]]]
+					}
+					console.log(name, vars)
+				}
 			})
 		})
 	}

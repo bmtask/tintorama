@@ -308,6 +308,10 @@ Meteor.startup(function () {
 		}
 	}
 	
+	isVisible = e => {
+		return !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length)
+	}
+	
 	checkOverflow = el => {
 		let curOverflow = el.style.overflow
 		if (!curOverflow || curOverflow === "visible")
