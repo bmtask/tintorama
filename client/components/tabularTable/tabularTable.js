@@ -359,7 +359,7 @@ Template.tabularTable.onRendered(function () {
 					for (let i of path.vars) {
 						vars[Object.keys(i)[0]] = dataTable.row(cell.index().row).data()[i[Object.keys(i)[0]]]
 					}
-					console.log(name, vars)
+					FlowRouter.go(name, vars)
 				}
 			})
 		})
