@@ -8,41 +8,6 @@ Meteor.startup(function () {
 	
 	dtKeyTable(window, $)
 	
-	isAdmin = () => (Meteor.user().roles.indexOf('admin') !== -1) ? true : false
-	isRole = role => (Meteor.user().roles.indexOf(role) !== -1) ? true : false
-
-	removeExtraStyles = templateName => {
-		if (document.querySelectorAll(`style[for="${templateName}"]`).length > 1) {
-			const arr = document.querySelectorAll(`style[for="${templateName}"]`)
-			for (let i = 1, max = arr.length; i < max; i++) {
-				arr[i].parentElement.removeChild(arr[i])
-			}
-		}
-	}
-	
-	checkOverflow = el => {
-		let curOverflow = el.style.overflow
-		if (!curOverflow || curOverflow === "visible")
-			el.style.overflow = "hidden";
-		let isOverflowing = el.clientWidth < el.scrollWidth || el.clientHeight < el.scrollHeight
-		el.style.overflow = curOverflow
-		return isOverflowing
-	}
-	
-	isElementInViewport = el => {
-		//special bonus for those using jQuery
-		if (typeof jQuery === "function" && el instanceof jQuery) {
-			el = el[0];
-		}
-		const rect = el.getBoundingClientRect();
-		return (
-			rect.top >= 0 &&
-			rect.left >= 0 &&
-			rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) && /*or $(window).height() */
-			rect.right <= (window.innerWidth || document.documentElement.clientWidth) /*or $(window).width() */
-		);
-	}
-	
 	Template.registerHelper("getPageURI", () => {
 		return encodeURIComponent(FlowRouter.url(FlowRouter.current().path))
 	})
@@ -315,7 +280,7 @@ Meteor.startup(function () {
 		}
 	}
 
-	findParentView = (name, selector) => {
+	findParentContext = (name, selector) => {
 		let view = (selector instanceof Blaze.View) ? selector : Blaze.getView(selector)
 		while (view.name !== name) {
 			view = view.parentView
@@ -329,6 +294,45 @@ Meteor.startup(function () {
 			view = view.parentView
 		}
 		return view.templateInstance()
+	}
+	
+	isAdmin = () => (Meteor.user().roles.indexOf('admin') !== -1) ? true : false
+	isRole = role => (Meteor.user().roles.indexOf(role) !== -1) ? true : false
+
+	removeExtraStyles = templateName => {
+		if (document.querySelectorAll(`style[for="${templateName}"]`).length > 1) {
+			const arr = document.querySelectorAll(`style[for="${templateName}"]`)
+			for (let i = 1, max = arr.length; i < max; i++) {
+				arr[i].parentElement.removeChild(arr[i])
+			}
+		}
+	}
+	
+	isVisible = e => {
+		return !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length)
+	}
+	
+	checkOverflow = el => {
+		let curOverflow = el.style.overflow
+		if (!curOverflow || curOverflow === "visible")
+			el.style.overflow = "hidden";
+		let isOverflowing = el.clientWidth < el.scrollWidth || el.clientHeight < el.scrollHeight
+		el.style.overflow = curOverflow
+		return isOverflowing
+	}
+	
+	isElementInViewport = el => {
+		//special bonus for those using jQuery
+		if (typeof jQuery === "function" && el instanceof jQuery) {
+			el = el[0];
+		}
+		const rect = el.getBoundingClientRect();
+		return (
+			rect.top >= 0 &&
+			rect.left >= 0 &&
+			rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) && /*or $(window).height() */
+			rect.right <= (window.innerWidth || document.documentElement.clientWidth) /*or $(window).width() */
+		);
 	}
 })
 
