@@ -1,5 +1,27 @@
 <template name="login">
 	{{> loginStyles }}
+	{{> Template.dynamic template=instance.templateActual data=instance}}
+</template>
+
+<template name="prelogin">
+	<div class='logo-block'>
+		<div class="logoTintorama">
+			<img src="/logos/logoPrimario.png" alt=""/>
+		</div>
+		<div class='page-title'><span>Seleccione la sucursal en la que se encuentra laborando:</span></div>
+	</div>
+	<div class='cards2'>
+		<div class='cards'>
+			{{#each sucursal in instance.data.sucursales}}
+			<div class='z-depth-1 sucursal-card js-sucursal-card' rel='{{sucursal._id}}'>
+				<div class='nombre-card'>{{sucursal.nombre}}</div>
+			</div>
+			{{/each}}
+		</div>
+	</div>
+</template>
+
+<template name="postlogin">
 	<div class="pageContain">
 		<!-- HEADER DIV -->
 		<div class='logo-block'>
