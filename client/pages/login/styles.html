@@ -372,6 +372,9 @@
 
 <template name="loginStyles">
 	<style>
+	body {
+		background-color: var(--color-white);
+	}
 	.logo-block {
 		display: flex;
 		justify-content: center;
@@ -380,7 +383,7 @@
 	}
 	.logoTintorama {
 		height: 150px;
-		width: 150px;
+		width: 201px;
 	}
 
 	.logoTintorama img {
@@ -402,7 +405,7 @@
 		align-content: center;
 		flex-wrap: wrap;
 		border-radius: 2px;
-		margin: 0 100px;
+		margin: 20px 100px;
 	}
 
 	.sucursal-card {
@@ -412,13 +415,16 @@
 		margin: 15.5px;
 		text-align: center;
 		font-size: 20px;
-		font-family: 'Open Sans';
+		font-family: 'Ubuntu';
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
 		align-items: center;
 		cursor: pointer;
+		border-style: solid;
+		border-width: 1px;
+		border-color: var(--color-secondary);
 	}
 	.nombre-card {
 		width: 100%;
@@ -428,6 +434,7 @@
 		align-items: center;
 		font-family: 'Ubuntu', sans-serif;
 		font-size: 18px;
+		color: var(--color-main-2);
 	}
 	</style>
 </template>

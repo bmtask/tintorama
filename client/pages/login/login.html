@@ -6,7 +6,7 @@
 <template name="prelogin">
 	<div class='logo-block'>
 		<div class="logoTintorama">
-			<img src="/logos/logoPrimario.png" alt=""/>
+			<img src="/logos/tintoramaLogo.png" alt=""/>
 		</div>
 		<div class='page-title'><span>Seleccione la sucursal en la que se encuentra laborando:</span></div>
 	</div>
@@ -22,33 +22,43 @@
 </template>
 
 <template name="postlogin">
+	<div class="main-bar">
+	</div>
 	<div class="pageContain">
 		<!-- HEADER DIV -->
-		<div class='logo-block'>
-			<div class="logoDAM">
-				<img style="height:100%" src="/logos/logoPrimario.png" alt=""/>
-			</div>
-			<div class='iniciar-sesion'>
-				<span>Iniciar Sesión</span>
+		<div class='logos'>
+			<div class="logo-project">
+				<img src="/logos/tintoLogoWideW.png" alt=""/>
 			</div>
 		</div>
+		<!-- <div class='smedia-block'>
+			<div class='logos'>
+				<i class="fa fa-facebook-square smedia-logos" aria-hidden="true"></i>
+				<i class="fa fa-google-plus-square smedia-logos" aria-hidden="true"></i>
+				<i class="fa fa-twitter-square smedia-logos" aria-hidden="true"></i>
+			</div>
+		</div> -->
 		<!-- CUERPO -->
-		<div class='block-divisor'>
-			<!-- SOCIAL MEDIA BLOCK -->
-			<div class='smedia-block'>
-				<div class='smedia-title'>
-					<span>Redes Sociales</span>
-				</div>
-				<div class='logos'>
-					<i class="fa fa-facebook-square smedia-logos" aria-hidden="true"></i>
-					<i class="fa fa-google-plus-square smedia-logos" aria-hidden="true"></i>
-					<i class="fa fa-twitter-square smedia-logos" aria-hidden="true"></i>
+		<div class='login-contain z-depth-1'>
+			<!-- LOGIN INPUT BLOCK -->
+			<div class="welcome font-title">
+				<span>¡Bienvenidos!</span>
+			</div>
+			<div class="enterContain font-title">
+				<div class="enter">
+					<span>Ingresar:</span>
 				</div>
 			</div>
-			<!-- LOGIN INPUT BLOCK -->
-			<div class='input-block'>
 				<form action="" class="js-login-form">
-					<div class='input-spacing'>
+					<div class="inputContain">
+  						<i class="material-icons preInputIcon" aria-hidden="true">person</i>
+  						<input id="loginEmail" class="inputLogin" type="email" placeholder="Usuario">
+					</div>
+					<div class="inputContain">
+  						<i class="material-icons preInputIcon" aria-hidden="true">lock</i>
+  						<input id="loginPassword" class="inputLogin" type="password" placeholder="Contraseña">
+					</div>
+					<!-- <div class='input-spacing'>
 						<div class="inputContain">
 							<i class="material-icons account-icon" aria-hidden="true">person</i>
 							<input id="loginEmail" class="inputLogin" type="email" placeholder="Correo Electrónico" />
@@ -59,34 +69,21 @@
 							<i class="material-icons account-icon" aria-hidden="true">lock</i>
 							<input id="loginPassword" class="inputLogin" type="password" placeholder="Contraseña" />
 						</div>
-					</div>
+					</div> -->
 					<button class="hide-this js-login-button" type="submit">login</button>
 				</form>
-				<div class="loginButtonContain">
-					<div class="loginButtonStyle waves-effect waves-proyecto js-fake-login-button">
-						<span>ACCEDER</span>
+				<div class="forgPassword font-title">
+					<a class="linkColor" href="/forgot_password">¿Olvidaste tu contraseña?</a>
+				</div>
+				<div class="login-button-contain font-title">
+					<div class="login-button-style waves-effect waves-proyecto js-fake-login-button">
+						<span>Iniciar Sesión</span>
 					</div>
 				</div>
-				{{!--<div class="row">
-					<div class="col s6">
-						<a id="facebookLoginButton" style="background-color:#3b5998" href="#" class="btn omb_btn-facebook redSocialLoginBtn">
-							<i style="font-size: 22px !important;line-height: 1.2;" class="fa fa-facebook "></i>
-						</a>
-					</div>
-					<div class="col s6">
-						<a id="googleLoginButton" style=" background-color:#ff1332" href="#" class="btn omb_btn-google redSocialLoginBtn">
-							<i style="font-size: 22px !important;line-height: 1.2;" class="fa fa-google-plus"></i>
-						</a>
-					</div>
-				</div>--}}
-				<div class="forgPassword">
-					<a href="/forgot_password">¿Olvidaste tu contraseña?</a>
-				</div>
-			</div>
 		</div>
 		<!-- REGISTRO -->
-		<div class='registro'>
-			<span>¿Nuevo aquí?</span>''<a href='/registro'>Registrate</a>
-		</div>
+		<!-- <div class='registro'>
+			<span>¿Nuevo aquí?</span>''<a href='/registro'>Registrate</a> -->
+		<!-- </div> -->
 	</div>
 </template>
