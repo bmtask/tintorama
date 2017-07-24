@@ -1,48 +1,40 @@
+:root {
+	--proyecto-font-title:	'Ubuntu', sans-serif;
+	--color-bg-web:			#F5F5F5;
+	--color-white:			#FFF;
+	--color-main-1: 		#08A97D;
+	--color-secondary:		#009241;
+	--color-text:			#303953;
+	--side-nav-highlight:	#EEECF1;
+	--color-highlight:		#5E32FB;
+	--color-main-2: 		#2A166F;
+}
+
 // LIST vars COLORS
 
-@proyecto-font-title:		'Roboto Condensed', sans-serif;
+@proyecto-font-title:		'Ubuntu', sans-serif;
 @color-bg-web: 				#FAFAFA; //Background del web app - Lightest grey
-						 	//@color-bg-lightest-grey: 		#FAFAFA;
 @color-white:			    #FFF;
-						 	//@proyecto-white:			#FFF;
-@color-text:		        #1E3447; //texto - darker blue
-							//@proyecto-text-coloWr:		#1E3447;
-							//@proyecto-dark-bluWe:		#1E3447;
+@color-text:		        #303953; //texto - darker blue
 @color-input-borders:       #BDBDBD; //input borders - lighter grey
-							//@proyecto-text-color-2:	#BDBDBD;
-@color-main-1:			    #D61F26; // 1er color principal del proyecto - bright red
-							//@proyecto-main-red:		#D61F26;
-@color-secondary:			#962D32;
+@color-main-1:			    #08A97D; // 1er color principal del proyecto - bright red
+@color-secondary:			#009241;
 @color-highlight:			#7F0000; //Highlight selected SideNAv, titulos de inputs en modales y/o tarjetas, calendar bg weekday - medium dark red
-							//@proyecto-red-text:		#7F0000;
-@color-main-2:	 			#21282E; //2do color principal del proyecto - dark grey
-							//@proyecto-dark-grey:		#21282E;
+@color-main-2:	 			#2A166F; //2do color principal del proyecto - dark grey
 @color-unblock:				#64707A; //Candado (Unblocked)
-							//@proyecto-dark-grey-2:	#64707A;
 @color-tab-unhighlight:		#252C33; //tab unhighlight (no seleccionado)
-							// @proyecto-blacWk:		#252C33;
 @color-modal-title-bg:		#27273B; //Fondo del area del titulo del modal, boton Aceptar y circulo detrás del add icon - darkest blue
-							//@proyecto-blacWk-2:		#27273B;
 @color-bg-elements:			#962D31; //bg-circle icon en tarjetas y bg title bar en tablas - medium bright red
-							//@proyecto-dark-red:		#962D31; **NO SE ENCONTRO MATCH**
 @color-big-title:			#400000; // Titulos grandes y boton adjuntar imagen - darkest red
-							//@proyecto-dark-reWd-2:		#400000;
 @color-btn-img:				@color-big-title;
 @color-block:				#89060B; // Candado (Bloqueado) - darker red
-							//@proyecto-dark-reWd-3:	#89060B;
 @color-tab-highlight:		#8FADC7; //Tab seleccionado
-							//@proyecto-bluWe:			#8FADC7;
 @color-detail-icon:		    #2F3094; //Icono en tabla de Ir a Detalle
-							//@proyecto-dark-bluWe-2:	#2F3094;
 @color-tab-disabled-text:	#90A4AE; // Color del Texto en tab que esta disabled
-							//@proyecto-disabled-texWt:	#9E9E9E;
-@color-tab-disabled-bg:		#E0E0E0; // color del bg en tab que esta disabled
-							//@proyecto-disabled-bWg:	#E0E0E0;
+@color-tab-disabled-bg:		#E0E0E0; // color del bg en tab que esta disabled;
 @color-cancel-bg:			#939CA3; // Boton Cancelar de modales
-							//@proyecto-light-greWy:		#939CA3;
 @color-text-input:			#90A4AE; // Texto placeholder de los inputs
-							//@proyecto-light-greWy-2:	#90A4AE;
-@color-wave: 				#EDB5B7; // color anterior #FCF8F4
+@color-wave: 				#c7f1da; // color anterior #FCF8F4
 @color-wave-2: 				rgba(214, 31, 38, .5);
 
 @toast-positive-bg: 		#2D9648;
@@ -93,6 +85,155 @@ body.app-1 {
 	body.app-1 {
 		background-color: @color-bg-app-2;
 	}
+}
+
+//LOGIN-FORGOT-RESET
+//ELEMENTS
+
+.pageContain{
+padding-right: 14.64%;
+padding-left: 14.64%;
+}
+.main-bar {
+min-width: 700px;
+height: 25%;
+width: 100vw;
+background-color: @color-main-1;
+position: absolute;
+top: 0;
+z-index: -1;
+min-height: 192px;
+max-height: 270px;
+}
+.logos{
+display: flex;
+justify-content: center;
+align-items: flex-start;
+flex-direction: column;
+}
+.logo-project img {
+height: 56px;
+width: 238px;
+margin-top: 15px;
+margin-bottom: 5.34375vh;
+}
+.welcome{
+color: var(--color-white);
+font-size: 20px;
+margin-top: 30px;
+margin-bottom: 40px;
+text-transform: uppercase;
+text-align: center;
+}
+.enterContain{
+color: #FFF;
+width: 230px;
+margin:auto;
+margin-bottom: 0px
+}
+.enter{
+font-size: 15px;
+}
+.inputContain{
+width: 230px;
+height: 40px;
+margin: 15px auto;
+position: relative;
+}
+.inputLogin{
+width: 80% !important;
+height: 100% !important;
+background-color: #fafafa !important;
+font-size: 15px !important;
+border: 1px #95989A solid !important;
+padding-left: 20% !important;
+}
+input:focus:not([readonly]){
+box-shadow: none !important;
+border-bottom: 1px #95989A solid !important
+}
+.preInputIcon{
+color: var(--color-text) !important;
+// font-size: 18px !important;
+position: absolute;
+top:10px;
+left: 10px;
+}
+.currentDate{
+font-size: 12px;
+}
+.forgPassword{
+width: 230px;
+margin: 0 160px;
+font-size:12px;
+height: 20px;
+}
+.linkColor{
+color: #FFF !important;
+text-align: center;
+}
+.color-login-font {
+color: #FFF;
+}
+.logo-project img {
+height: 56px;
+width: 238px;
+margin-top: 15px;
+margin-bottom: 5.34375vh;
+}
+.login-contain {
+height: 406px;
+width: 500px;
+background-color: @color-main-2;
+margin: auto;
+padding: 10px 20px
+}
+.login-button-contain{
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100px;
+}
+.login-button-style {
+background-color: @color-main-1;
+width: 230px;
+height: 40px;
+font-size: 15px;
+color: white;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+text-transform: uppercase;
+}
+.lastNotice{
+width: 497px;
+height: 134px;
+border: 1px #0d47a1 solid;
+padding: 15px;
+font-size: 12px;
+margin-top: 30px;
+margin-left: auto;
+margin-right: auto;
+margin-bottom: 50px
+}
+.noticeCreatedAt{
+height: 20%;
+}
+.noticeTitle{
+height: 20%;
+font-weight: bold;
+margin-top: 20px;
+}
+.noticeDescription{
+height: 60%;
+overflow-y: auto;
+width: 100%;
+}
+.footerInfo{
+font-size: 12px;
+text-align: center;
+margin-bottom: 10px
 }
 
 //App "Tarjetas" BG
@@ -259,7 +400,7 @@ body.app-1 {
 
 .c-datepicker__header-date {
 	background-color: @color-main-1;
-	
+
 }
 .c-datepicker__header-date__day {
 	font-weight: lighter;
