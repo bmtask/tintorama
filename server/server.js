@@ -1,3 +1,4 @@
+import { Collections } from "/lib/collections/schema"
 /* Future */
 Future = Npm.require('fibers/future');
 /* Future */
@@ -21,15 +22,15 @@ S3.config = {
 	Meteor.settings.public={
 	facebook: {
 		permissions: [
-			"basic_info", 
-			/*"user_interests", 
-			"user_activities", 
+			"basic_info",
+			/*"user_interests",
+			"user_activities",
 			"read_friendlists"*/
-		],   
+		],
 		profileFields: [
 			"name",
 			"email"
-		]   
+		]
 	}
 	}
 /**
@@ -45,6 +46,22 @@ Meteor.startup(function() {
 		};
 		var id = Accounts.createUser(userObj);
 		Meteor.users.update(id,{$set:{roles:["admin"]}})
+	}
+	//Crear dias
+	if (Collections.Dias.find().count() === 0) {
+		const dias = [
+			{dia: 'express', nombre: 'Servicio Express'},
+			{dia: 'lunes', nombre: 'Lunes'},
+			{dia: 'martes', nombre: 'Martes'},
+			{dia: 'miercoles', nombre: 'Miércoles'},
+			{dia: 'jueves', nombre: 'Jueves'},
+			{dia: 'viernes', nombre: 'Viernes'},
+			{dia: 'sabado', nombre: 'Sábado'},
+			{dia: 'domingo', nombre: 'Domingo'}
+		];
+		for (let dia of dias) {
+			Collections.Dias.insert(dia);
+		}
 	}
 	// read environment variables from Meteor.settings
 	if(Meteor.settings && Meteor.settings.env && _.isObject(Meteor.settings.env)) {
