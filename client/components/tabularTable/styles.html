@@ -284,17 +284,18 @@
 			min-width: 85%;
 		}
 		table.table-proyecto > thead > tr {
-			background-color: #962d31;
+			background-color: var(--color-bg-elements);
 		}
 		table.table-proyecto > thead > tr > th {
-			color: white;
-			font-family: 'Roboto Condensed', sans-serif;
-			font-weight: bold;
+			color: var(--color-white);
+			font-family: var(--proyecto-font-title);
+			font-weight: normal;
 			font-size: 16px;
 			border-radius: 0;
 		}
 		table.table-proyecto > thead > tr > th:not(:last-child) {
-			border-right: 1px solid #831a1e;
+			border-right: 1px solid;
+			border-color: var(--color-table-border);
 		}
 		table.table-proyecto > tbody > tr > td {
 			font-weight: lighter;
@@ -310,16 +311,16 @@
 		}
 		table.table-proyecto > tbody > tr:nth-child(even) {
 			/*background-color: rgba(151, 174, 60, .2);*/
-			background-color: #eaf1f7;
+			background-color: var(--table-even-row);
 		}
 		table.table-proyecto > tbody > tr:hover {
-			background-color: rgba(145,116,194,.2);
+			background-color: var(--color-table-hover);
 		}
 		.tabular-edit-button,
 		.tabular-table-icon.material-icons {
 			font-size: 24px;
 			cursor: pointer;
-			
+
 		}
 		.tabular-delete-button,
 		.tabular-table-icon.fa {
@@ -576,7 +577,7 @@
 		}*/
 		/*Datepicker styles*/
 		.tabular-proyecto-add-btn {
-			background-color: #27273B;
+			background-color: var(--color-button-add);
 			color: #FFF;
 			position: absolute;
 			right: 1%;
@@ -584,7 +585,7 @@
 			transform: translateY(-50%);
 		}
 		.tabular-proyecto-add-btn:hover {
-			background-color: #27273b;
+			background-color: var(--color-button-add-hover);
 		}
 		/*@media (max-width: 992px) {
 			.tabular-top-wrapper {
