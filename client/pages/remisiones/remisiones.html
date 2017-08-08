@@ -1,6 +1,6 @@
 <template name="remisiones">
 	<div class="container">
-		<div class="header">
+		<div class="header font-title">
 			<div class="header-titulo">
 				Remisiones
 			</div>
@@ -109,7 +109,7 @@
 				</div>
 			{{else}}
 				<span class="main-preSelect-texto">Favor de seleccionar un cliente o crear uno nuevo.</span>
-				<div class="main-preSelect-botones">
+				<div class="main-preSelect-botones font-title">
 					<div class="main-persona-buscarCliente btn js-buscar-cliente">
 						Buscar Cliente
 					</div>
@@ -129,21 +129,25 @@
 				{{else}}
 					<div class="resumen-top-row">
 						<div class="fecha-actual">
-							<span>Fecha: {{instance.date}}</span>
+							<span class="font-title resumen-labels">Fecha: </span>
+							<span> {{instance.date}}</span>
 						</div>
 						<div class="folio">
-							<span>Folio: Pendiente</span>
+							<span class="font-title resumen-labels">Folio: </span>
+							<span> Pendiente</span>
 						</div>
 					</div>
 					<div class="etiqueta">
-						<span>Etiqueta: Pendiente</span>
+						<span class="font-title resumen-labels">Etiqueta: </span>
+						<span> Pendiente</span>
 					</div>
 					<div class="operador">
-						<span>Operador: {{instance.operador}}</span>
+						<span class="font-title resumen-labels">Operador: </span>
+						<span> {{instance.operador}}</span>
 					</div>
 				{{/if}}
 			</div>
-			<div class="resumen-carta-total z-depth-1">
+			<div class="resumen-carta-total z-depth-1 font-title">
 				<div class="resumen-header">
 					<span>TOTAL</span>
 				</div>
@@ -192,7 +196,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="resumen-carta-estadoDeCuenta z-depth-1">
+			<div class="resumen-carta-estadoDeCuenta z-depth-1 font-title">
 				<div class="resumen-header">
 					<span>ESTADO DE CUENTA</span>
 				</div>
@@ -218,10 +222,10 @@
 			</div>
 			<div class="resumen-botones">
 				<div class="resumen-botones-aceptar">
-					<i class='material-icons'>done</i>
+					<i class='material-icons z-depth-1'>done</i>
 				</div>
 				<div class="resumen-botones-cancelar">
-					<i class='material-icons'>clear</i>
+					<i class='material-icons z-depth-1'>clear</i>
 				</div>
 			</div>
 			<div class="resumen-boton-imprimir">
