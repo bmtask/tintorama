@@ -20,6 +20,10 @@
 	<i class="tabular-edit-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">border_color</i>
 </template>
 
+<template name="tabularViewColor">
+	<i class="tabular-edit-button material-icons {{ data.selector }}" style="color:{{ data.color }}" rel="{{ self._id }}">lens</i>
+</template>
+
 <template name="tabularDeleteButton">
 	<i class="tabular-delete-button color-table-delete material-icons {{ this.selector }} {{ this.color }}" rel="{{ this._id }}">delete_forever</i>
 </template>

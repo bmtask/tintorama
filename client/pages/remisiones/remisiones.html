@@ -1,5 +1,276 @@
 <template name="remisiones">
-	<div class="stuff">
-		stuff
+	<div class="container">
+		<div class="header">
+			<div class="header-titulo">
+				Remisiones
+			</div>
+			<div class="header-botones">
+				<div class="header-botones-historial btn">
+					Historial
+				</div>
+				<div class="header-botones-pendientes btn">
+					Pendientes
+				</div>
+			</div>
+		</div>
+		<div class="main-preSelect">
+			{{#if instance.idCliente}}
+				<div class="main-persona">
+					<div class="main-persona-nombre">
+						<span class="main-titulo">Nombre:</span>
+					</div>
+					<div class="nombreI">
+						<span  class="main-input-fixed-value">{{instance.clienteSeleccionado.nombre}} {{instance.clienteSeleccionado.apellido}}</span>
+					</div>
+					<div class="main-persona-rfc">
+						<span class="main-titulo">RFC:</span>
+					</div>
+					<div class="rfcI">
+						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.rfc}}</span>
+					</div>
+					<div class="main-persona-direccion">
+						<span class="main-titulo">Dirección:</span>
+					</div>
+					<div class="direccionI">
+						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.direccion}}</span>
+					</div>
+					<div class="main-persona-telefono">
+						<span class="main-titulo">Telefono:</span>
+					</div>
+					<div class="telefonoI">
+						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.telefono}}</span>
+					</div>
+				</div>
+				<div class="main-servicio">
+					<!-- PRENDAS -->
+					<div class="main-titulo prendasT">Prendas:</div>
+					<div class="prendasI main-input-container">
+						<span>{{instance.formData.numPrendas}}</span>
+					</div>
+					<!-- FECHA DE ENTREGA -->
+					<div class="main-titulo fechaT">Fecha de Entrega:</div>
+					<div class="main-input-container fechaI">
+						<span>{{instance.formData.fechaEntrega}}</span>
+					</div>
+					<!-- PROCESO -->
+					<div class="main-titulo procesoT">Proceso:</div>
+					<div class="main-input-container procesoI">
+						<input class="main-servicio-input" type="text" placeholder="Seleccionar proceso">
+					</div>
+					<!-- GRUPO -->
+					<div class="main-titulo grupoT">Grupo:</div>
+					<div class="main-input-container grupoI">
+						<input class="main-servicio-input js-select-grupo" type="text" maxlength="3" style="text-transform:uppercase" placeholder="--">
+					</div>
+					<!-- NOMBRE DE GRUPO -->
+					<div class="main-titulo nombreGT">Nombre:</div>
+					<div class="main-input-container nombreGI">
+						<span>{{instance.formData.categoria.nombre}}</span>
+					</div>
+					<!-- CLAVE DE PRENDA -->
+					<div class="main-titulo claveT">Clave:</div>
+					<div class="main-input-container claveI">
+						<span>{{instance.formData.prenda.clave}}</span>
+					</div>
+					<!-- NOMBRE DE PRENDA -->
+					<div class="main-titulo nombreCT">Nombre:</div>
+					<div class="main-input-container nombreCI">
+						<span>{{instance.formData.prenda.nombre}}</span>
+					</div>
+					<!-- CANTIDAD -->
+					<div class="main-titulo cantidadT">Cantidad:</div>
+					<div class="main-input-container cantidadI">
+						<input class="main-servicio-input js-cantidad-servicio" type="text" placeholder="Cant.">
+					</div>
+					<!-- PRECIO -->
+					<div class="main-titulo precioT">Precio:</div>
+					<div class="main-input-container precioI">
+						<span>{{instance.precioNumeral}}</span>
+					</div>
+					<!-- IMPORTE -->
+					<div class="main-titulo importeT">Importe:</div>
+					<div class="main-input-container importeI">
+						<input class="main-servicio-input" type="text" placeholder="$0.00">
+					</div>
+					<!-- PIEZAS -->
+					<div class="main-titulo piezasT">Piezas:</div>
+					<div class="main-input-container piezasI">
+						<span>{{instance.formData.piezas}}</span>
+					</div>
+					<!-- NOTA -->
+					<div class="main-titulo notaT">Nota:</div>
+					<div class="main-input-container notaI">
+						<textarea class="main-servicio-input-big" type="text" placeholder="Describir observaciones o especificaciones"></textarea>
+					</div>
+					<!-- TABLA -->
+					<div class="tabla-remision">
+						{{> tabularTable table='buscarClientes' tabularOptions=instance.tableBuscarClientes id="tablebuscarClientes"}}
+					</div>
+				</div>
+			{{else}}
+				<span class="main-preSelect-texto">Favor de seleccionar un cliente o crear uno nuevo.</span>
+				<div class="main-preSelect-botones">
+					<div class="main-persona-buscarCliente btn js-buscar-cliente">
+						Buscar Cliente
+					</div>
+					<div class="main-persona-agregarCliente btn js-nuevo-cliente">
+						Nuevo Cliente
+					</div>
+				</div>
+				<!-- <div class="main-prePersona">
+				</div>
+				<div class="main-preServicio">
+				</div> -->
+			{{/if}}
+		</div>
+		<div class="resumen">
+			<div class="resumen-carta-folio z-depth-1">
+				{{#if instance.aceptado}}
+				{{else}}
+					<div class="resumen-top-row">
+						<div class="fecha-actual">
+							<span>Fecha: {{instance.date}}</span>
+						</div>
+						<div class="folio">
+							<span>Folio: Pendiente</span>
+						</div>
+					</div>
+					<div class="etiqueta">
+						<span>Etiqueta: Pendiente</span>
+					</div>
+					<div class="operador">
+						<span>Operador: {{instance.operador}}</span>
+					</div>
+				{{/if}}
+			</div>
+			<div class="resumen-carta-total z-depth-1">
+				<div class="resumen-header">
+					<span>TOTAL</span>
+				</div>
+				<div class="resumen-carta-total-content">
+					<div class="resumen-titles">
+						<div class="grid-subtotal titleg"><span >SubTotal:</span></div>
+						<div class="grid-cargos titleg"><span >Cargos:</span></div>
+						<div class="grid-descuento titleg"><span >Descuento:</span></div>
+						<div class="resumen-carta-lastRow titleg grid-total"><span >Total:</span></div>
+					</div>
+					<div class="resumen-carta-botones">
+						<div class="resumen-carta-botones-cargos grid-cargos">
+							<div class="boton-contado z-depth-1 js-cargo-contado">
+								<i class="material-icons">attach_money</i>
+							</div>
+						</div>
+						<div class="resumen-carta-botones-descuento grid-descuento">
+							<div class="boton-contado z-depth-1 js-descuento-contado">
+								<i class="material-icons">attach_money</i>
+							</div>
+							<div class="boton-porcentual z-depth-1 js-descuento-porcentual">
+								<i class="fa fa-percent"></i>
+							</div>
+						</div>
+						<div class="resumen-carta-botones-total resumen-carta-lastRow grid-total">
+
+						</div>
+					</div>
+					<div class="resumen-valores">
+						<div class="resumen-valores-subtotal grid-subtotal">
+							<span>$</span>
+							<span>0.00</span>
+						</div>
+						<div class="resumen-valores-cargos grid-cargos">
+							<span>$</span>
+							<span>0.00</span>
+						</div>
+						<div class="resumen-valores-descuento grid-descuento">
+							<span>$</span>
+							<span>0.00</span>
+						</div>
+						<div class="resumen-valores-total resumen-carta-lastRow grid-total">
+							<span>$</span>
+							<span>0.00</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="resumen-carta-estadoDeCuenta z-depth-1">
+				<div class="resumen-header">
+					<span>ESTADO DE CUENTA</span>
+				</div>
+				<div class="resumen-carta-estadoDeCuenta-content">
+					<div class="resumen-titles-EdC">
+						<div class="grid-abono titleg"><span >Abono:</span></div>
+						<div class="resumen-carta-lastRow titleg grid-adeudo"><span >Adeudo:</span></div>
+					</div>
+					<div class="columna-vacia">
+						<div class="resumen-carta-lastRow grid-adeudo"></div>
+					</div>
+					<div class="resumen-valores-EdC">
+						<div class="resumen-valores-abono grid-abono">
+							<span>$</span>
+							<span>0.00</span>
+						</div>
+						<div class="resumen-valores-adeudo resumen-carta-lastRow grid-adeudo">
+							<span>$</span>
+							<span>0.00</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="resumen-botones">
+				<div class="resumen-botones-aceptar">
+					<i class='material-icons'>done</i>
+				</div>
+				<div class="resumen-botones-cancelar">
+					<i class='material-icons'>clear</i>
+				</div>
+			</div>
+			<div class="resumen-boton-imprimir">
+				<div class="btn">
+					Imprimir
+				</div>
+			</div>
+		</div>
+	</div>
+	{{>modalBuscarClienteRemisiones parent=instance}}
+	{{>modalBuscarPrendaRemisiones parent=instance}}
+</template>
+
+<template name="modalBuscarClienteRemisiones">
+	{{>modalStyles}}
+	<div id="buscarClienteModal" class="modal">
+		<div class="modal-header">
+			Seleccionar Cliente
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				{{> tabularTable table='buscarClientes' tabularOptions=instance.tableBuscarClientes id="tablebuscarClientes"}}
+				<div class="modal-actions">
+					<div class="modal-cancel js-buscar-cliente-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+				</div>
+			</div>
+		</form>
+
+	</div>
+</template>
+
+<template name="modalBuscarPrendaRemisiones">
+	{{>modalStyles}}
+	<div id="buscarPrendaModal" class="modal">
+		<div class="modal-header">
+			Seleccionar Cliente
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				{{> tabularTable table='buscarPrendas' tabularOptions=instance.tableBuscarPrendas id="tablebuscarPrendas" selector=(concatObject (parent.idCat))}}
+				<div class="modal-actions">
+					<div class="modal-cancel js-buscar-prenda-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+				</div>
+			</div>
+		</form>
+
 	</div>
 </template>
