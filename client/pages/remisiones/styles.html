@@ -16,6 +16,9 @@
 			justify-content: center;
 			color: white;
 		}
+		.btn:hover, .btn-large:hover {
+			background-color: var(--color-btn-hover);
+		}
 		.header{
 			grid-area: header;
 			display: flex;
@@ -24,23 +27,23 @@
 		}
 		.header-titulo {
 			font-size: 45px;
-
+			text-transform: uppercase;
 		}
 		.header-botones {
 			display: flex;
 			justify-content: space-between;
 			width: 280px;
+			font-weight: lighter;
 		}
 		.header-botones>div {
 			width: 120px;
 			height: 32px;
-			border: 1px solid black;
 		}
 		.header-botones-historial {
-			background-color: blue;
+			background-color: var(--color-btn-historial);
 		}
 		.header-botones-pendientes {
-			background-color: purple;
+			background-color: var(--color-btn-pendientes);
 		}
 		.main-preSelect {
 			margin-bottom: 11px;
@@ -71,7 +74,7 @@
 			width: 100%;
 			text-align: center;
 			font-size: 20px;
-			font-weight: bold;
+			font-weight: normal;
 			color: #444444;
 		}
 		.main-persona {
@@ -127,13 +130,13 @@
 		.main-persona-buscarCliente {
 			width: 190px;
 			height: 40px;
-			background-color: DarkGreen;
+			background-color: var(--color-btn-srch-client);
 			margin-right: 40px;
 		}
 		.main-persona-agregarCliente {
 			width: 190px;
 			height: 40px;
-			background-color: DarkRed;
+			background-color: var(--color-btn-add-client);
 		}
 		.main-servicio {
 			width: 100%;
@@ -269,13 +272,16 @@
 			justify-content: space-between;
 			align-items: center;
 		}
+		.resumen-labels {
+			color: var(--color-label-rem-1);
+		}
 		.resumen-carta-total {
 			height: 170px;
 			background-color: white;
 		}
 		.resumen-header {
 			height: 30px;
-			background-color: #1f005b;
+			background-color: var(--color-rem-header);
 			color: white;
 			display: flex;
 			justify-content: center;
@@ -415,14 +421,14 @@
 			align-items: center;
 		}
 		.resumen-botones-aceptar>i {
-			background-color: DarkGreen;
+			background-color: var(--color-btn-aceptar);
 			margin-right: 20px;
 			border-radius: 2px;
 			font-size: 45px;
 			color: white;
 		}
 		.resumen-botones-cancelar>i {
-			background-color: DarkRed;
+			background-color: var(--color-btn-cancelar);
 			border-radius: 2px;
 			font-size: 45px;
 			color: white;
@@ -435,8 +441,7 @@
 		.resumen-boton-imprimir>div {
 			width: 150px;
 			height: 36px;
-			border: 1px solid black;
-			background-color: DarkTurquoise;
+			background-color: var(--color-btn-imprimir);
 		}
 	</style>
 </template>
