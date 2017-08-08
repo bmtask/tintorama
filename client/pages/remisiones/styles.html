@@ -1,0 +1,442 @@
+<template name="remisionesStyles">
+	<style>
+		.container {
+			width: 100%;
+			display: grid;
+			padding-left: 40px;
+			grid-template: 102px 1fr / 1fr 363px;
+			grid-template-areas:
+			"header . "
+			"main resumen"
+		}
+		.btn {
+			border-radius: 2px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+		}
+		.header{
+			grid-area: header;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.header-titulo {
+			font-size: 45px;
+
+		}
+		.header-botones {
+			display: flex;
+			justify-content: space-between;
+			width: 280px;
+		}
+		.header-botones>div {
+			width: 120px;
+			height: 32px;
+			border: 1px solid black;
+		}
+		.header-botones-historial {
+			background-color: blue;
+		}
+		.header-botones-pendientes {
+			background-color: purple;
+		}
+		.main-preSelect {
+			margin-bottom: 11px;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			grid-area: main;
+			border: 1px solid green;
+			border-radius: 2px;
+		}
+		.main {
+			margin-bottom: 11px;
+			display: flex;
+			flex-direction: column;
+			grid-area: main;
+			border: 1px solid green;
+			border-radius: 2px;
+		}
+		.main-preSelect-botones {
+			width: 50%;
+			height: 100px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.main-preSelect-texto {
+			width: 100%;
+			text-align: center;
+			font-size: 20px;
+			font-weight: bold;
+			color: #444444;
+		}
+		.main-persona {
+			width: 100%;
+			height: 130px;
+			border-bottom: 1px solid green;
+			display: grid;
+			grid-template: 1fr 1fr / 10% 50% 10% 1fr;
+			grid-template-areas:
+			"nombreT nombreI rfcT rfcI "
+			"direccionT direccionI telefonoT telefonoI"
+		}
+		.main-persona>div {
+			display: flex;
+			align-items: center;
+		}
+		.main-persona-nombre {
+			grid-area: nombreT;
+			display: flex;
+			justify-content: flex-end;
+		}
+		.nombreI {
+			grid-area: nombreI;
+			padding-left: 7px;
+		}
+		.main-persona-rfc {
+			grid-area: rfcT;
+			display: flex;
+			justify-content: flex-end;
+		}
+		.rfcI {
+			grid-area: rfcI;
+			padding-left: 7px;
+		}
+		.main-persona-direccion {
+			grid-area: direccionT;
+			display: flex;
+			justify-content: flex-end;
+		}
+		.direccionI {
+			grid-area: direccionI;
+			padding-left: 7px;
+		}
+		.main-persona-telefono {
+			grid-area: telefonoT;
+			display: flex;
+			justify-content: flex-end;
+		}
+		.telefonoI {
+			grid-area: telefonoI;
+			padding-left: 7px;
+		}
+		.main-persona-buscarCliente {
+			width: 190px;
+			height: 40px;
+			background-color: DarkGreen;
+			margin-right: 40px;
+		}
+		.main-persona-agregarCliente {
+			width: 190px;
+			height: 40px;
+			background-color: DarkRed;
+		}
+		.main-servicio {
+			width: 100%;
+			min-height: 450px;
+			padding: 15px 15px 15px 0px;
+			display: grid;
+			grid-template: repeat(7, 44px)  1fr / 10% 8.5% 12% 8.5% 17% 1fr 1fr 1fr;
+			grid-template-areas:
+			"prendasT prendasI fechaT fechaT fechaI estado estado estado "
+			"procesoT procesoI procesoI procesoI procesoI estado estado estado"
+			"grupoT grupoI nombreGT nombreGI nombreGI nombreGI nombreGI nombreGI"
+			"claveT claveI nombreCT nombreCI nombreCI nombreCI nombreCI nombreCI"
+			"cantidadT cantidadI precioT precioI importeT importeI piezasT piezasI"
+			"notaT notaI notaI notaI notaI notaI notaI notaI"
+			". notaI notaI notaI notaI notaI notaI notaI"
+			"tabla tabla tabla tabla tabla tabla tabla tabla";
+		}
+		.main-titulo {
+			display: flex;
+			justify-content: flex-end;
+			align-items: center;
+			padding-right: 7px;
+			font-family: var(--proyecto-font-family);
+			font-size: 14px;
+			color: var(--color-modal-labels)
+		}
+		.prendasT {
+			grid-area: prendasT;
+		}
+		.prendasI {
+			grid-area: prendasI;
+		}
+		.fechaT {
+			grid-area: fechaT;
+		}
+		.fechaI {
+			grid-area: fechaI;
+		}
+		.estado {
+			grid-area: estado;
+		}
+		.procesoT {
+			grid-area: procesoT;
+		}
+		.procesoI {
+			grid-area: procesoI;
+		}
+		.grupoT {
+			grid-area: grupoT;
+		}
+		.grupoI {
+			grid-area: grupoI;
+			text-transform: uppercase;
+		}
+		.nombreGT {
+			grid-area: nombreGT;
+		}
+		.nombreGI {
+			grid-area: nombreGI;
+		}
+		.claveT {
+			grid-area: claveT;
+		}
+		.claveI {
+			grid-area: claveI;
+		}
+		.nombreCT {
+			grid-area: nombreCT;
+		}
+		.nombreCI {
+			grid-area: nombreCI;
+		}
+		.cantidadT {
+			grid-area: cantidadT;
+		}
+		.cantidadI {
+			grid-area: cantidadI;
+		}
+		.precioT {
+			grid-area: precioT;
+		}
+		.precioI {
+			grid-area: precioI;
+		}
+		.importeT {
+			grid-area: importeT;
+		}
+		.importeI {
+			grid-area: importeI;
+		}
+		.piezasT {
+			grid-area: piezasT;
+		}
+		.piezasI {
+			grid-area: piezasI;
+		}
+		.notaT {
+			grid-area: notaT;
+		}
+		.notaI {
+			grid-area: notaI;
+		}
+		.tabla-remision {
+			grid-area: tabla;
+		}
+		.tabla-remision {
+			padding-left: 15px;
+		}
+		.resumen {
+			grid-area: resumen;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: space-between;
+			height: 580px;
+		}
+		.resumen>div {
+			width: 292px;
+		}
+		.resumen-carta-folio {
+			height: 105px;
+			background-color: white;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-around;
+			align-items: flex-start;
+			padding-left: 7px;
+			padding-right: 7px;
+		}
+		.resumen-top-row {
+			width: 100%;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.resumen-carta-total {
+			height: 170px;
+			background-color: white;
+		}
+		.resumen-header {
+			height: 30px;
+			background-color: #1f005b;
+			color: white;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+		.resumen-carta-total-content {
+			height: 140px;
+			display: grid;
+			grid-template: 1fr / 34% 21% 45%;
+			grid-template-areas: "titulos botones valores";
+			padding: 0px 13px;
+		}
+		.resumen-titles {
+			grid-area: titulos;
+			display: grid;
+			grid-template: repeat(4,1fr) / 1fr;
+			grid-template-areas: "subtotal" "cargos" "descuento" "total"
+		}
+		.titleg {
+			display: flex;
+			justify-content: flex-end;
+			align-items: center;
+		}
+		.resumen-carta-botones {
+			grid-area: botones;
+			display: grid;
+			grid-template: repeat(4, 1fr) / 1fr;
+			grid-template-areas: "." "cargos" "descuento" "total";
+		}
+		.resumen-carta-botones-cargos {
+			display: flex;
+			align-items: center;
+			justify-content: flex-start;
+			padding: 0px 4px;
+		}
+		.resumen-carta-botones-descuento {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 0px 4px;
+		}
+		.boton-contado {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 20px;
+			width: 20px;
+			background-color: #333;
+			border-radius: 2px;
+			color: white;
+		}
+		.boton-porcentual {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 20px;
+			width: 20px;
+			background-color: #333;
+			border-radius: 2px;
+			color: white;
+		}
+		.boton-contado i{
+			font-size: 16px;
+		}
+		.boton-porcentual i{
+			font-size: 13px;
+		}
+		.resumen-valores {
+			grid-area: valores;
+			display: grid;
+			grid-template: repeat(4, 1fr) / 1fr;
+			grid-template-areas: "subtotal" "cargos" "descuento" "total"
+		}
+		.resumen-valores>div{
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.grid-subtotal {
+			grid-area: subtotal;
+		}
+		.grid-cargos {
+			grid-area: cargos;
+		}
+		.grid-descuento {
+			grid-area: descuento;
+		}
+		.grid-total {
+			grid-area: total;
+		}
+		.resumen-carta-lastRow {
+			border-top: 1px solid #5c5;
+		}
+		.resumen-carta-estadoDeCuenta {
+			height: 100px;
+			background-color: white;
+		}
+		.resumen-carta-estadoDeCuenta-content {
+			height: 70px;
+			display: grid;
+			grid-template: 1fr / 34% 21% 45%;
+			grid-template-areas: "titulos botones valores";
+			padding: 0px 13px;
+		}
+		.resumen-titles-EdC {
+			grid-area: titulos;
+			display: grid;
+			grid-template: repeat(2,1fr) / 1fr;
+			grid-template-areas: "abono" "adeudo"
+		}
+		.columna-vacia {
+			grid-area: botones;
+			display: grid;
+			grid-template: repeat(2, 1fr) / 1fr;
+			grid-template-areas: "." "adeudo";
+		}
+		.resumen-valores-EdC {
+			grid-area: valores;
+			display: grid;
+			grid-template: repeat(2, 1fr) / 1fr;
+			grid-template-areas: "abono" "adeudo"
+		}
+		.resumen-valores-EdC >div{
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+		.grid-abono {
+			grid-area: abono;
+		}
+		.grid-adeudo {
+			grid-area: adeudo;
+		}
+		.resumen-botones {
+			display: flex;
+			justify-content: flex-start;
+			align-items: center;
+		}
+		.resumen-botones-aceptar>i {
+			background-color: DarkGreen;
+			margin-right: 20px;
+			border-radius: 2px;
+			font-size: 45px;
+			color: white;
+		}
+		.resumen-botones-cancelar>i {
+			background-color: DarkRed;
+			border-radius: 2px;
+			font-size: 45px;
+			color: white;
+		}
+		.resumen-boton-imprimir {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.resumen-boton-imprimir>div {
+			width: 150px;
+			height: 36px;
+			border: 1px solid black;
+			background-color: DarkTurquoise;
+		}
+	</style>
+</template>
