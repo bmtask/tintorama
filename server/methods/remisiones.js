@@ -1,0 +1,32 @@
+import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
+
+Meteor.methods({
+	//REMISIONES
+	'createRemision' (data) {
+		check(data,Schemas.Remision);
+		return Collections.Remisiones.insert(data);
+	},
+	'updateRemision' (id,data) {
+		check(id,Object);
+		check(data,Schemas.Remision);
+		return Collections.Remisiones.update(id,data);
+	},
+	'deleteRemision' (data) {
+		check(data,Object);
+		return Collections.Remisiones.remove(data);
+	},
+	//PRENDAS EN REMISIONES
+	'createPrendaRemision' (data) {
+		check(data,Schemas.PrendaRemision);
+		return Collections.PrendasRemision.insert(data);
+	},
+	'updatePrendaRemision' (id, data) {
+		check(id, Object);
+		check(data, Schemas.PrendaRemision);
+		return Collections.PrendasRemision.update(id,data);
+	},
+	'deletePrendaRemision' (data) {
+		check(data, Object);
+		return Collections.PrendasRemision.remove(data);
+	},
+});

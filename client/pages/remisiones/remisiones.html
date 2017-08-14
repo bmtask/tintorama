@@ -32,7 +32,7 @@
 						<span class="main-titulo">Dirección:</span>
 					</div>
 					<div class="direccionI">
-						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.direccion}}</span>
+						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.direccion}} {{instance.clienteSeleccionado.numeroExterior}}</span>
 					</div>
 					<div class="main-persona-telefono">
 						<span class="main-titulo">Telefono:</span>
@@ -55,7 +55,13 @@
 					<!-- PROCESO -->
 					<div class="main-titulo procesoT">Proceso:</div>
 					<div class="main-input-container procesoI">
-						<input class="main-servicio-input" type="text" placeholder="Seleccionar proceso">
+						<!-- <input class="main-servicio-input" type="text" placeholder="Seleccionar proceso"> -->
+						<select class="main-servicio-input js-servicio-select">
+							<option value="" disabled selected>Seleccionar proceso</option>
+							{{#each servicio in instance.serviciosSelect}}
+								<option value="{{servicio._id}}">{{servicio.nombre}}</option>
+							{{/each}}
+						</select>
 					</div>
 					<!-- GRUPO -->
 					<div class="main-titulo grupoT">Grupo:</div>
@@ -100,11 +106,16 @@
 					<!-- NOTA -->
 					<div class="main-titulo notaT">Nota:</div>
 					<div class="main-input-container notaI">
-						<textarea class="main-servicio-input-big" type="text" placeholder="Describir observaciones o especificaciones"></textarea>
+						<textarea class="main-servicio-input-big js-remision-notas" type="text" placeholder="Describir observaciones o especificaciones"></textarea>
+					</div>
+					<div class="botonB">
+						<div class="boton-bajar z-depth-1 js-prendaRemision-bajar">
+							<i class="fa fa-arrow-down"></i>
+						</div>
 					</div>
 					<!-- TABLA -->
 					<div class="tabla-remision">
-						{{> tabularTable table='buscarClientes' tabularOptions=instance.tableBuscarClientes id="tablebuscarClientes"}}
+						{{> tabularTable table='PrendaRemision' tabularOptions=instance.tablePrendasRemision id="tableprendaRemision" selector=(concatObject (instance.idRemision)) }}
 					</div>
 				</div>
 			{{else}}
@@ -179,19 +190,19 @@
 					<div class="resumen-valores">
 						<div class="resumen-valores-subtotal grid-subtotal">
 							<span>$</span>
-							<span>0.00</span>
+							<span>{{instance.subtotal}}</span>
 						</div>
 						<div class="resumen-valores-cargos grid-cargos">
 							<span>$</span>
-							<span>0.00</span>
+							<span>{{instance.cargo}}</span>
 						</div>
 						<div class="resumen-valores-descuento grid-descuento">
 							<span>$</span>
-							<span>0.00</span>
+							<span>{{instance.descuento}}</span>
 						</div>
 						<div class="resumen-valores-total resumen-carta-lastRow grid-total">
 							<span>$</span>
-							<span>0.00</span>
+							<span>{{instance.total}}</span>
 						</div>
 					</div>
 				</div>
@@ -237,6 +248,9 @@
 	</div>
 	{{>modalBuscarClienteRemisiones parent=instance}}
 	{{>modalBuscarPrendaRemisiones parent=instance}}
+	{{>modalCargoRemision parent=instance}}
+	{{>modalDescuentoRemision parent=instance}}
+	{{>modalDescuentoPorcentualRemision parent=instance}}
 </template>
 
 <template name="modalBuscarClienteRemisiones">
@@ -263,7 +277,7 @@
 	{{>modalStyles}}
 	<div id="buscarPrendaModal" class="modal">
 		<div class="modal-header">
-			Seleccionar Cliente
+			Seleccionar Prenda
 		</div>
 		<form class="js-add-deporte-form">
 			<div class="modal-form">
@@ -271,6 +285,90 @@
 				<div class="modal-actions">
 					<div class="modal-cancel js-buscar-prenda-cancel waves-effect waves-proyecto">
 						CANCELAR
+					</div>
+				</div>
+			</div>
+		</form>
+
+	</div>
+</template>
+
+<template name="modalCargoRemision">
+	{{>modalStyles}}
+	<div id="cargoRemisionModal" class="modal">
+		<div class="modal-header">
+			Cargos
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+		          <div class="modal-input">
+		            <div class="modal-input-label">Cargo</div>
+		            <input class="modal-input js-cargo-remision input-bar " type="text" placeholder="$0.00">
+		          </div>
+			  	</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-cargo-remision-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-cargo-remision-accept waves-effect waves-proyecto">
+						ACEPTAR
+					</div>
+				</div>
+			</div>
+		</form>
+
+	</div>
+</template>
+
+<template name="modalDescuentoRemision">
+	{{>modalStyles}}
+	<div id="descuentoRemisionModal" class="modal">
+		<div class="modal-header">
+			Cargos
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+		          <div class="modal-input">
+		            <div class="modal-input-label">Descuento</div>
+		            <input class="modal-input js-descuento-remision input-bar " type="text" placeholder="$0.00">
+		          </div>
+			  	</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-descuento-remision-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-descuento-remision-accept waves-effect waves-proyecto">
+						ACEPTAR
+					</div>
+				</div>
+			</div>
+		</form>
+
+	</div>
+</template>
+
+<template name="modalDescuentoPorcentualRemision">
+	{{>modalStyles}}
+	<div id="descuentoPorcentualRemisionModal" class="modal">
+		<div class="modal-header">
+			Cargos
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+		          <div class="modal-input">
+		            <div class="modal-input-label">Descuento</div>
+		            <input class="modal-input js-descuentoPorcentual-remision input-bar " type="text" placeholder="0%">
+		          </div>
+			  	</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-descuentoPorcentual-remision-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-descuentoPorcentual-remision-accept waves-effect waves-proyecto">
+						ACEPTAR
 					</div>
 				</div>
 			</div>

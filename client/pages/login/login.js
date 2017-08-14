@@ -2,15 +2,20 @@ import { Collections } from "/lib/collections/schema"
 
 Template.login.onCreated(function() {
 	const instance = this
-	instance.templateActual = new ReactiveField("prelogin")
 	instance.sucursal = new ReactiveField()
+	instance.templateActual = new ReactiveField()
+	if (window.localStorage.sucursal) {
+		instance.templateActual("postlogin")
+	} else {
+		instance.templateActual("prelogin")
+	}
 	instance.sucursales = new ReactiveField()
 	instance.autorun(function () {
-      const sucursalesSub = instance.subscribe('simplePublish', "Sucursales", {})
-      if (sucursalesSub.ready()) {
-        instance.sucursales (Collections.Sucursales.find().fetch())
-      }
-    });
+		const sucursalesSub = instance.subscribe('simplePublish', "Sucursales", {})
+		if (sucursalesSub.ready()) {
+			instance.sucursales (Collections.Sucursales.find().fetch())
+		}
+	});
 })
 
 Template.prelogin.onCreated(function () {
@@ -21,11 +26,9 @@ Template.prelogin.onCreated(function () {
 Template.prelogin.events({
 	'click .js-sucursal-card' (e, instance) {
 		e.preventDefault()
-		instance.data.sucursal(e.currentTarget.getAttribute('rel'))
+		window.localStorage.sucursal = e.currentTarget.getAttribute('rel')
 		instance.data.templateActual("postlogin");
-
-	}
-
+	},
 })
 
 Template.postlogin.onCreated(function() {
@@ -40,7 +43,7 @@ Template.postlogin.events({
 	},
 	'submit .js-login-form': function(e, instance) {
 		e.preventDefault();
-		const id = instance.data.sucursal()
+		// const id = instance.data.sucursal()
 		if ($('#loginEmail').val() === '' || $('#loginPassword').val() === '') {
 
 			Materialize.toast('Favor de Ingresar Usuario y Contraseña', 4000)
@@ -54,7 +57,6 @@ Template.postlogin.events({
 					Materialize.toast(error.reason, 4000);
 				} else {
 					Materialize.toast("Inicio de Sesión Exitoso", 4000, "toast-color");
-					Session.set("idSucursalActual", id)
 					switch (Meteor.user().roles[0]) {
 						case 'usuario':
 							FlowRouter.go("homeUsuario");
