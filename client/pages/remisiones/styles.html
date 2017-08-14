@@ -150,8 +150,8 @@
 			"grupoT grupoI nombreGT nombreGI nombreGI nombreGI nombreGI nombreGI"
 			"claveT claveI nombreCT nombreCI nombreCI nombreCI nombreCI nombreCI"
 			"cantidadT cantidadI precioT precioI importeT importeI piezasT piezasI"
-			"notaT notaI notaI notaI notaI notaI notaI notaI"
-			". notaI notaI notaI notaI notaI notaI notaI"
+			"notaT notaI notaI notaI notaI notaI notaI botonB"
+			". notaI notaI notaI notaI notaI notaI botonB"
 			"tabla tabla tabla tabla tabla tabla tabla tabla";
 		}
 		.main-titulo {
@@ -239,10 +239,30 @@
 		.notaI {
 			grid-area: notaI;
 		}
-		.tabla-remision {
-			grid-area: tabla;
+		.botonB {
+			grid-area: botonB;
+			padding-left: 15px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+		.boton-bajar {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			font-size: 40px;
+			background-color: gray;
+			color: white;
+			height: 63px;
+			width: 63px;
+			border-radius: 3px;
+		}
+		.boton-bajar:hover {
+			cursor: pointer;
+			background-color: var(--color-btn-hover);
 		}
 		.tabla-remision {
+			grid-area: tabla;
 			padding-left: 15px;
 		}
 		.resumen {
