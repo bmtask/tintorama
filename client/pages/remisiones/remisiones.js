@@ -17,7 +17,6 @@ Template.remisiones.onCreated(function () {
 	instance.tableBuscarPrendas = new ReactiveField({})
 	instance.cantidadServicio = new ReactiveField(1)
 	instance.numPrendas = new ReactiveField(0)
-	instance.fechaEntrega = new ReactiveField("Elegir Servicio")
 	instance.piezas = new ReactiveField(0)
 	instance.precio = new ReactiveField()
 	instance.remisionPendiente = new ReactiveField()
@@ -29,6 +28,7 @@ Template.remisiones.onCreated(function () {
 	instance.idPrendaRemision = new ReactiveField(false)
 	instance.cargo =  new ReactiveField(0)
 	instance.descuento =  new ReactiveField(0)
+	instance.notaCliente = new ReactiveField()
 	instance.tablePrendasRemision = new ReactiveField({
 		hide		: 'all',
 	})
@@ -40,7 +40,6 @@ Template.remisiones.onCreated(function () {
 			instance.idCliente(instance.remisionPendiente().idCliente)
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionPendiente().idCliente))
 			instance.numPrendas(instance.remisionPendiente().numPrendas)
-			instance.fechaEntrega(instance.remisionPendiente().fechaEntrega)
 		}
 	})
 	instance.autorun(function () {
@@ -72,17 +71,35 @@ Template.remisiones.onCreated(function () {
 		}
 	})
 	instance.autorun(function () {
+		instance.fechaEntrega = function () {
+			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
+			let diaMax = 0,
+				dueDate = new Date()
+			for (let x of prendasRemision) {
+				if (x.dias>=diaMax) {
+					diaMax = x.dias
+				}
+			}
+			dueDate.setDate(dueDate.getDate()+diaMax)
+			let dd = dueDate.getDate(),
+				mm = dueDate.getMonth() + 1,
+				y = dueDate.getFullYear(),
+				dueDateFormatted = dd + '/'+ mm + '/'+ y
+			return dueDateFormatted
+		}
+	})
+	instance.autorun(function () {
 		instance.subtotal = function () {
 			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 			let subtotal = 0
 			for (let x of prendasRemision) {
 				subtotal = subtotal + x.importe
 			}
-			return subtotal
+			return subtotal.toFixed(2)
 		}
 		instance.total = function () {
 			let suma = instance.subtotal()+instance.cargo()-instance.descuento()
-			return suma
+			return suma.toFixed(2)
 		}
 	})
 })
@@ -114,6 +131,7 @@ Template.remisiones.onRendered(function () {
 })
 
 Template.remisiones.events({
+	// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 	'click .js-nuevo-cliente' (e, instance) {
 		e.preventDefault()
 		FlowRouter.go('clientes')
@@ -137,6 +155,7 @@ Template.remisiones.events({
 				total: 0,
 			}
 		instance.idCliente({_id:idC})
+		// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 		Meteor.call( 'createRemision', data, function (error,result) {
 			if (error) {
 				Materialize.toast('Hubo un error al inicializar la remision', 3000, 'red')
@@ -144,10 +163,17 @@ Template.remisiones.events({
 				window.localStorage.remisionPendiente = result
 				instance.idRemision({idRemision:result})
 				instance.remisionPendiente(Collections.Remisiones.findOne({_id:result}))
+				instance.notaCliente(instance.clienteSeleccionado().nota)
 				$('#buscarClienteModal').closeModal({})
+				$('#notasClienteModal').openModal()
 			}
 		})
 	},
+	'click .js-notas-cliente-accept' (e, instance) {
+		e.preventDefault()
+		$('#notasClienteModal').closeModal()
+	},
+	// SELECCION DE GRUPO Y PRENDA
 	'keyup .js-select-grupo' (e, instance) {
 		e.preventDefault()
 		const siglasCat = $('.js-select-grupo').val().toUpperCase()
@@ -179,6 +205,7 @@ Template.remisiones.events({
 		// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 		$('#buscarPrendaModal').closeModal({})
 	},
+	// DEFINICION DE CANTIDAD DE PRENDAS
 	'keyup .js-cantidad-servicio' (e, instance) {
 		e.preventDefault()
 		instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
@@ -186,19 +213,14 @@ Template.remisiones.events({
 		document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 		// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 	},
+	// SELECCION DE SERVICIO
 	'change .js-servicio-select' (e, instance) {
 		e.preventDefault()
-		let idSer = document.querySelector('.js-servicio-select').value,
-			dueDate = new Date()
+		let idSer = document.querySelector('.js-servicio-select').value
 		instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:idSer}))
 		document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
-		dueDate.setDate(dueDate.getDate()+instance.servicioSucursalSelect().dias)
-		let dd = dueDate.getDate(),
-			mm = dueDate.getMonth() + 1,
-			y = dueDate.getFullYear(),
-			dueDateFormatted = dd + '/'+ mm + '/'+ y
-		instance.fechaEntrega(dueDateFormatted)
 	},
+	// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
 	'click .js-prendaRemision-bajar' (e, instance) {
 		e.preventDefault()
 		if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
@@ -209,6 +231,7 @@ Template.remisiones.events({
 				idPrenda: instance.prenda()._id,
 				idServicio: servicioSucursal.idServicio,
 				idServicioSucursal: idSerSuc,
+				dias: servicioSucursal.dias,
 				cantidad: parseInt(document.querySelector('.js-cantidad-servicio').value),
 				precio: instance.precio(),
 				importe: parseFloat(document.querySelector('.js-remision-importe').value),
@@ -229,10 +252,20 @@ Template.remisiones.events({
 						instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
 						instance.piezas(0)
 						instance.idPrendaRemision(false)
+						const data = {$set: {
+							numPrendas: instance.numPrendas(),
+							fechaEntrega: instance.fechaEntrega(),
+							total: instance.total(),
+						}}
+						Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
+							if (e) {
+								Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+							}
+						})
 					}
 				})
 			} else {
-				Meteor.call( 'createPrendaRemision', data, function (error,result) {
+				Meteor.call( 'createPrendaRemision', data, function (error, result) {
 					if (error) {
 						Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
 					} else {
@@ -243,8 +276,21 @@ Template.remisiones.events({
 						instance.categoria({ nombre: "Seleccionar Grupo" })
 						instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
 						instance.piezas(0)
+						const numPrendas = instance.numPrendas()+1
+						instance.numPrendas(numPrendas)
+						const data = {$set: {
+							numPrendas: instance.numPrendas(),
+							fechaEntrega: instance.fechaEntrega(),
+							total: instance.total(),
+						}}
+						Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
+							if (e) {
+								Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+							}
+						})
 					}
 				})
+
 			}
 		} else {
 			Materialize.toast('Favor de seleccionar prenda y proceso.', 3000, 'red')
@@ -260,6 +306,19 @@ Template.remisiones.events({
 			Meteor.call( 'deletePrendaRemision', idPR, function (e, r) {
 				if (e) {
 					Materialize.toast('Hubo un error al eliminar la prenda', 3000, 'red')
+				} else {
+					const numPrendas = instance.numPrendas()-1
+					instance.numPrendas(numPrendas)
+					const data = {$set: {
+						numPrendas: instance.numPrendas(),
+						fechaEntrega: instance.fechaEntrega(),
+						total: instance.total(),
+					}}
+					Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+						}
+					})
 				}
 			})
 		}
@@ -279,11 +338,11 @@ Template.remisiones.events({
 		document.querySelector('.js-remision-notas').value = prendaRemision.notas
 		document.querySelector('.js-servicio-select').value = prendaRemision.idServicioSucursal
 	},
-	//CARGOS
+	// CARGOS
 	'click .js-cargo-contado' (e, instance) {
 		e.preventDefault()
-		 $('#cargoRemisionModal').openModal({});
-		 $('.js-cargo-remision').focus()
+		$('#cargoRemisionModal').openModal({});
+		$('.js-cargo-remision').focus()
 	},
 	'click .js-cargo-remision-cancel' (e, instance) {
 		e.preventDefault()
@@ -297,8 +356,8 @@ Template.remisiones.events({
 	// DESCUENTO DE CONTADO
 	'click .js-descuento-contado' (e, instance) {
 		e.preventDefault()
-		 $('#descuentoRemisionModal').openModal({});
-		 $('.js-descuento-remision').focus()
+		$('#descuentoRemisionModal').openModal({});
+		$('.js-descuento-remision').focus()
 	},
 	'click .js-descuento-remision-cancel' (e, instance) {
 		e.preventDefault()
@@ -306,14 +365,15 @@ Template.remisiones.events({
 	},
 	'click .js-descuento-remision-accept' (e, instance) {
 		e.preventDefault()
-		instance.descuento(parseFloat(document.querySelector('.js-descuento-remision').value))
+		const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+		instance.descuento(descuento)
 		$('#descuentoRemisionModal').closeModal({})
 	},
-	//DESCUENTO PORCENTUAL
+	// DESCUENTO PORCENTUAL
 	'click .js-descuento-porcentual' (e, instance) {
 		e.preventDefault()
-		 $('#descuentoPorcentualRemisionModal').openModal({});
-		 $('.js-descuentoPorcentual-remision').focus()
+		$('#descuentoPorcentualRemisionModal').openModal({});
+	 	$('.js-descuentoPorcentual-remision').focus()
 	},
 	'click .js-descuentoPorcentual-remision-cancel' (e, instance) {
 		e.preventDefault()
@@ -321,7 +381,7 @@ Template.remisiones.events({
 	},
 	'click .js-descuentoPorcentual-remision-accept' (e, instance) {
 		e.preventDefault()
-		const descuento = (parseFloat(document.querySelector('.js-descuentoPorcentual-remision').value)/100)*instance.subtotal()
+		const descuento = ((parseFloat(document.querySelector('.js-descuentoPorcentual-remision').value)/100)*instance.subtotal()).toFixed(2)
 		instance.descuento(descuento)
 		$('#descuentoPorcentualRemisionModal').closeModal({})
 	},
