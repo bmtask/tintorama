@@ -32,7 +32,7 @@
 						<span class="main-titulo">Dirección:</span>
 					</div>
 					<div class="direccionI">
-						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.direccion}} {{instance.clienteSeleccionado.numeroExterior}}</span>
+						<span class="main-input-fixed-value">{{instance.clienteSeleccionado.calle}} {{instance.clienteSeleccionado.numeroExterior}} {{instance.clienteSeleccionado.colonia}}</span>
 					</div>
 					<div class="main-persona-telefono">
 						<span class="main-titulo">Telefono:</span>
@@ -232,11 +232,11 @@
 				</div>
 			</div>
 			<div class="resumen-botones">
-				<div class="resumen-botones-aceptar">
-					<i class='material-icons z-depth-1'>done</i>
-				</div>
-				<div class="resumen-botones-cancelar">
+				<div class="resumen-botones-cancelar js-cancelar-remision">
 					<i class='material-icons z-depth-1'>clear</i>
+				</div>
+				<div class="resumen-botones-aceptar js-terminar-remision">
+					<i class='material-icons z-depth-1'>done</i>
 				</div>
 			</div>
 			<div class="resumen-boton-imprimir">
@@ -252,6 +252,7 @@
 	{{>modalDescuentoRemision parent=instance}}
 	{{>modalDescuentoPorcentualRemision parent=instance}}
 	{{>modalNotasCliente parent=instance}}
+	{{>modalCancelarRemision parent=instance}}
 </template>
 
 <template name="modalBuscarClienteRemisiones">
@@ -273,7 +274,6 @@
 
 	</div>
 </template>
-
 <template name="modalBuscarPrendaRemisiones">
 	{{>modalStyles}}
 	<div id="buscarPrendaModal" class="modal">
@@ -293,7 +293,6 @@
 
 	</div>
 </template>
-
 <template name="modalCargoRemision">
 	{{>modalStyles}}
 	<div id="cargoRemisionModal" class="modal">
@@ -321,7 +320,6 @@
 
 	</div>
 </template>
-
 <template name="modalDescuentoRemision">
 	{{>modalStyles}}
 	<div id="descuentoRemisionModal" class="modal">
@@ -349,7 +347,6 @@
 
 	</div>
 </template>
-
 <template name="modalDescuentoPorcentualRemision">
 	{{>modalStyles}}
 	<div id="descuentoPorcentualRemisionModal" class="modal">
@@ -377,7 +374,6 @@
 
 	</div>
 </template>
-
 <template name="modalNotasCliente">
 	{{>modalStyles}}
 	<div id="notasClienteModal" class="modal">
@@ -401,5 +397,28 @@
 			</div>
 		</form>
 
+	</div>
+</template>
+<template name="modalCancelarRemision">
+	{{>modalStyles}}
+	<div id="cancelarRemisionModal" class="modal">
+		<div class="modal-header">
+			<span>CANCELAR REMISION</span>
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+					<span>Desea cancelar definitivamente esta remision?</span>
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-cancelar-remision-cancel waves-effect waves-proyecto">
+						NO
+					</div>
+					<div class="modal-confirm js-cancelar-remision-accept waves-effect waves-proyecto">
+						SÍ
+					</div>
+				</div>
+			</div>
+		</form>
 	</div>
 </template>
