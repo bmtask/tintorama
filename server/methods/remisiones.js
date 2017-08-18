@@ -9,7 +9,7 @@ Meteor.methods({
 	'updateRemision' (id,data) {
 		check(id,Object);
 		check(data,Schemas.Remision);
-		return Collections.Remisiones.update(id,data);
+		return Collections.Remisiones.update(id, data);
 	},
 	'deleteRemision' (data) {
 		check(data,Object);
@@ -23,10 +23,23 @@ Meteor.methods({
 	'updatePrendaRemision' (id, data) {
 		check(id, Object);
 		check(data, Schemas.PrendaRemision);
-		return Collections.PrendasRemision.update(id,data);
+		return Collections.PrendasRemision.update(id, data);
 	},
 	'deletePrendaRemision' (data) {
 		check(data, Object);
 		return Collections.PrendasRemision.remove(data);
+	},
+	// EDICION DE CONSECUTIVOS
+	// ETIQUETA
+	'updateEtiqueta' (id, data) {
+		check(id, Object)
+		check(data, Schemas.Etiqueta)
+		return Collections.Etiquetas.update(id, data)
+	},
+	// SUCURSAL
+	'updateSucursal' (id, data) {
+		check(id, Object)
+		check(data, Schemas.Sucursal)
+		return Collections.Sucursales.update(id, data)
 	},
 });
