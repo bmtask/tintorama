@@ -50,14 +50,14 @@ Meteor.startup(function() {
 	//Crear dias
 	if (Collections.Dias.find().count() === 0) {
 		const dias = [
-			{dia: 'express', nombre: 'Servicio Express'},
-			{dia: 'lunes', nombre: 'Lunes'},
-			{dia: 'martes', nombre: 'Martes'},
-			{dia: 'miercoles', nombre: 'Miércoles'},
-			{dia: 'jueves', nombre: 'Jueves'},
-			{dia: 'viernes', nombre: 'Viernes'},
-			{dia: 'sabado', nombre: 'Sábado'},
-			{dia: 'domingo', nombre: 'Domingo'}
+			{dia: 0, nombre: 'Servicio Express'},
+			{dia: 1, nombre: 'Lunes'},
+			{dia: 2, nombre: 'Martes'},
+			{dia: 3, nombre: 'Miércoles'},
+			{dia: 4, nombre: 'Jueves'},
+			{dia: 5, nombre: 'Viernes'},
+			{dia: 6, nombre: 'Sábado'},
+			{dia: 7, nombre: 'Domingo'}
 		];
 		for (let dia of dias) {
 			Collections.Dias.insert(dia);

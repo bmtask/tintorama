@@ -32,6 +32,10 @@ Template.remisiones.onCreated(function () {
 	instance.tablePrendasRemision = new ReactiveField({
 		hide		: 'all',
 	})
+	instance.dias = new ReactiveField()
+	instance.sucursal = new ReactiveField()
+	const diasSub = instance.subscribe('simplePublish', 'Dias', {}),
+		etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', {idSucursal:window.localStorage.sucursal})
 	instance.autorun(function () {
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (window.localStorage.remisionPendiente&&remisionesSub.ready()) {
@@ -47,12 +51,14 @@ Template.remisiones.onCreated(function () {
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
 			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
-			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal})
-		if (clientesSub.ready()&&categoriasSub.ready()&&prendasSub.ready()&&serviciosSub.ready()&&servicioSucursalSub.ready()) {
+			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal}),
+			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal})
+		if (clientesSub.ready()&&categoriasSub.ready()&&prendasSub.ready()&&serviciosSub.ready()&&servicioSucursalSub.ready()&&sucursalSub.ready()) {
 			if (instance.idCliente()) {
 				instance.servicios(Collections.Servicios.find().fetch())
 				instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
 				instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+				instance.sucursal(Collections.Sucursales.findOne())
 				let etwas = instance.servicioSucursal().map( (x) => {
 					let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
 					x.nombre = servicio.nombre
@@ -104,19 +110,19 @@ Template.remisiones.onCreated(function () {
 	})
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
-		'click .js-nuevo-cliente' (e, instance) {
+		'click .js-nuevo-cliente' (e) {
 			e.preventDefault()
 			FlowRouter.go('clientes')
 		},
-		'click .js-buscar-cliente' (e, instance) {
+		'click .js-buscar-cliente' (e) {
 			e.preventDefault()
 			 $('#buscarClienteModal').openModal({});
 		},
-		'click .js-buscar-cliente-cancel' (e, instance) {
+		'click .js-buscar-cliente-cancel' (e) {
 			e.preventDefault()
 			$('#buscarClienteModal').closeModal({})
 		},
-		'click .js-seleccionar-cliente' (e, instance) {
+		'click .js-seleccionar-cliente' (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idC = context.data.self._id,
@@ -125,6 +131,8 @@ Template.remisiones.onCreated(function () {
 					numPrendas: 0,
 					fechaEntrega: instance.fechaEntrega(),
 					total: 0,
+					estado: 0,
+					idOperador: Meteor.user()._id,
 				}
 			instance.idCliente({_id:idC})
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
@@ -141,12 +149,12 @@ Template.remisiones.onCreated(function () {
 				}
 			})
 		},
-		'click .js-notas-cliente-accept' (e, instance) {
+		'click .js-notas-cliente-accept' (e) {
 			e.preventDefault()
 			$('#notasClienteModal').closeModal()
 		},
 		// SELECCION DE GRUPO Y PRENDA
-		'keyup .js-select-grupo' (e, instance) {
+		'keyup .js-select-grupo' (e) {
 			e.preventDefault()
 			const siglasCat = $('.js-select-grupo').val().toUpperCase()
 			if (e.which === 13) {
@@ -160,11 +168,11 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 		},
-		'click .js-buscar-prenda-cancel' (e, instance) {
+		'click .js-buscar-prenda-cancel' (e) {
 			e.preventDefault()
 			$('#buscarPrendaModal').closeModal({})
 		},
-		'click .js-seleccionar-prenda' (e, instance) {
+		'click .js-seleccionar-prenda' (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idP = context.data.self._id
@@ -178,7 +186,7 @@ Template.remisiones.onCreated(function () {
 			$('#buscarPrendaModal').closeModal({})
 		},
 		// DEFINICION DE CANTIDAD DE PRENDAS
-		'keyup .js-cantidad-servicio' (e, instance) {
+		'keyup .js-cantidad-servicio' (e) {
 			e.preventDefault()
 			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
@@ -186,14 +194,14 @@ Template.remisiones.onCreated(function () {
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 		},
 		// SELECCION DE SERVICIO
-		'change .js-servicio-select' (e, instance) {
+		'change .js-servicio-select' (e) {
 			e.preventDefault()
 			let idSer = document.querySelector('.js-servicio-select').value
 			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 		},
 		// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
-		'click .js-prendaRemision-bajar' (e, instance) {
+		'click .js-prendaRemision-bajar' (e) {
 			e.preventDefault()
 			if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
 				const idSerSuc = document.querySelector('.js-servicio-select').value,
@@ -266,7 +274,7 @@ Template.remisiones.onCreated(function () {
 				Materialize.toast('Favor de seleccionar prenda y proceso.', 3000, 'red')
 			}
 		},
-		'click .js-eliminar-prendaRemision' (e, instance) {
+		'click .js-eliminar-prendaRemision' (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idPR = {_id:context.data.self._id}
@@ -293,7 +301,7 @@ Template.remisiones.onCreated(function () {
 				})
 			}
 		},
-		'click .js-editar-prendaRemision' (e, instance) {
+		'click .js-editar-prendaRemision' (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idPR = {_id:context.data.self._id}
@@ -402,7 +410,51 @@ Template.remisiones.onCreated(function () {
 					}
 				}
 				if (trues==prendasRemision.length||falses==prendasRemision.length) {
-					Materialize.toast('ahí la llevas', 3000, 'green')
+					let dia = {}
+					if (trues==0) {
+						const hoy = new Date(),
+							day = hoy.getDay()
+						dia = Collections.Dias.findOne({dia:day})
+					} else {
+						dia = Collections.Dias.findOne({dia:0})
+					}
+					const idEtiqueta = instance.sucursal() .etiquetas[`${dia._id}`],
+						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
+						siglasFolio = instance.sucursal().siglas,
+						consecutivoFolio = instance.sucursal().consecutivo,
+						data = {$set:{
+							total: instance.total(),
+							idEtiqueta: idEtiqueta,
+							numeroConsecutivo: etiqueta.numeroConsecutivo,
+							folio: siglasFolio + consecutivoFolio,
+							entregado: false,
+							estado: 1,
+							idOperador: Meteor.user()._id,
+						}},
+						consecutivoEtiqueta = {$set: {numeroConsecutivo: etiqueta.numeroConsecutivo + 1}},
+						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
+					Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
+						} else {
+							Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
+								if (err) {
+									Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
+								} else {
+
+									Meteor.call('updateRemision', {_id: window.localStorage.remisionPendiente}, data, function (error, result) {
+										if (error) {
+											Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+										} else {
+											Materialize.toast('Remision finalizada exitosamente', 2000, 'green')
+											window.localStorage.removeItem("remisionPendiente")
+											instance.remisionPendiente(false)
+										}
+									})
+								}
+							})
+						}
+					})
 				} else {
 					Materialize.toast('Realizar remision separada para servicios urgentes', 4000, 'red')
 				}
