@@ -4,7 +4,6 @@ import MaterialDateTimePicker from 'material-datetime-picker';
 Template.remisiones.onCreated(function () {
 	const instance = this
 	instance.date = moment().format('DD/MMMM/YYYY')
-	instance.aceptado = new ReactiveField(false)
 	instance.operador = new ReactiveField(Meteor.user().profile.name)
 	instance.servicioSucursal = new ReactiveField()
 	instance.idCliente = new ReactiveField()
@@ -19,7 +18,7 @@ Template.remisiones.onCreated(function () {
 	instance.numPrendas = new ReactiveField(0)
 	instance.piezas = new ReactiveField(0)
 	instance.precio = new ReactiveField()
-	instance.remisionPendiente = new ReactiveField()
+	instance.remisionAbierta = new ReactiveField()
 	instance.servicioSucursal = new ReactiveField()
 	instance.servicios = new ReactiveField()
 	instance.serviciosSelect = new ReactiveField()
@@ -29,22 +28,83 @@ Template.remisiones.onCreated(function () {
 	instance.cargo =  new ReactiveField(0)
 	instance.descuento =  new ReactiveField(0)
 	instance.notaCliente = new ReactiveField()
-	instance.tablePrendasRemision = new ReactiveField({
-		hide		: 'all',
-	})
+	instance.tablePrendasRemision = new ReactiveField({hide: 'all'})
+	instance.tablePrendasRemisionDetalle = new ReactiveField({hide: 'all'})
 	instance.dias = new ReactiveField()
 	instance.sucursal = new ReactiveField()
+	instance.remisionCerrada =  new ReactiveField(false)
+	instance.etiquetaActual = new ReactiveField()
 	const diasSub = instance.subscribe('simplePublish', 'Dias', {}),
 		etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', {idSucursal:window.localStorage.sucursal})
+	instance.prendaRemisionServicio =  new ReactiveField()
+	instance.prendaRemisionCantidadServicio =  new ReactiveField()
+	instance.prendaRemisionGrupo =  new ReactiveField()
+	instance.prendaRemisionImporte =  new ReactiveField()
+	instance.prendaRemisionNotas =  new ReactiveField()
+	instance.remisionAdeudo = new ReactiveField(0)
+	instance.remisionAbono = new ReactiveField(0)
+	instance.remisionPagada = new ReactiveField(false)
+	instance.remisionEntregada = new ReactiveField(false)
+	instance.catalyzer = new ReactiveField(0)
 	instance.autorun(function () {
+		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (window.localStorage.remisionPendiente&&remisionesSub.ready()) {
 			instance.idRemision({idRemision:window.localStorage.remisionPendiente})
-			instance.remisionPendiente(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
-			instance.idCliente(instance.remisionPendiente().idCliente)
-			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionPendiente().idCliente))
-			instance.numPrendas(instance.remisionPendiente().numPrendas)
+			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+			instance.idCliente(instance.remisionAbierta().idCliente)
+			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
+			instance.numPrendas(instance.remisionAbierta().numPrendas)
+		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
+			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
+			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
+			instance.idCliente(instance.remisionAbierta().idCliente)
+			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
+			instance.numPrendas(instance.remisionAbierta().numPrendas)
+			instance.etiquetaActual(Collections.Etiquetas.findOne({_id: instance.remisionAbierta().idEtiqueta}))
+			instance.prendaRemisionServicio('Seleccionar un elemento de la tabla')
+			instance.prendaRemisionCantidadServicio('--')
+			instance.prendaRemisionGrupo('--')
+			instance.prendaRemisionImporte('--')
+			instance.prendaRemisionNotas('Seleccionar un elemento de la tabla para ver detalles')
+			instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+			instance.categoria({ nombre: "Seleccionar Grupo" })
+			instance.piezas(0)
+			instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
+			let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
+				estadoRemision = instance.remisionAbierta().estado,
+				entragado = instance.remisionAbierta().entregado
+			instance.remisionAbono(abono.toFixed(2))
+			if (estadoRemision!=0) {
+				instance.remisionCerrada(true)
+				if (estadoRemision==2) {
+					instance.remisionPagada(true)
+				}
+			}
+			if (entragado==true) {
+				instance.remisionEntregada(true)
+			}
 		}
+		// else {
+		// 	instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+		// 	instance.categoria({ nombre: "Seleccionar Grupo" })
+		// 	instance.cantidadServicio(1)
+		// 	instance.numPrendas(0)
+		// 	instance.piezas(0)
+		// 	instance.servicioSucursalSelect({porcentajeCobro:1})
+		// 	instance.cargo(0)
+		// 	instance.descuento(0)
+		// 	instance.etiquetaActual(false)
+		// 	// instance.prendaRemisionServicio =  new ReactiveField()
+		// 	// instance.prendaRemisionCantidadServicio =  new ReactiveField()
+		// 	// instance.prendaRemisionGrupo =  new ReactiveField()
+		// 	// instance.prendaRemisionImporte =  new ReactiveField()
+		// 	// instance.prendaRemisionNotas =  new ReactiveField()
+		// 	instance.remisionAdeudo(0)
+		// 	instance.remisionAbono(0)
+		// 	instance.remisionPagada(false)
+		// 	instance.remisionEntregada(false)
+		// }
 	})
 	instance.autorun(function () {
 		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {}),
@@ -78,20 +138,24 @@ Template.remisiones.onCreated(function () {
 	})
 	instance.autorun(function () {
 		instance.fechaEntrega = function () {
-			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
-			let diaMax = 0,
+			if (window.localStorage.remisionAbierta) {
+				return instance.remisionAbierta().fechaEntrega
+			} else {
+				const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
+				let diaMax = 0,
 				dueDate = new Date()
-			for (let x of prendasRemision) {
-				if (x.dias>=diaMax) {
-					diaMax = x.dias
+				for (let x of prendasRemision) {
+					if (x.dias>=diaMax) {
+						diaMax = x.dias
+					}
 				}
-			}
-			dueDate.setDate(dueDate.getDate()+diaMax)
-			let dd = dueDate.getDate(),
+				dueDate.setDate(dueDate.getDate()+diaMax)
+				let dd = dueDate.getDate(),
 				mm = dueDate.getMonth() + 1,
 				y = dueDate.getFullYear(),
 				dueDateFormatted = dd + '/'+ mm + '/'+ y
-			return dueDateFormatted
+				return dueDateFormatted
+			}
 		}
 	})
 	instance.autorun(function () {
@@ -131,6 +195,7 @@ Template.remisiones.onCreated(function () {
 					numPrendas: 0,
 					fechaEntrega: instance.fechaEntrega(),
 					total: 0,
+					adeudo: 0,
 					estado: 0,
 					idOperador: Meteor.user()._id,
 				}
@@ -142,9 +207,10 @@ Template.remisiones.onCreated(function () {
 				} else {
 					window.localStorage.remisionPendiente = result
 					instance.idRemision({idRemision:result})
-					instance.remisionPendiente(Collections.Remisiones.findOne({_id:result}))
+					instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
 					instance.notaCliente(instance.clienteSeleccionado().nota)
 					$('#buscarClienteModal').closeModal({})
+					instance.catalyzer(1)
 					$('#notasClienteModal').openModal()
 				}
 			})
@@ -236,7 +302,7 @@ Template.remisiones.onCreated(function () {
 								numPrendas: instance.numPrendas(),
 								fechaEntrega: instance.fechaEntrega(),
 							}}
-							Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
+							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
 								if (e) {
 									Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 								}
@@ -257,14 +323,17 @@ Template.remisiones.onCreated(function () {
 							instance.piezas(0)
 							const numPrendas = instance.numPrendas()+1
 							instance.numPrendas(numPrendas)
-							const data = {$set: {
-								numPrendas: instance.numPrendas(),
-								fechaEntrega: instance.fechaEntrega(),
-							}}
-							Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
-								if (e) {
-									Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
-								}
+							instance.fechaEntrega()
+							Meteor.defer( () => {
+								const data = {$set: {
+									numPrendas: instance.numPrendas(),
+									fechaEntrega: instance.fechaEntrega(),
+								}}
+								Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
+									if (e) {
+										Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+									}
+								})
 							})
 						}
 					})
@@ -292,7 +361,7 @@ Template.remisiones.onCreated(function () {
 							fechaEntrega: instance.fechaEntrega(),
 							total: instance.total(),
 						}}
-						Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
+						Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
 							if (e) {
 								Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 							}
@@ -374,7 +443,7 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cancelar-remision-accept' (e) {
 			e.preventDefault()
-			const idRem = window.localStorage.remisionPendiente
+			const idRem = instance.remisionAbierta()._id
 			Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
 				if (e) {
 					Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
@@ -384,8 +453,9 @@ Template.remisiones.onCreated(function () {
 							Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
 						} else {
 							window.localStorage.removeItem("remisionPendiente")
-							instance.remisionPendiente(false)
+							instance.remisionAbierta(false)
 							instance.idCliente(false)
+							instance.numPrendas(0)
 							$('#cancelarRemisionModal').closeModal()
 						}
 					})
@@ -424,12 +494,15 @@ Template.remisiones.onCreated(function () {
 						consecutivoFolio = instance.sucursal().consecutivo,
 						data = {$set:{
 							total: instance.total(),
+							adeudo: instance.total(),
+							fechaEntrega: instance.fechaEntrega(),
 							idEtiqueta: idEtiqueta,
 							numeroConsecutivo: etiqueta.numeroConsecutivo,
 							folio: siglasFolio + consecutivoFolio,
 							entregado: false,
 							estado: 1,
 							idOperador: Meteor.user()._id,
+							fechaCreacion: moment().format('DD/MMMM/YYYY'),
 						}},
 						consecutivoEtiqueta = {$set: {numeroConsecutivo: etiqueta.numeroConsecutivo + 1}},
 						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
@@ -442,13 +515,16 @@ Template.remisiones.onCreated(function () {
 									Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
 								} else {
 
-									Meteor.call('updateRemision', {_id: window.localStorage.remisionPendiente}, data, function (error, result) {
+									Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
 										if (error) {
 											Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 										} else {
 											Materialize.toast('Remision finalizada exitosamente', 2000, 'green')
+											window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
 											window.localStorage.removeItem("remisionPendiente")
-											instance.remisionPendiente(false)
+											instance.remisionCerrada(true)
+											instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
+											instance.catalyzer(2)
 										}
 									})
 								}
@@ -459,6 +535,87 @@ Template.remisiones.onCreated(function () {
 					Materialize.toast('Realizar remision separada para servicios urgentes', 4000, 'red')
 				}
 			}
+		},
+		// DETALLE DE PRENDAS (REMISION CERRADA)
+		'click .js-detalle-prendaRemision' (e) {
+			e.preventDefault()
+			const context = findOwnContext(e.target),
+				idPR = {_id:context.data.self._id}
+			instance.idPrendaRemision(idPR)
+			const prendaRemision = Collections.PrendasRemision.findOne(idPR)
+			instance.prenda(Collections.Prendas.findOne(prendaRemision.idPrenda))
+			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
+			instance.piezas(prendaRemision.piezas)
+			instance.prendaRemisionGrupo(instance.categoria().sigla)
+			instance.prendaRemisionCantidadServicio(prendaRemision.cantidad)
+			instance.prendaRemisionImporte(prendaRemision.importe)
+			instance.prendaRemisionNotas(prendaRemision.notas)
+			let servicioSucursal = Collections.ServiciosSucursal.findOne({_id:prendaRemision.idServicioSucursal}),
+				servicio = Collections.Servicios.findOne({_id:servicioSucursal.idServicio})
+			instance.prendaRemisionServicio(servicio.nombre)
+		},
+		// ABONAR A REMISION
+		'click .js-abonar-remision' (e) {
+			e.preventDefault()
+			$('#abonarRemisionModal').openModal({});
+			$('.js-abono-remision').focus()
+		},
+		'click .js-abono-remision-cancel' (e) {
+			e.preventDefault()
+			$('#abonarRemisionModal').closeModal({})
+		},
+		'click .js-abono-remision-accept' (e) {
+			e.preventDefault()
+			const abono = parseFloat(document.querySelector('.js-abono-remision').value),
+				nuevaDeuda = instance.remisionAbierta().adeudo - abono
+			if (nuevaDeuda==0) {
+				Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}})
+				document.querySelector('.js-abono-remision').value = ''
+				$('#abonarRemisionModal').closeModal({})
+			} else if (nuevaDeuda<0) {
+				Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+			} else {
+				Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}})
+				document.querySelector('.js-abono-remision').value = ''
+				$('#abonarRemisionModal').closeModal({})
+			}
+
+		},
+		// GUARDAR REMISION (CERRAR)
+		'click .js-cerrar-remision' (e) {
+			e.preventDefault()
+			instance.remisionCerrada(false)
+			instance.remisionAbierta(false)
+			instance.idCliente(false)
+			instance.numPrendas(0)
+			instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+			instance.categoria({ nombre: "Seleccionar Grupo" })
+			instance.cantidadServicio(1)
+			instance.numPrendas(0)
+			instance.piezas(0)
+			instance.servicioSucursalSelect({porcentajeCobro:1})
+			instance.cargo(0)
+			instance.descuento(0)
+			instance.etiquetaActual(false)
+			instance.remisionAdeudo(0)
+			instance.remisionAbono(0)
+			instance.remisionPagada(false)
+			instance.remisionEntregada(false)
+			window.localStorage.removeItem("remisionAbierta")
+		},
+		// ENTREGAR REMISION
+		'click .js-entregar-remision' (e) {
+			e.preventDefault()
+			$('#entregarRemisionModal').openModal()
+		},
+		'click .js-entregar-remision-cancel' (e) {
+			e.preventDefault()
+			$('#entregarRemisionModal').closeModal({})
+		},
+		'click .js-entregar-remision-accept' (e) {
+			e.preventDefault()
+			Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {entregado: true}})
+			$('#entregarRemisionModal').closeModal({})
 		}
 	}
 })
@@ -521,7 +678,7 @@ Template.remisiones.onRendered(function () {
 // 			} else {
 // 				window.localStorage.remisionPendiente = result
 // 				instance.idRemision({idRemision:result})
-// 				instance.remisionPendiente(Collections.Remisiones.findOne({_id:result}))
+// 				instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
 // 				instance.notaCliente(instance.clienteSeleccionado().nota)
 // 				$('#buscarClienteModal').closeModal({})
 // 				$('#notasClienteModal').openModal()
@@ -763,7 +920,7 @@ Template.remisiones.onRendered(function () {
 // 						Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
 // 					} else {
 // 						window.localStorage.removeItem("remisionPendiente")
-// 						instance.remisionPendiente(false)
+// 						instance.remisionAbierta(false)
 // 						instance.idCliente(false)
 // 						$('#cancelarRemisionModal').closeModal()
 // 					}

@@ -55,18 +55,25 @@
 					<!-- PROCESO -->
 					<div class="main-titulo procesoT">Proceso:</div>
 					<div class="main-input-container procesoI">
-						<!-- <input class="main-servicio-input" type="text" placeholder="Seleccionar proceso"> -->
-						<select class="main-servicio-input js-servicio-select">
-							<option value="" disabled selected>Seleccionar proceso</option>
-							{{#each servicio in instance.serviciosSelect}}
+						{{#if instance.remisionCerrada}}
+							<span>{{instance.prendaRemisionServicio}}</span>
+						{{else}}
+							<select class="main-servicio-input js-servicio-select">
+								<option value="" disabled selected>Seleccionar proceso</option>
+								{{#each servicio in instance.serviciosSelect}}
 								<option value="{{servicio._id}}">{{servicio.nombre}}</option>
-							{{/each}}
-						</select>
+								{{/each}}
+							</select>
+						{{/if}}
 					</div>
 					<!-- GRUPO -->
 					<div class="main-titulo grupoT">Grupo:</div>
 					<div class="main-input-container grupoI">
-						<input class="main-servicio-input js-select-grupo" type="text" maxlength="3" style="text-transform:uppercase" placeholder="--">
+						{{#if instance.remisionCerrada}}
+							<span>{{instance.prendaRemisionGrupo}}</span>
+						{{else}}
+							<input class="main-servicio-input js-select-grupo" type="text" maxlength="3" style="text-transform:uppercase" placeholder="--">
+						{{/if}}
 					</div>
 					<!-- NOMBRE DE GRUPO -->
 					<div class="main-titulo nombreGT">Nombre:</div>
@@ -86,7 +93,11 @@
 					<!-- CANTIDAD -->
 					<div class="main-titulo cantidadT">Cantidad:</div>
 					<div class="main-input-container cantidadI">
-						<input class="main-servicio-input js-cantidad-servicio" type="text" placeholder="Cant.">
+						{{#if instance.remisionCerrada}}
+							<span>{{instance.prendaRemisionCantidadServicio}}</span>
+						{{else}}
+							<input class="main-servicio-input js-cantidad-servicio" type="text" placeholder="Cant.">
+						{{/if}}
 					</div>
 					<!-- PRECIO -->
 					<div class="main-titulo precioT">Precio:</div>
@@ -96,7 +107,11 @@
 					<!-- IMPORTE -->
 					<div class="main-titulo importeT">Importe:</div>
 					<div class="main-input-container importeI">
-						<input class="main-servicio-input js-remision-importe" type="text" placeholder="$0.00">
+						{{#if instance.remisionCerrada}}
+							<span>{{instance.prendaRemisionImporte}}</span>
+						{{else}}
+							<input class="main-servicio-input js-remision-importe" type="text" placeholder="$0.00">
+						{{/if}}
 					</div>
 					<!-- PIEZAS -->
 					<div class="main-titulo piezasT">Piezas:</div>
@@ -106,16 +121,27 @@
 					<!-- NOTA -->
 					<div class="main-titulo notaT">Nota:</div>
 					<div class="main-input-container notaI">
-						<textarea class="main-servicio-input-big js-remision-notas" type="text" placeholder="Describir observaciones o especificaciones"></textarea>
+						{{#if instance.remisionCerrada}}
+							<span>{{instance.prendaRemisionNotas}}</span>
+						{{else}}
+							<textarea class="main-servicio-input-big js-remision-notas" type="text" placeholder="Describir observaciones o especificaciones"></textarea>
+						{{/if}}
 					</div>
-					<div class="botonB">
-						<div class="boton-bajar z-depth-1 js-prendaRemision-bajar">
-							<i class="fa fa-arrow-down"></i>
+					{{#if instance.remisionCerrada}}
+					{{else}}
+						<div class="botonB">
+							<div class="boton-bajar z-depth-1 js-prendaRemision-bajar">
+								<i class="fa fa-arrow-down"></i>
+							</div>
 						</div>
-					</div>
+					{{/if}}
 					<!-- TABLA -->
 					<div class="tabla-remision">
-						{{> tabularTable table='PrendaRemision' tabularOptions=instance.tablePrendasRemision id="tableprendaRemision" selector=(concatObject (instance.idRemision)) }}
+						{{#if instance.remisionCerrada}}
+							{{> tabularTable table='PrendaRemisionDetalle' tabularOptions=instance.tablePrendasRemisionDetalle id="tableprendaRemisionDetalle" selector=(concatObject (instance.idRemision)) }}
+						{{else}}
+							{{> tabularTable table='PrendaRemision' tabularOptions=instance.tablePrendasRemision id="tableprendaRemision" selector=(concatObject (instance.idRemision)) }}
+						{{/if}}
 					</div>
 				</div>
 			{{else}}
@@ -136,27 +162,39 @@
 		</div>
 		<div class="resumen">
 			<div class="resumen-carta-folio z-depth-1">
-				{{#if instance.aceptado}}
-				{{else}}
-					<div class="resumen-top-row">
-						<div class="fecha-actual">
-							<span class="font-title resumen-labels">Fecha: </span>
+				<div class="resumen-top-row">
+					<div class="fecha-actual">
+						<span class="font-title resumen-labels">Fecha: </span>
+						{{#if instance.remisionCerrada}}
+							<span> {{instance.remisionAbierta.fechaCreacion}}</span>
+						{{else}}
 							<span> {{instance.date}}</span>
-						</div>
-						<div class="folio">
-							<span class="font-title resumen-labels">Folio: </span>
+						{{/if}}
+					</div>
+					<div class="folio">
+						<span class="font-title resumen-labels">Folio: </span>
+						{{#if instance.remisionCerrada}}
+							<span> {{instance.remisionAbierta.folio}}</span>
+						{{else}}
 							<span> Pendiente</span>
+						{{/if}}
+					</div>
+				</div>
+				<div class="etiqueta">
+					<span class="font-title resumen-labels">Etiqueta: </span>
+					{{#if instance.remisionCerrada}}
+						<div class="folio-etiqueta etiqueta-spacer">
+							<span>{{instance.etiquetaActual.color}} {{instance.remisionAbierta.numeroConsecutivo}}</span>
 						</div>
-					</div>
-					<div class="etiqueta">
-						<span class="font-title resumen-labels">Etiqueta: </span>
-						<span> Pendiente</span>
-					</div>
-					<div class="operador">
-						<span class="font-title resumen-labels">Operador: </span>
-						<span> {{instance.operador}}</span>
-					</div>
-				{{/if}}
+						<div class="etiqueta-remision etiqueta-spacer" style="background-color:{{instance.etiquetaActual.colorHex}};"></div>
+					{{else}}
+						<span class="etiqueta-spacer">Pendiente</span>
+					{{/if}}
+				</div>
+				<div class="operador">
+					<span class="font-title resumen-labels">Operador: </span>
+					<span> {{instance.operador}}</span>
+				</div>
 			</div>
 			<div class="resumen-carta-total z-depth-1 font-title">
 				<div class="resumen-header">
@@ -171,17 +209,23 @@
 					</div>
 					<div class="resumen-carta-botones">
 						<div class="resumen-carta-botones-cargos grid-cargos">
-							<div class="boton-contado z-depth-1 js-cargo-contado">
-								<i class="material-icons">attach_money</i>
-							</div>
+							{{#if instance.remisionCerrada}}
+							{{else}}
+								<div class="boton-contado z-depth-1 js-cargo-contado">
+									<i class="material-icons">attach_money</i>
+								</div>
+							{{/if}}
 						</div>
 						<div class="resumen-carta-botones-descuento grid-descuento">
-							<div class="boton-contado z-depth-1 js-descuento-contado">
-								<i class="material-icons">attach_money</i>
-							</div>
-							<div class="boton-porcentual z-depth-1 js-descuento-porcentual">
-								<i class="fa fa-percent"></i>
-							</div>
+							{{#if instance.remisionCerrada}}
+							{{else}}
+								<div class="boton-contado z-depth-1 js-descuento-contado">
+									<i class="material-icons">attach_money</i>
+								</div>
+								<div class="boton-porcentual z-depth-1 js-descuento-porcentual">
+									<i class="fa fa-percent"></i>
+								</div>
+							{{/if}}
 						</div>
 						<div class="resumen-carta-botones-total resumen-carta-lastRow grid-total">
 
@@ -222,11 +266,11 @@
 					<div class="resumen-valores-EdC">
 						<div class="resumen-valores-abono grid-abono">
 							<span>$</span>
-							<span>0.00</span>
+							<span>{{instance.remisionAbono}}</span>
 						</div>
 						<div class="resumen-valores-adeudo resumen-carta-lastRow grid-adeudo">
 							<span>$</span>
-							<span>0.00</span>
+							<span>{{instance.remisionAdeudo}}</span>
 						</div>
 					</div>
 				</div>
@@ -235,15 +279,41 @@
 				<div class="resumen-botones-cancelar js-cancelar-remision">
 					<i class='material-icons z-depth-1'>clear</i>
 				</div>
-				<div class="resumen-botones-aceptar js-terminar-remision">
-					<i class='material-icons z-depth-1'>done</i>
-				</div>
+				{{#if instance.remisionCerrada}}
+					{{#if instance.remisionPagada}}
+						<div class="resumen-botones-abonar-disable">
+							<span>ABONAR</span>
+						</div>
+					{{else}}
+						<div class="resumen-botones-abonar js-abonar-remision z-depth-1">
+							<span>ABONAR</span>
+						</div>
+					{{/if}}
+					<div class="resumen-botones-cerrar js-cerrar-remision z-depth-1">
+						<i class='fa fa-upload'></i>
+					</div>
+				{{else}}
+					<div class="resumen-botones-aceptar js-terminar-remision">
+						<i class='material-icons z-depth-1'>done</i>
+					</div>
+				{{/if}}
 			</div>
-			<div class="resumen-boton-imprimir">
-				<div class="btn">
-					Imprimir
+			{{#if instance.remisionCerrada}}
+				<div class="resumen-botones-ultimos">
+					<div class="btn resumen-boton-imprimir">
+						Imprimir
+					</div>
+					{{#if instance.remisionEntregada}}
+						<div class="btn resumen-boton-entregar-disable">
+							Entregar
+						</div>
+					{{else}}
+						<div class="btn resumen-boton-entregar js-entregar-remision">
+							Entregar
+						</div>
+					{{/if}}
 				</div>
-			</div>
+			{{/if}}
 		</div>
 	</div>
 	{{>modalBuscarClienteRemisiones parent=instance}}
@@ -253,6 +323,8 @@
 	{{>modalDescuentoPorcentualRemision parent=instance}}
 	{{>modalNotasCliente parent=instance}}
 	{{>modalCancelarRemision parent=instance}}
+	{{>modalAbonarRemision parent=instance}}
+	{{>modalEntregarRemision parent=instance}}
 </template>
 
 <template name="modalBuscarClienteRemisiones">
@@ -317,7 +389,6 @@
 				</div>
 			</div>
 		</form>
-
 	</div>
 </template>
 <template name="modalDescuentoRemision">
@@ -415,6 +486,55 @@
 						NO
 					</div>
 					<div class="modal-confirm js-cancelar-remision-accept waves-effect waves-proyecto">
+						SÍ
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+<template name="modalAbonarRemision">
+	{{>modalStyles}}
+	<div id="abonarRemisionModal" class="modal">
+		<div class="modal-header">
+			ABONAR
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+		          <div class="modal-input">
+		            <div class="modal-input-label">Canitdad</div>
+		            <input class="modal-input js-abono-remision input-bar " type="text" placeholder="$0.00">
+		          </div>
+			  	</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-abono-remision-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-abono-remision-accept waves-effect waves-proyecto">
+						ACEPTAR
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+<template name="modalEntregarRemision">
+	{{>modalStyles}}
+	<div id="entregarRemisionModal" class="modal">
+		<div class="modal-header">
+			<span>CONFIRMACION DE ENTREGA</span>
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+					<span>Confirma usted que se estan entregando todas las prendas asociadas a esta remsión?</span>
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-entregar-remision-cancel waves-effect waves-proyecto">
+						NO
+					</div>
+					<div class="modal-confirm js-entregar-remision-accept waves-effect waves-proyecto">
 						SÍ
 					</div>
 				</div>

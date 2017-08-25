@@ -286,6 +286,20 @@
 			padding-left: 7px;
 			padding-right: 7px;
 		}
+		.etiqueta {
+		    display: flex;
+		    justify-content: space-between;
+			align-items: center;
+			/*min-width: 60%;*/
+		}
+		.etiqueta-spacer{
+			margin-left: 10px;
+		}
+		.etiqueta-remision {
+			width: 55px;
+			height: 25px;
+			border-radius: 2px;
+		}
 		.resumen-top-row {
 			width: 100%;
 			display: flex;
@@ -438,7 +452,7 @@
 		.resumen-botones {
 			display: flex;
 			justify-content: flex-start;
-			align-items: center;
+			align-items: flex-start;
 		}
 		.resumen-botones>div:hover {
 			cursor: pointer;
@@ -451,20 +465,68 @@
 		}
 		.resumen-botones-cancelar>i {
 			background-color: var(--color-btn-cancelar);
-			margin-right: 20px;
+			margin-right: 26px;
 			border-radius: 2px;
 			font-size: 45px;
 			color: white;
 		}
-		.resumen-boton-imprimir {
+		.resumen-botones-abonar {
+			height: 44.8px;
+			width: 150px;
+			margin-right: 26px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			color: white;
+			background-color: var(--color-btn-historial);
+			border-radius: 2px;
+			font-size: 30px;
+		}
+		.resumen-botones-abonar-disable {
+			height: 44.8px;
+			width: 150px;
+			margin-right: 26px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			color: white;
+			background-color: gray;
+			border-radius: 2px;
+			font-size: 30px;
+			cursor: default !important;
+		}
+		.resumen-botones-cerrar {
+			height: 44.8px;
+			width: 45px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			color: white;
+			background-color: var(--color-btn-aceptar);
+			border-radius: 2px;
+			font-size: 30px;
+		}
+		.resumen-botones-ultimos {
 			display: flex;
 			align-items: center;
-			justify-content: center;
+			justify-content: space-between;
 		}
-		.resumen-boton-imprimir>div {
-			width: 150px;
+		.resumen-botones-ultimos>div {
+			width: 133px;
 			height: 36px;
+		}
+		.resumen-boton-imprimir {
 			background-color: var(--color-btn-imprimir);
+		}
+		.resumen-boton-entregar {
+			background-color: var(--color-btn-pendientes);
+		}
+		.resumen-boton-entregar-disable {
+			background-color: gray;
+			cursor: default;
+		}
+		.resumen-boton-entregar-disable:hover {
+			background-color: gray;
 		}
 	</style>
 </template>
