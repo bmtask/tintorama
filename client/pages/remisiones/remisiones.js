@@ -616,7 +616,16 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {entregado: true}})
 			$('#entregarRemisionModal').closeModal({})
-		}
+		},
+		// REROUTING (PENDIENTES E HISTORIAL)
+		'click .js-historial-remisiones' (e) {
+			e.preventDefault()
+			FlowRouter.go('historialRemisiones')
+		},
+		'click .js-pendientes-remisiones' (e) {
+			e.preventDefault()
+			FlowRouter.go('pendientesRemisiones')
+		},
 	}
 })
 
