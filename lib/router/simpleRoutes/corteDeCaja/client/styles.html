@@ -1,0 +1,69 @@
+<template name="corteDeCajaStyles">
+	<style>
+		.page-content {
+			display: flex;
+			justify-content: center;
+		}
+		.custom-container {
+			width: 80%;
+			display: grid;
+			grid-template: 120px 1fr / 60% 1fr;
+			grid-template-areas:
+			"titulo titulo"
+			"tabla acciones"
+		}
+		.titulo {
+			grid-area: titulo;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			font-size: 40px;
+		}
+		.tabla-pagos {
+			grid-area: tabla;
+			display: flex;
+		}
+		.botones-y-total {
+			grid-area: acciones;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+		.total-pagos {
+			height: 52.8px;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 16px;
+			width: 250px;
+		}
+		.total-title-div {
+			width: 50%;
+			height: 100%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			background-color: #074523;
+			color: white;
+			font-weight: 600;
+		}
+		.total-value-div {
+			width: 50%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+		.boton-cortar {
+			margin-top: 46.4px;
+			background-color: var(--color-main-2);
+			border-radius: 2px;
+			color: white;
+			width: 250px;
+			height: 46.4px;
+			font-size: 20px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+	</style>
+</template>

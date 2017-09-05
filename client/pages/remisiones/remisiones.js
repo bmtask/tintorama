@@ -85,40 +85,23 @@ Template.remisiones.onCreated(function () {
 				instance.remisionEntregada(true)
 			}
 		}
-		// else {
-		// 	instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
-		// 	instance.categoria({ nombre: "Seleccionar Grupo" })
-		// 	instance.cantidadServicio(1)
-		// 	instance.numPrendas(0)
-		// 	instance.piezas(0)
-		// 	instance.servicioSucursalSelect({porcentajeCobro:1})
-		// 	instance.cargo(0)
-		// 	instance.descuento(0)
-		// 	instance.etiquetaActual(false)
-		// 	// instance.prendaRemisionServicio =  new ReactiveField()
-		// 	// instance.prendaRemisionCantidadServicio =  new ReactiveField()
-		// 	// instance.prendaRemisionGrupo =  new ReactiveField()
-		// 	// instance.prendaRemisionImporte =  new ReactiveField()
-		// 	// instance.prendaRemisionNotas =  new ReactiveField()
-		// 	instance.remisionAdeudo(0)
-		// 	instance.remisionAbono(0)
-		// 	instance.remisionPagada(false)
-		// 	instance.remisionEntregada(false)
-		// }
 	})
+	instance.tiposDePago = new ReactiveField()
 	instance.autorun(function () {
 		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {}),
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
 			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
 			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal}),
-			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal})
+			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal}),
+			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
 		if (clientesSub.ready()&&categoriasSub.ready()&&prendasSub.ready()&&serviciosSub.ready()&&servicioSucursalSub.ready()&&sucursalSub.ready()) {
 			if (instance.idCliente()) {
 				instance.servicios(Collections.Servicios.find().fetch())
 				instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
 				instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 				instance.sucursal(Collections.Sucursales.findOne())
+				instance.tiposDePago(Collections.TiposDePago.find().fetch())
 				let etwas = instance.servicioSucursal().map( (x) => {
 					let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
 					x.nombre = servicio.nombre
@@ -562,24 +545,74 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-abono-remision-cancel' (e) {
 			e.preventDefault()
+			document.querySelector('.js-abono-remision').value = ''
+			document.querySelector('.js-tipoDePago-select').value = ''
 			$('#abonarRemisionModal').closeModal({})
 		},
 		'click .js-abono-remision-accept' (e) {
 			e.preventDefault()
 			const abono = parseFloat(document.querySelector('.js-abono-remision').value),
-				nuevaDeuda = instance.remisionAbierta().adeudo - abono
-			if (nuevaDeuda==0) {
-				Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}})
-				document.querySelector('.js-abono-remision').value = ''
-				$('#abonarRemisionModal').closeModal({})
-			} else if (nuevaDeuda<0) {
-				Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+				nuevaDeuda = instance.remisionAbierta().adeudo - abono,
+				data = {
+					idTipoDePago: document.querySelector('.js-tipoDePago-select').value,
+					cantidad	: abono,
+					corteDeCaja	: false,
+					fecha: instance.date,
+					idRemision: instance.remisionAbierta()._id,
+					idSucursal: window.localStorage.sucursal,
+					idUser: Meteor.userId(),
+				}
+			if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
+				if (nuevaDeuda<0) {
+					Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+				} else {
+					Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+				}
+			} else if (nuevaDeuda==0) {
+				Meteor.call('createPago', data, function (e, r) {
+					if (e) {
+						Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+					} else {
+						Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
+							if (err) {
+								Meteor.call('deletePago', {_id: r}, function (error, result) {
+									if (error) {
+										Materialize.toast('La remision no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+									} else {
+										Materialize.toast('Hubo un error al actualizar la remision', 3000, 'red')
+									}
+								})
+							} else {
+								document.querySelector('.js-abono-remision').value = ''
+								document.querySelector('.js-tipoDePago-select').value = ''
+								$('#abonarRemisionModal').closeModal({})
+							}
+						})
+					}
+				})
 			} else {
-				Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}})
-				document.querySelector('.js-abono-remision').value = ''
-				$('#abonarRemisionModal').closeModal({})
+				Meteor.call('createPago', data, function (e, r) {
+					if (e) {
+						Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+					} else {
+						Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
+							if (err) {
+								Meteor.call('deletePago', {_id: r}, function (error, result) {
+									if (error) {
+										Materialize.toast('La remision no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+									} else {
+										Materialize.toast('Hubo un error al actualizar la remision', 3000, 'red')
+									}
+								})
+							} else {
+								document.querySelector('.js-abono-remision').value = ''
+								document.querySelector('.js-tipoDePago-select').value = ''
+								$('#abonarRemisionModal').closeModal({})
+							}
+						})
+					}
+				})
 			}
-
 		},
 		// GUARDAR REMISION (CERRAR)
 		'click .js-cerrar-remision' (e) {

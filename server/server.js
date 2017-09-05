@@ -38,6 +38,7 @@ S3.config = {
  */
 
 Meteor.startup(function() {
+	//Crear Admin
 	if (Meteor.users.find({roles:["admin"]}).fetch().length === 0) {
 		var userObj = {
 			email:'admin@admin.com',
@@ -46,6 +47,20 @@ Meteor.startup(function() {
 		};
 		var id = Accounts.createUser(userObj);
 		Meteor.users.update(id,{$set:{roles:["admin"]}})
+	}
+	//Crear Sucursal
+	if (Collections.Sucursales.find().count() === 0) {
+		const data = {
+		    nombre : "Matriz Cd. Victoria",
+		    telefono : 8112345678,
+		    direccion : "Calle A 123",
+		    matriz : true,
+		    contrasena : "123456",
+		    consecutivo : 32,
+		    siglas : "MCV",
+		    maxRenglones : 5
+		}
+		Collections.Sucursales.insert(data);
 	}
 	//Crear dias
 	if (Collections.Dias.find().count() === 0) {
@@ -62,6 +77,27 @@ Meteor.startup(function() {
 		for (let dia of dias) {
 			Collections.Dias.insert(dia);
 		}
+	}
+	//Crear tipos de pago standard
+	if ( Collections.TiposDePago.find().count() === 0) {
+		const tipos = [
+			{ nombre: 'Efectivo' },
+			{ nombre: 'Tarjeta Credito/Debito' },
+			{ nombre: 'Cheque' },
+		];
+		for (let tipo of tipos) {
+			Collections.TiposDePago.insert(tipo)
+		}
+	}
+	//Crear servicio de lavado y planchado (default)
+	if (Collections.Servicios.find().count() === 0) {
+		const servicio = {
+			nombre: "Lavado y planchado",
+			etiquetaRoja: false,
+			siglas: "LP",
+			defaultId: 0159736842
+		}
+		Collections.Servicios.insert(servicio)
 	}
 	// read environment variables from Meteor.settings
 	if(Meteor.settings && Meteor.settings.env && _.isObject(Meteor.settings.env)) {
