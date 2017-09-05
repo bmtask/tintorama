@@ -154,10 +154,6 @@
 						Nuevo Cliente
 					</div>
 				</div>
-				<!-- <div class="main-prePersona">
-				</div>
-				<div class="main-preServicio">
-				</div> -->
 			{{/if}}
 		</div>
 		<div class="resumen">
@@ -354,7 +350,7 @@
 		</div>
 		<form class="js-add-deporte-form">
 			<div class="modal-form">
-				{{> tabularTable table='buscarPrendas' tabularOptions=instance.tableBuscarPrendas id="tablebuscarPrendas" selector=(concatObject (parent.idCat))}}
+				{{> tabularTable table='buscarPrendas' tabularOptions=parent.tableBuscarPrendas id="tablebuscarPrendas" selector=(concatObject (parent.idCat))}}
 				<div class="modal-actions">
 					<div class="modal-cancel js-buscar-prenda-cancel waves-effect waves-proyecto">
 						CANCELAR
@@ -505,6 +501,13 @@
 		          <div class="modal-input">
 		            <div class="modal-input-label">Canitdad</div>
 		            <input class="modal-input js-abono-remision input-bar " type="text" placeholder="$0.00">
+		            <div class="modal-input-label">Tipo de pago</div>
+					<select class="modal-input js-tipoDePago-select">
+						<option value="" disabled selected>Seleccionar tipo de pago</option>
+						{{#each tipoDePago in parent.tiposDePago}}
+						<option value="{{tipoDePago._id}}">{{tipoDePago.nombre}}</option>
+						{{/each}}
+					</select>
 		          </div>
 			  	</div>
 				<div class="modal-actions">
