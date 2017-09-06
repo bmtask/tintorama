@@ -38,6 +38,7 @@ S3.config = {
  */
 
 Meteor.startup(function() {
+	let idSuc, idSer
 	//Crear Admin
 	if (Meteor.users.find({roles:["admin"]}).fetch().length === 0) {
 		var userObj = {
@@ -60,7 +61,7 @@ Meteor.startup(function() {
 		    siglas : "MCV",
 		    maxRenglones : 5
 		}
-		Collections.Sucursales.insert(data);
+		idSuc = Collections.Sucursales.insert(data);
 	}
 	//Crear dias
 	if (Collections.Dias.find().count() === 0) {
@@ -97,7 +98,17 @@ Meteor.startup(function() {
 			siglas: "LP",
 			defaultId: 0159736842
 		}
-		Collections.Servicios.insert(servicio)
+		idSer = Collections.Servicios.insert(servicio)
+	}
+	// Crear Servicio Sucursal
+	if (Collections.ServiciosSucursal.find().count() === 0) {
+		const servicio = {
+			idServicio: idSer,
+			porcentajeCobro: 1,
+			dias: 2,
+			idSucursal: idSuc,
+		}
+		Collections.ServiciosSucursal.insert(servicio)
 	}
 	// read environment variables from Meteor.settings
 	if(Meteor.settings && Meteor.settings.env && _.isObject(Meteor.settings.env)) {
