@@ -11,9 +11,34 @@
 				<div class="total-title-div"><span>TOTAL</span></div>
 				<div class="total-value-div"><span>{{instance.totalPagos}}</span></div>
 			</div>
-			<div class="boton-cortar z-depth-1">
+			<div class="boton-cortar z-depth-1 js-realizar-corte">
 				<span>Realizar Corte de Caja</span>
 			</div>
 		</div>
+	</div>
+	{{>modalRealizarCorte parent=instance}}
+</template>
+
+<template name="modalRealizarCorte">
+	{{>modalStyles}}
+	<div id="realizarCorteModal" class="modal">
+		<div class="modal-header">
+			<span>REALIZAR CORTE</span>
+		</div>
+		<form class="js-add-deporte-form">
+			<div class="modal-form">
+				<div class="modal-container">
+					<span>Usted esta realizando un corte de caja por {{parent.totalPagos}}?</span>
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-realizar-corte-cancel waves-effect waves-proyecto">
+						NO
+					</div>
+					<div class="modal-confirm js-realizar-corte-accept waves-effect waves-proyecto">
+						SÍ
+					</div>
+				</div>
+			</div>
+		</form>
 	</div>
 </template>

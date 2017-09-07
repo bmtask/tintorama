@@ -10,8 +10,12 @@ Meteor.methods({
 		check(data, Object);
 		return Collections.Pagos.remove(data);
 	},
+	'updatePago' (ids, data) {
+		check(ids, Object);
+	},
 	//CORTES DE CAJA
 	'createCorteDeCaja' (data) {
-
+		check(data, Schemas.CorteDeCaja);
+		return Collections.CortesDeCaja.insert(data);
 	}
 });
