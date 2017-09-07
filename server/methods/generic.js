@@ -37,19 +37,13 @@ Meteor.methods({
 		check(imagen, Object)
 		return Collections[collection].update({ _id }, { $set: { imagen } })
 	},
-	simpleData (collection, query, projection, mapFunc) {
+	simpleData (collection, query, projection) {
 		check(collection, String)
 		check(query, Match.Optional(Object))
 		check(projection, Match.Optional(Object))
-		check(mapFunc, Match.Optional(Function))
 		query = query || {}
 		projection = projection || {}
-		const data = Collections[collection].find(query, projection).fetch()
-		if (!mapFunc) {
-			return data
-		} else {
-			return __.map(data, mapFunc)
-		}
+		return Collections[collection].find(query, projection).fetch()
 	},
 	getServerSession (id, field) {
 		check(id, String)
