@@ -560,7 +560,6 @@ Template.remisiones.onCreated(function () {
 					fecha: instance.date,
 					idRemision: instance.remisionAbierta()._id,
 					idSucursal: window.localStorage.sucursal,
-					idUser: Meteor.userId(),
 				}
 			if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
 				if (nuevaDeuda<0) {

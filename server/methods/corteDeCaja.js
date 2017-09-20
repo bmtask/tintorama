@@ -11,7 +11,13 @@ Meteor.methods({
 		return Collections.Pagos.remove(data);
 	},
 	'updatePago' (ids, data) {
-		check(ids, Object);
+		check(ids, Array);
+		check(data, String);
+		return Collections.Pagos.update(
+			{ _id: { $in: ids } },
+			{ $set: { corteDeCaja: true, idCorteDeCaja: data } },
+			{ multi: true }
+		)
 	},
 	//CORTES DE CAJA
 	'createCorteDeCaja' (data) {
