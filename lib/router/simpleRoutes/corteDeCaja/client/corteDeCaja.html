@@ -28,6 +28,9 @@
 		<form class="js-add-deporte-form">
 			<div class="modal-form">
 				<div class="modal-container">
+					{{#each tipo in parent.desglosado}}
+					<div><span>{{tipo.nombre}}: {{tipo.cantidad}}</span></div>
+					{{/each}}
 					<span>Usted esta realizando un corte de caja por {{parent.totalPagos}}?</span>
 				</div>
 				<div class="modal-actions">
