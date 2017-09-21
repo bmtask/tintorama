@@ -1,0 +1,17 @@
+<template name="tabResumenCliente">
+	{{>tabResumenClienteStyles}}
+	<div class="content-container">
+		<div class="total-pagos z-depth-1">
+			<div class="total-title-div"><span>VENTAS</span></div>
+			<div class="total-value-div"><span>{{instance.ventas.length}}</span></div>
+		</div>
+		<div class="total-pagos z-depth-1">
+			<div class="total-title-div"><span>PENDIENTES</span></div>
+			<div class="total-value-div"><span>{{instance.pendientes.length}}</span></div>
+		</div>
+		<div class="total-pagos z-depth-1">
+			<div class="total-title-div"><span>ADUEDOS</span></div>
+			<div class="total-value-div"><span>{{instance.adeudos}}</span></div>
+		</div>
+	</div>
+</template>
