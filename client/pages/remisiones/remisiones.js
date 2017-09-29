@@ -180,7 +180,7 @@ Template.remisiones.onCreated(function () {
 					total: 0,
 					adeudo: 0,
 					estado: 0,
-					idOperador: Meteor.user()._id,
+					idSucursal: window.localStorage.sucursal,
 				}
 			instance.idCliente({_id:idC})
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
@@ -484,7 +484,7 @@ Template.remisiones.onCreated(function () {
 							folio: siglasFolio + consecutivoFolio,
 							entregado: false,
 							estado: 1,
-							idOperador: Meteor.user()._id,
+							idSucursal: window.localStorage.sucursal,
 							fechaCreacion: moment().format('DD/MMMM/YYYY'),
 						}},
 						consecutivoEtiqueta = {$set: {numeroConsecutivo: etiqueta.numeroConsecutivo + 1}},
@@ -613,6 +613,12 @@ Template.remisiones.onCreated(function () {
 				})
 			}
 		},
+		// FACTURAR REMISION
+		'click .js-facturar-remision' (e) {
+			e.preventDefault()
+			const id = {idRemision: instance.idRemision().idRemision}
+			FlowRouter.go("facturarRemision", id)
+		},
 		// GUARDAR REMISION (CERRAR)
 		'click .js-cerrar-remision' (e) {
 			e.preventDefault()
@@ -658,6 +664,14 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			FlowRouter.go('pendientesRemisiones')
 		},
+		// 'click .js-test-event' (e) {
+		// 	e.preventDefault()
+		// 	let impuestos = {}
+		// 	impuestos['panchito'] = {}
+		// 	impuestos['panchito'].importe = 120
+		// 	impuestos['panchito'].tasa = numeral(16).format('0.00')
+		// 	console.log(impuestos)
+		// }
 	}
 })
 

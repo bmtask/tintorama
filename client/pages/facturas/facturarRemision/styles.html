@@ -1,0 +1,267 @@
+<template name="facturarRemisionStyles">
+	<style>
+
+	</style>
+</template>
+
+<template name="facturacionStyles">
+  <style >
+
+    .backgroundImageContainer{
+      height: 100vh;
+			width: 100%;
+      min-width: 500px;
+      min-height: 700px;
+      z-index: 0;
+      background-image: url("/images/pistache3.jpg");
+			background-size: cover;
+			background-position: center top;
+			background-repeat: no-repeat;
+      position: relative;
+    }
+    /*.backgroundImage{
+      z-index: 0;
+      background-image: url("/images/pistache3.jpg");
+			background-size: cover;
+			background-position: center top;
+			background-repeat: no-repeat;
+      height: 147%;
+			width: 100%;
+      position: absolute;
+    }*/
+    .fields{
+      min-width: 500px;
+      width: 50%;
+      height: 100%;
+      min-height: 700px;
+      z-index: 2;
+      position: absolute;
+      opacity: 0.5;
+      background-color: #3C2415;
+      right:0;
+    }
+    .infoFacturacion{
+      min-width: 500px;
+      width: 50%;
+      height: 100%;
+      z-index: 2;
+      position: absolute;
+      right:0;
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      min-height: 700px;
+      padding-top: 5%;
+      padding-bottom: 10%
+    }
+
+    .imagenDivinata{
+      width: 100%;
+      height: 146%;
+      position: relative;
+      z-index: 1;
+      object-fit: cover;
+    }
+    .imagenStyles{
+      width: inherit;
+      height: inherit;
+    }
+    .pageTitle{
+      color: white;
+      font-weight: lighter;
+      font-family: 'Merriweather Sans ', sans-serif;
+      font-size: 50px;
+      position: relative;
+      z-index: 3;
+      border-style: solid;
+      border-color: white;
+      border-width: thin;
+      padding: 10px;
+      padding-top: 10px;
+      padding-left: 20px;
+      padding-right: 20px;
+      height: 100px;
+
+    }
+    .title1,.title2,.title3,.title9{
+      color: white;
+      font-family: 'Merriweather Sans ', sans-serif;
+      font-size: 18px;
+      font-weight: lighter;
+      position: absolute;
+      z-index: 3;
+    }
+    .title1{
+      position: relative;
+      width: 392px;
+    }
+    .title2{
+      top: 6%;
+    }
+    .title3{
+      top: 13%;
+    }
+    .title4,.title5,.title6,.title7{
+      color: white;
+      font-family: 'Merriweather Sans ', sans-serif;
+      font-size: 18px;
+      font-weight: normal;
+      position: absolute;
+      z-index: 3;
+    }
+    .title4{
+      left: 3%;
+      top: 15%;
+    }
+    .title5{
+      left: 70%;
+      top: 15%;
+    }
+    .title6{
+      top: 28%;
+      left: 22%
+    }
+    .title7{
+      top: 28%;
+      left: 65%;
+    }
+    .title8{
+      font-family: 'Merriweather Sans ', sans-serif;
+      font-size: 22px;
+      font-weight: normal;
+      color: white;
+      position: absolute;
+      z-index: 3;
+      top: 7%;
+    }
+    .title9{
+      text-align: center;
+      top: 70%;
+    }
+    .title10,.title11,.title12,.title13{
+      color: #D5D5D5;
+      font-family: 'Open Sans', sans-serif;
+      font-size: 16px;
+      font-weight: normal;
+      position: absolute;
+      z-index: 3;
+    }
+    .title10{
+      left: 35%;
+      top: 15%;
+    }
+    .title11{
+      left: 80%;
+      top: 15%;
+    }
+    .title12{
+      left: 22%;
+      top: 32%;
+    }
+    .title13{
+      left: 65%;
+      top: 32%;
+    }
+    .inputStyles{
+      position: relative;
+      z-index: 3;
+      top: 6%;
+    }
+    .inputStyles2{
+      position: relative;;
+      z-index: 3;
+      top: 22%;
+    }
+    .inputLabel{
+      font-family: 'Merriweather Sans ', sans-serif;
+			font-size: 18px !important;
+      color: white !important;
+
+    }
+    .inputLabel2{
+      font-family: 'Merriweather Sans ', sans-serif;
+			font-size: 18px !important;
+      color: white !important;
+      position: inherit !important;
+      top: -85px !important;
+      left: 0px !important;
+    }
+    .inputPlaceholder{
+      color: white;
+			font-family: 'Open Sans', sans-serif !important;
+			font-size: 16px !important;
+			margin: 0 !important;
+      border-bottom: 2px solid white !important;
+    }
+    .inputPlaceholder2{
+      color: white;
+      font-family: 'Open Sans', sans-serif !important;
+      font-size: 16px !important;
+      border-bottom: 2px solid white !important;
+      height: 2rem !important;
+    }
+    input:focus:not([readonly]) {
+			box-shadow: none !important;
+			border-bottom: 1px #D5D5D5 solid !important;
+		}
+		textarea:focus:not([readonly]) {
+			box-shadow: none !important;
+			border-bottom: 1px #D5D5D5 solid !important;
+		}
+    .nextButton,.facturarButton,.finalizarButton{
+      display: flex;
+			font-family: 'Merriweather Sans ', sans-serif;
+			color: #3C2415;
+			font-size: 20px;
+			font-weight: lighter;
+			background-color: white;
+			text-align: center;
+			justify-content: center;
+			align-items: center;
+    }
+    .nextButton{
+      width: 150px;
+			height: 40px;
+			margin-left: 25%;
+		}
+    .facturarButton{
+      width: 200px;
+      height: 40px;
+      margin-left: 32%;
+      position: absolute;
+      top: 90%;
+    }
+    .finalizarButton{
+      width: 200px;
+      height: 40px;
+      position: absolute;
+      z-index: 3;
+      top: 87%;
+    }
+    .pdfButton,.xmlButton{
+      display: flex;
+			font-family: 'Merriweather Sans ', sans-serif;
+			color: #3C2415;
+			font-size: 20px;
+			font-weight: lighter;
+			background-color: white;
+			text-align: center;
+			justify-content: center;
+			align-items: center;
+      width: 100px;
+      height: 90px;
+      position: absolute;
+      z-index: 3;
+      top: 43%;
+    }
+    .pdfButton{
+      left: 25%;
+    }
+    .xmlButton{
+      left: 55%;
+    }
+
+  </style>
+</template>
