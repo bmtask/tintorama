@@ -1,0 +1,91 @@
+<template name="facturacion2">
+  {{> facturacionStyles}}
+  <div class="backgroundImageContainer">
+      <div class="fields">  </div>
+      <div class="infoFacturacion">
+        {{#unless instance.remision.get "prendasRemSub"}}
+		{{>spinner}}
+        {{else}}
+        {{#if instance.remision.get "facturado"}}
+        <label class="title8">¡Listo!</label>
+        <label class="title3">Ya puedes descargar tu factura.</label>
+        <label class="title6">Número de Ticket</label>
+        <label class="title7">Total</label>
+        <label class="title12">#{{instance.remision.get "folio"}}</label>
+        <label class="title13">{{instance.remision.get "total"}}</label>
+          <a href={{instance.remision.get "pdfPath"}} target="_blank">
+            <div id="pdfButton" class="pdfButton waves-effect waves-p3" >
+              PDF
+            </div>
+          </a>
+          <a href={{instance.remision.get "xmlPath"}} target="_blank">
+            <div id="xmlButton" class="xmlButton waves-effect waves-p3" >
+              XML
+            </div>
+          </a>
+          <label class="title9">En caso de querer solicitarla nuevamente solo ocupas escribir el número de ticket en la pantalla de inicio.</label>
+          <div id="finalizar" class="finalizarButton waves-effect waves-p3">
+            FINALIZAR
+          </div>
+        {{else}}
+        <label class="title2">Favor de llenar los datos necesarios para la factuaración:</label>
+        <label class="title4">Número de Ticket:</label>
+        <label class="title5">Total:</label>
+        <label class="title10">#{{instance.remision.get "folio"}}</label>
+        <label class="title11">{{instance.remision.get "total"}}</label>
+
+        <div class="inputStyles2 row">
+          {{#if instance.loading.get}}
+          {{> spinner}}
+          {{else}}
+          <form class="col s12">
+            <div class="input-field col s6">
+              <input value="{{ instance.cliente.get 'calle' }}" placeholder="Escribir Calle" id="calle" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="calle">Calle</label>
+              <div class="row" style="margin:0px">
+                <div class="col s6">
+                  <input value="{{ instance.cliente.get 'numExt' }}" placeholder="Ext." id="numExt" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+                </div>
+                <div class="col s6">
+                  <input value="{{ instance.cliente.get 'numInt' }}" placeholder="Int." id="numInt" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+                </div>
+              </div>
+              <label class="inputLabel2" for="numero">Número (Ext. / Int.)</label>
+
+
+              <!-- <input value="{{ instance.cliente.get 'numInt' }}" placeholder="Escribir Número Int." id="numeroInt" type="text" class="proyecto-input-upperCase inputPlaceholder2"> -->
+              <!-- <label class="inputLabel2" for="numero">Número Interior</label> -->
+
+
+              <input value="{{ instance.cliente.get 'colonia' }}" placeholder="Escribir Colonia" id="colonia" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="colonia">Colonia</label>
+              <input value="{{ instance.cliente.get 'municipio' }}" placeholder="Escribir Ciudad" id="municipio" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="municipio">Municipio</label>
+            </div>
+            <div class="input-field col s6">
+              <input value="{{ instance.cliente.get 'estado' }}" placeholder="Escribir Estado" id="estado" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="estado">Estado</label>
+              <input value="{{ instance.cliente.get 'codigoPostal' }}" placeholder="Escribir Código Postal" id="codigoPostal" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="codigoPostal">Código Postal</label>
+              <input value="{{ instance.cliente.get 'rfc' }}" placeholder="Escribir RFC" id="rfc" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="rfc">RFC</label>
+              <input value="{{ instance.cliente.get 'razonSocial' }}" placeholder="Escribir Razón Social" id="razonSocial" type="text" class="proyecto-input-upperCase inputPlaceholder2">
+              <label class="inputLabel2" for="razonSocial">Razón Social</label>
+            </div>
+            <div class="row">
+              <div class="input-field col s12">
+                <input value="{{ instance.cliente.get 'mailFactura' }}" placeholder="Escribir Correo Electrónico" id="email" type="text" class="inputPlaceholder2">
+                <label class="inputLabel2" for="email">Correo Electrónico</label>
+              </div>
+            </div>
+        </form>
+          <div id="facturar" class="facturarButton waves-effect waves-p3">
+            Realizar Factura
+          </div>
+        {{/if}}
+        </div>
+        {{/if}}
+        {{/unless}}
+      </div>
+  </div>
+</template>
