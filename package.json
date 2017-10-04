@@ -25,7 +25,9 @@
     "touch": "^1.0.0",
     "twix": "^1.1.5",
     "underscore": "^1.8.3",
-    "xmldom": "^0.1.27"
+    "xmldom": "^0.1.27",
+	"base64-string-s3": "0.0.1",
+    "soap": "^0.19.2"
   },
   "devDependencies": {
     "grunt": "^1.0.1",

@@ -204,25 +204,27 @@
 						<div class="resumen-carta-lastRow titleg grid-total"><span >Total:</span></div>
 					</div>
 					<div class="resumen-carta-botones">
-						<div class="resumen-carta-botones-cargos grid-cargos">
-							{{#if instance.remisionCerrada}}
-							{{else}}
+						{{#if instance.idCliente}}
+							<div class="resumen-carta-botones-cargos grid-cargos">
+								{{#if instance.remisionCerrada}}
+								{{else}}
 								<div class="boton-contado z-depth-1 js-cargo-contado">
 									<i class="material-icons">attach_money</i>
 								</div>
-							{{/if}}
-						</div>
-						<div class="resumen-carta-botones-descuento grid-descuento">
-							{{#if instance.remisionCerrada}}
-							{{else}}
+								{{/if}}
+							</div>
+							<div class="resumen-carta-botones-descuento grid-descuento">
+								{{#if instance.remisionCerrada}}
+								{{else}}
 								<div class="boton-contado z-depth-1 js-descuento-contado">
 									<i class="material-icons">attach_money</i>
 								</div>
 								<div class="boton-porcentual z-depth-1 js-descuento-porcentual">
 									<i class="fa fa-percent"></i>
 								</div>
-							{{/if}}
-						</div>
+								{{/if}}
+							</div>
+						{{/if}}
 						<div class="resumen-carta-botones-total resumen-carta-lastRow grid-total">
 
 						</div>
@@ -272,26 +274,28 @@
 				</div>
 			</div>
 			<div class="resumen-botones">
-				<div class="resumen-botones-cancelar js-cancelar-remision">
-					<i class='material-icons z-depth-1'>clear</i>
-				</div>
-				{{#if instance.remisionCerrada}}
-					{{#if instance.remisionPagada}}
-						<div class="resumen-botones-facturar js-facturar-remision z-depth-1">
-							<span>FACTURAR</span>
+				{{#if instance.idCliente}}
+						<div class="resumen-botones-cancelar js-cancelar-remision">
+							<i class='material-icons z-depth-1'>clear</i>
+						</div>
+					{{#if instance.remisionCerrada}}
+						{{#if instance.remisionPagada}}
+							<div class="resumen-botones-facturar js-facturar-remision z-depth-1">
+								<span>FACTURA</span>
+							</div>
+						{{else}}
+							<div class="resumen-botones-abonar js-abonar-remision z-depth-1">
+								<span>ABONAR</span>
+							</div>
+						{{/if}}
+						<div class="resumen-botones-cerrar js-cerrar-remision z-depth-1">
+							<i class='fa fa-upload'></i>
 						</div>
 					{{else}}
-						<div class="resumen-botones-abonar js-abonar-remision z-depth-1">
-							<span>ABONAR</span>
+						<div class="resumen-botones-aceptar js-terminar-remision">
+							<i class='material-icons z-depth-1'>done</i>
 						</div>
 					{{/if}}
-					<div class="resumen-botones-cerrar js-cerrar-remision z-depth-1">
-						<i class='fa fa-upload'></i>
-					</div>
-				{{else}}
-					<div class="resumen-botones-aceptar js-terminar-remision">
-						<i class='material-icons z-depth-1'>done</i>
-					</div>
 				{{/if}}
 			</div>
 			{{#if instance.remisionCerrada}}

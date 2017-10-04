@@ -55,7 +55,11 @@ Template.facturacion2.events({
 
 		facturaInfo.calle = document.getElementById('calle').value
 		facturaInfo.numeroExterior = document.getElementById('numExt').value
-		facturaInfo.numeroInterior = document.getElementById('numInt').value
+		if (document.getElementById('numInt').value == '') {
+			facturaInfo.numeroInterior = ' '
+		} else {
+			facturaInfo.numeroInterior = document.getElementById('numInt').value
+		}
 		facturaInfo.colonia = document.getElementById('colonia').value
 		facturaInfo.municipio = document.getElementById('municipio').value
 		facturaInfo.estado = document.getElementById('estado').value
@@ -93,7 +97,7 @@ Template.facturacion2.events({
 	},
 	'click #finalizar' (e, instance) {
 		e.preventDefault()
-		FlowRouter.go('facturacion')
+		FlowRouter.go('remisiones')
 	},
 	'keyup input' (e){
 		e.preventDefault()

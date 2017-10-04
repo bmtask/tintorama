@@ -8,8 +8,39 @@ import { Email } from 'meteor/email'
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
 
 Meteor.methods({
+	'createFactura' (doc) {
+		check(doc, Schemas.Factura)
+		let idFactura = Collections.Facturas.insert(doc)
+		return idFactura;
+	},
+	'updateFactura' (idFactura,doc){
+		Facturas.update(idFactura,doc);
+		return idFactura;
+	},
+	'updatePedido'(docId,doc){
+		check(docId, String)
+		check(doc, Object)
+		Collections.Remisiones.update(docId,doc);
+		return docId;
+	},
+	sendEmail(params) {
+		// Make sure that all arguments are strings.
+		check(params,Object)
+		// Let other method calls from the same client start running, without
+		// waiting for the email sending to complete.
+		this.unblock();
+		Email.send(params);
+	},
+	'updateContFacturasSucursal'(docId,doc){
+		check(docId,String);
+		check(doc,Object);
+		Collections.Sucursales.update(docId,doc);
+		return docId;
+	},
 	// Metodo en el que se solicita factura a servicio Externo
 	'facturarPedido'(idRemision, facturaInfo) {
+		check (idRemision, String)
+		check (facturaInfo, Object)
 		let prendasRemision = Collections.PrendasRemision.find({idRemision}).fetch(),
 			pagosRemision = Collections.Pagos.find({idRemision}).fetch(),
 			totalPagos = 0,
@@ -17,7 +48,7 @@ Meteor.methods({
 			totalProductos = remision.total,
 			idSucursal = remision.idSucursal
 			sucursal = Collections.Sucursales.findOne(idSucursal)
-			serie = sucursal.folioTienda
+			serie = sucursal.siglas
 		//console.log(serie);
 
 		// for (let producto of productosPedido) {
@@ -44,10 +75,10 @@ Meteor.methods({
 			// A la par que se obtiene la informacion vamos construyendo el string de conceptos por producto
 			for (let producto of prendasRemision) {
 				let currentProducto = Collections.Prendas.findOne(producto.idPrenda),
-				subtotalProducto = (producto.cantidad * producto.importe)/1.16,
+				subtotalProducto = (producto.importe)/1.16,
 				totalProducto =  +((producto.importe).toFixed(2))
 				impuestos['IVA'].importe += +(totalProducto - subtotalProducto)
-				supuestoTotal += producto.importe
+				supuestoTotal += producto.precio
 
 				// if (currentRemision.descuento) {
 				// 	descuento += +((producto.descuento).toFixed(2))
@@ -58,19 +89,19 @@ Meteor.methods({
 				unidad|PIEZA
 				noIdentificacion|`+currentProducto.clave+`
 				descripcion|`+currentProducto.nombre+`
-				valorUnitario|`+numeral(producto.importe/1.16).format('0.00')+`
+				valorUnitario|`+numeral((producto.importe/producto.cantidad)/1.16).format('0.00')+`
 				descuento|`+numeral(producto.descuento).format('0.00')+`
 				importe|`+numeral(subtotalProducto).format('0.00')+`
 
 				`
 
-				subTotalPedido += +((subtotalProducto).toFixed(2))
-				totalPedido += +((totalProducto).toFixed(2))
+				// subTotalRemision += +((subtotalProducto).toFixed(2))
+				// totalRemision += +((totalProducto).toFixed(2))
 				conceptosString += currentConceptoString
 
 			}
-			subTotalPedido = +(subTotalPedido.toFixed(2))
-			totalPedido = +(totalPedido.toFixed(2))
+			subTotalRemision = +((remision.total/1.16).toFixed(2))
+			totalRemision = +((remision.total).toFixed(2))
 			// console.log(subTotalPedido);
 			// Bloque para construir el string de impuestos
 			// Se barre a travez del objeto construido y se divide por tipo de impuesto que se tiene
@@ -113,9 +144,9 @@ Meteor.methods({
 			metodoDePago|Efectivo
 			condicionesDePago|Contado
 			NumCtaPago|No identificado
-			subTotal|`+subTotalPedido+`
-			descuento|`+descuento+`
-			total|`+totalPedido+`
+			subTotal|`+subTotalRemision+`
+			descuento|`+(supuestoTotal-totalRemision)+`
+			total|`+totalRemision+`
 			Moneda|MXN
 			TipoCambio|
 			noCertificado|
@@ -127,7 +158,7 @@ Meteor.methods({
 			plantillaPDF|clasic
 			logotipo| `+datosFacturacion.logotipo+`
 			numeropedido|
-			observaciones|Folio: `+pedido.folio+`
+			observaciones|Folio: `+remision.folio+`
 			TransID|
 
 			[Emisor]
@@ -216,8 +247,8 @@ Meteor.methods({
 						let doc = new DOMParser().parseFromString(atob(xml));
 						let UUID=doc.documentElement.getElementsByTagName("tfd:TimbreFiscalDigital")[0].getAttribute("UUID");
 
-						putterXML.put(result.return.xml.$value,idPedido+'/'+UUID+'/factura.xml','text/xml','public-read')
-						putterPDF.put(result.return.pdf.$value,idPedido+'/'+UUID+'/factura.pdf','application/pdf','public-read')
+						putterXML.put(result.return.xml.$value,idRemision+'/'+UUID+'/factura.xml','text/xml','public-read')
+						putterPDF.put(result.return.pdf.$value,idRemision+'/'+UUID+'/factura.pdf','application/pdf','public-read')
 						futFactura.return({
 							success:1,
 							UUID:UUID,
@@ -239,19 +270,20 @@ Meteor.methods({
 			updateObj.$set.facturado = true
 			updateObj.$set.archivosFactura = {}
 			updateObj.$set.archivosFactura.fechaEmision = today
-			updateObj.$set.archivosFactura.folioFactura = serie + folioFactura
-			updateObj.$set.archivosFactura.pdfPath = 'https://divinata.s3.amazonaws.com/'+idPedido+'/'+facturaResponse.UUID+'/factura.pdf'
-			updateObj.$set.archivosFactura.xmlPath = 'https://divinata.s3.amazonaws.com/'+idPedido+'/'+facturaResponse.UUID+'/factura.xml'
+			// updateObj.$set.archivosFactura.folioFactura = serie + folioFactura
+			updateObj.$set.archivosFactura.folioFactura = remision.folio
+			updateObj.$set.archivosFactura.pdfPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.pdf'
+			updateObj.$set.archivosFactura.xmlPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.xml'
 			updateObj.$set.archivosFactura.facturaId = facturaResponse.UUID;
 
 			//objeto a insertar a la coleccion de Facturas
 			let objNuevaFactura = {
-				"folio":pedido.folio,
-				"fechaEntrega":pedido.fechaEntrega,
-				"idCliente":pedido.idCliente,
-				"idSucursal":pedido.idSucursal,
-				"estado":pedido.estado,
-				"cantidad":totalPedido,
+				"folio":remision.folio,
+				"fechaEntrega":remision.fechaEntrega,
+				"idCliente":remision.idCliente,
+				"idSucursal":remision.idSucursal,
+				"estado":remision.estado,
+				"cantidad":totalRemision,
 				"concepto":conceptosString,
 				"facturado":true,
 				"archivosFactura":{
@@ -315,7 +347,7 @@ Meteor.methods({
 				}
 			})
 
-			Meteor.call('updatePedido',idPedido,updateObj)
+			Meteor.call('updatePedido',idRemision,updateObj)
 			if(facturaInfo.correo){
 				//enviar factura por correo
 				try{
@@ -373,16 +405,16 @@ Meteor.methods({
 		// Gracias a todos...  por leer mis comments
 
 		} else {
-			throw new Meteor.Error('La cantidad del Pedido No ha sido Pagado en su Totalidad')
+			throw new Meteor.Error('La cantidad de la Remision No ha sido Pagado en su Totalidad')
 		}
 	},
-	cancelarFactura(idPedido){
-		let currentPedido = Pedidos.findOne(idPedido);
+	cancelarFactura(idRemision){
+		let currentRemision = Remisiones.findOne(idRemision);
 		// Direccion y configuracion para el request de facturacionmoderna
 		//console.log(currentPedido.archivosFactura.facturaId);
 		var url = facturacionUrl;
 		let request = _.extend({
-			uuid: currentPedido.archivosFactura.facturaId,
+			uuid: currentRemision.archivosFactura.facturaId,
 		},facturacion);
 		var args = {
 			request : request
@@ -428,58 +460,58 @@ Meteor.methods({
 			updateObj.$push = {}
 
 			updateObj.$push.pastArchivosFactura={
-				pdfPath:currentPedido.archivosFactura.pdfPath,
-				xmlPath:currentPedido.archivosFactura.xmlPath,
-				facturaId:currentPedido.archivosFactura.facturaId
+				pdfPath:currentRemision.archivosFactura.pdfPath,
+				xmlPath:currentRemision.archivosFactura.xmlPath,
+				facturaId:currentRemision.archivosFactura.facturaId
 			}
 
-			if (currentPedido.archivosFactura.fechaEmision) {
-				updateObj.$push.pastArchivosFactura.fechaEmision = currentPedido.archivosFactura.fechaEmision
+			if (currentRemision.archivosFactura.fechaEmision) {
+				updateObj.$push.pastArchivosFactura.fechaEmision = currentRemision.archivosFactura.fechaEmision
 			}
-			if (currentPedido.archivosFactura.rfc) {
-				updateObj.$push.pastArchivosFactura.rfc = currentPedido.archivosFactura.rfc
+			if (currentRemision.archivosFactura.rfc) {
+				updateObj.$push.pastArchivosFactura.rfc = currentRemision.archivosFactura.rfc
 			}
-			if (currentPedido.archivosFactura.nombre) {
-				updateObj.$push.pastArchivosFactura.nombre = currentPedido.archivosFactura.nombre
+			if (currentRemision.archivosFactura.nombre) {
+				updateObj.$push.pastArchivosFactura.nombre = currentRemision.archivosFactura.nombre
 			}
-			if (currentPedido.archivosFactura.calle) {
-				updateObj.$push.pastArchivosFactura.calle = currentPedido.archivosFactura.calle
+			if (currentRemision.archivosFactura.calle) {
+				updateObj.$push.pastArchivosFactura.calle = currentRemision.archivosFactura.calle
 			}
-			if (currentPedido.archivosFactura.numeroExterior) {
-				updateObj.$push.pastArchivosFactura.numeroExterior = currentPedido.archivosFactura.numeroExterior
+			if (currentRemision.archivosFactura.numeroExterior) {
+				updateObj.$push.pastArchivosFactura.numeroExterior = currentRemision.archivosFactura.numeroExterior
 			}
-			if (currentPedido.archivosFactura.numeroInterior) {
-				updateObj.$push.pastArchivosFactura.numeroInterior = currentPedido.archivosFactura.numeroInterior
+			if (currentRemision.archivosFactura.numeroInterior) {
+				updateObj.$push.pastArchivosFactura.numeroInterior = currentRemision.archivosFactura.numeroInterior
 			}
-			if (currentPedido.archivosFactura.colonia) {
-				updateObj.$push.pastArchivosFactura.colonia = currentPedido.archivosFactura.colonia
+			if (currentRemision.archivosFactura.colonia) {
+				updateObj.$push.pastArchivosFactura.colonia = currentRemision.archivosFactura.colonia
 			}
-			if (currentPedido.archivosFactura.municipio) {
-				updateObj.$push.pastArchivosFactura.municipio = currentPedido.archivosFactura.municipio
+			if (currentRemision.archivosFactura.municipio) {
+				updateObj.$push.pastArchivosFactura.municipio = currentRemision.archivosFactura.municipio
 			}
-			if (currentPedido.archivosFactura.estado) {
-				updateObj.$push.pastArchivosFactura.estado = currentPedido.archivosFactura.estado
+			if (currentRemision.archivosFactura.estado) {
+				updateObj.$push.pastArchivosFactura.estado = currentRemision.archivosFactura.estado
 			}
-			if (currentPedido.archivosFactura.pais) {
-				updateObj.$push.pastArchivosFactura.pais = currentPedido.archivosFactura.pais
+			if (currentRemision.archivosFactura.pais) {
+				updateObj.$push.pastArchivosFactura.pais = currentRemision.archivosFactura.pais
 			}
-			if (currentPedido.archivosFactura.codigoPostal) {
-				updateObj.$push.pastArchivosFactura.codigoPostal = currentPedido.archivosFactura.codigoPostal
+			if (currentRemision.archivosFactura.codigoPostal) {
+				updateObj.$push.pastArchivosFactura.codigoPostal = currentRemision.archivosFactura.codigoPostal
 			}
-			if (currentPedido.archivosFactura.correo) {
-				updateObj.$push.pastArchivosFactura.correo = currentPedido.archivosFactura.correo
+			if (currentRemision.archivosFactura.correo) {
+				updateObj.$push.pastArchivosFactura.correo = currentRemision.archivosFactura.correo
 			}
-			if (currentPedido.archivosFactura.folioFactura) {
-				updateObj.$push.pastArchivosFactura.folioFactura = currentPedido.archivosFactura.folioFactura
+			if (currentRemision.archivosFactura.folioFactura) {
+				updateObj.$push.pastArchivosFactura.folioFactura = currentRemision.archivosFactura.folioFactura
 			}
 
 			updateObj.$set.facturado = false
 			updateObj.$set.archivosFactura = {}
 
-			Meteor.call('updatePedido',idPedido,updateObj)
+			Meteor.call('updatePedido',idRemision,updateObj)
 
 			/// Tenemos que buscar la factura que tenga el id correspondiente a la factura y que tenga su campo de facturado como true. Una vez identificado, cambiar el campo de facturado a false.
-			let facturaId = currentPedido.archivosFactura.facturaId
+			let facturaId = currentRemision.archivosFactura.facturaId
 			facturaObj = Facturas.find({"facturado":true, "archivosFactura.facturaId":facturaId}).fetch()
 			idDoc = facturaObj[0]._id
 			updateDoc = { "$set": { "facturado":false } }
