@@ -96,7 +96,7 @@ Meteor.startup(function() {
 			nombre: "Lavado y planchado",
 			etiquetaRoja: false,
 			siglas: "LP",
-			defaultId: 0159736842
+			defaultId: true
 		}
 		idSer = Collections.Servicios.insert(servicio)
 	}
