@@ -27,6 +27,9 @@ Template.remisiones.onCreated(function () {
 	instance.idPrendaRemision = new ReactiveField(false)
 	instance.cargo =  new ReactiveField(0)
 	instance.descuento =  new ReactiveField(0)
+	instance.descuentoPorcentual =  new ReactiveField(0)
+	instance.descuentoContado =  new ReactiveField(0)
+	instance.descuentoTotal =  new ReactiveField(0)
 	instance.notaCliente = new ReactiveField()
 	instance.tablePrendasRemision = new ReactiveField({hide: 'all'})
 	instance.tablePrendasRemisionDetalle = new ReactiveField({hide: 'all'})
@@ -46,6 +49,7 @@ Template.remisiones.onCreated(function () {
 	instance.remisionPagada = new ReactiveField(false)
 	instance.remisionEntregada = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
+	instance.catalyzer2 = new ReactiveField(0)
 	instance.autorun(function () {
 		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
@@ -71,6 +75,8 @@ Template.remisiones.onCreated(function () {
 			instance.categoria({ nombre: "Seleccionar Grupo" })
 			instance.piezas(0)
 			instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
+			instance.descuentoTotal(instance.remisionAbierta().descuento)
+			instance.cargo(instance.remisionAbierta().cargo)
 			let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
 				estadoRemision = instance.remisionAbierta().estado,
 				entragado = instance.remisionAbierta().entregado
@@ -102,12 +108,12 @@ Template.remisiones.onCreated(function () {
 				instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 				instance.sucursal(Collections.Sucursales.findOne())
 				instance.tiposDePago(Collections.TiposDePago.find().fetch())
-				let etwas = instance.servicioSucursal().map( (x) => {
+				let listaServicios = instance.servicioSucursal().map( (x) => {
 					let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
 					x.nombre = servicio.nombre
 					return x
 				})
-				instance.serviciosSelect(etwas)
+				instance.serviciosSelect(listaServicios)
 			}
 		}
 	})
@@ -142,6 +148,7 @@ Template.remisiones.onCreated(function () {
 		}
 	})
 	instance.autorun(function () {
+		instance.catalyzer2()
 		instance.subtotal = function () {
 			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 			let subtotal = 0
@@ -150,8 +157,14 @@ Template.remisiones.onCreated(function () {
 			}
 			return subtotal.toFixed(2)
 		}
+		instance.descuentoPorcentual(((parseFloat(instance.descuento())/100)*instance.subtotal()).toFixed(2))
+		instance.descuentoTotal((0 - 1)*(0 - instance.descuentoPorcentual() - instance.descuentoContado()))
 		instance.total = function () {
-			let suma = instance.subtotal()+instance.cargo()-instance.descuento()
+			const subtotal = instance.subtotal(),
+				cargo = instance.cargo()*(0-1),
+				descuento = instance.descuentoTotal(),
+				suma = subtotal - cargo - descuento
+			// Se hizo negativo cargo porque si no al sumar cargo daba NaN
 			return parseFloat(suma.toFixed(2))
 		}
 	})
@@ -180,6 +193,9 @@ Template.remisiones.onCreated(function () {
 					total: 0,
 					adeudo: 0,
 					estado: 0,
+					subtotal: 0,
+					cargo: 0,
+					descuento: 0,
 					idSucursal: window.localStorage.sucursal,
 				}
 			instance.idCliente({_id:idC})
@@ -288,39 +304,48 @@ Template.remisiones.onCreated(function () {
 							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
 								if (e) {
 									Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+								} else {
+									const a = instance.catalyzer2()
+									instance.catalyzer2(a+1)
 								}
 							})
 						}
 					})
 				} else {
-					Meteor.call( 'createPrendaRemision', data, function (error, result) {
-						if (error) {
-							Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
-						} else {
-							document.querySelector('.js-select-grupo').value = ''
-							document.querySelector('.js-cantidad-servicio').value = ''
-							document.querySelector('.js-remision-importe').value = ''
-							document.querySelector('.js-remision-notas').value = ''
-							instance.categoria({ nombre: "Seleccionar Grupo" })
-							instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
-							instance.piezas(0)
-							const numPrendas = instance.numPrendas()+1
-							instance.numPrendas(numPrendas)
-							instance.fechaEntrega()
-							Meteor.defer( () => {
-								const data = {$set: {
-									numPrendas: instance.numPrendas(),
-									fechaEntrega: instance.fechaEntrega(),
-								}}
-								Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
-									if (e) {
-										Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
-									}
+					if (instance.numPrendas()>=instance.sucursal().maxRenglones){
+						Materialize.toast('Ha alcanzado el maximo de prendas permitidas por remision', 3000, 'red')
+					} else {
+						Meteor.call( 'createPrendaRemision', data, function (error, result) {
+							if (error) {
+								Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
+							} else {
+								document.querySelector('.js-select-grupo').value = ''
+								document.querySelector('.js-cantidad-servicio').value = ''
+								document.querySelector('.js-remision-importe').value = ''
+								document.querySelector('.js-remision-notas').value = ''
+								instance.categoria({ nombre: "Seleccionar Grupo" })
+								instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+								instance.piezas(0)
+								const numPrendas = instance.numPrendas()+1
+								instance.numPrendas(numPrendas)
+								instance.fechaEntrega()
+								Meteor.defer( () => {
+									const data = {$set: {
+										numPrendas: instance.numPrendas(),
+										fechaEntrega: instance.fechaEntrega(),
+									}}
+									Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
+										if (e) {
+											Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+										} else {
+											const a = instance.catalyzer2()
+											instance.catalyzer2(a+1)
+										}
+									})
 								})
-							})
-						}
-					})
-
+							}
+						})
+					}
 				}
 			} else {
 				Materialize.toast('Favor de seleccionar prenda y proceso.', 3000, 'red')
@@ -380,7 +405,14 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cargo-remision-accept' (e) {
 			e.preventDefault()
-			instance.cargo(parseFloat(document.querySelector('.js-cargo-remision').value))
+			const cargo = (parseFloat(document.querySelector('.js-cargo-remision').value)).toFixed(2)
+			instance.cargo(cargo)
+			$('#cargoRemisionModal').closeModal({})
+		},
+		'submit .js-cargo-contado-form' (e) {
+			e.preventDefault()
+			const cargo = (parseFloat(document.querySelector('.js-cargo-remision').value)).toFixed(2)
+			instance.cargo(cargo)
 			$('#cargoRemisionModal').closeModal({})
 		},
 		// DESCUENTO DE CONTADO
@@ -396,7 +428,17 @@ Template.remisiones.onCreated(function () {
 		'click .js-descuento-remision-accept' (e) {
 			e.preventDefault()
 			const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
-			instance.descuento(descuento)
+			instance.descuentoContado(descuento)
+			instance.descuento(0)
+			instance.descuentoPorcentual(0)
+			$('#descuentoRemisionModal').closeModal({})
+		},
+		'submit .js-descuento-contado-form' (e) {
+			e.preventDefault()
+			const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			instance.descuentoContado(descuento)
+			instance.descuento(0)
+			instance.descuentoPorcentual(0)
 			$('#descuentoRemisionModal').closeModal({})
 		},
 		// DESCUENTO PORCENTUAL
@@ -411,8 +453,18 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-descuentoPorcentual-remision-accept' (e) {
 			e.preventDefault()
-			const descuento = ((parseFloat(document.querySelector('.js-descuentoPorcentual-remision').value)/100)*instance.subtotal()).toFixed(2)
+			const descuento = document.querySelector('.js-descuentoPorcentual-remision').value
 			instance.descuento(descuento)
+			instance.descuentoContado(0)
+			instance.descuentoPorcentual(((parseFloat(descuento)/100)*instance.subtotal()).toFixed(2))
+			$('#descuentoPorcentualRemisionModal').closeModal({})
+		},
+		'submit .js-descuento-porcentual-form' (e) {
+			e.preventDefault()
+			const descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			instance.descuento(descuento)
+			instance.descuentoContado(0)
+			instance.descuentoPorcentual(((parseFloat(descuento)/100)*instance.subtotal()).toFixed(2))
 			$('#descuentoPorcentualRemisionModal').closeModal({})
 		},
 		// CANCELAR LA REMISION
@@ -435,10 +487,18 @@ Template.remisiones.onCreated(function () {
 						if (err) {
 							Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
 						} else {
-							window.localStorage.removeItem("remisionPendiente")
+							if (window.localStorage.remisionPendiente) {
+								window.localStorage.removeItem("remisionPendiente")
+							} else if (window.localStorage.remisionAbierta) {
+								window.localStorage.removeItem("remisionAbierta")
+								instance.remisionCerrada(false)
+							}
 							instance.remisionAbierta(false)
 							instance.idCliente(false)
 							instance.numPrendas(0)
+							instance.descuento(0)
+							instance.cargo(0)
+							instance.descuentoTotal(0)
 							$('#cancelarRemisionModal').closeModal()
 						}
 					})
@@ -478,6 +538,9 @@ Template.remisiones.onCreated(function () {
 						data = {$set:{
 							total: instance.total(),
 							adeudo: instance.total(),
+							subtotal:instance.subtotal(),
+							cargo:instance.cargo(),
+							descuento:instance.descuentoTotal(),
 							fechaEntrega: instance.fechaEntrega(),
 							idEtiqueta: idEtiqueta,
 							numeroConsecutivo: etiqueta.numeroConsecutivo,
@@ -639,6 +702,9 @@ Template.remisiones.onCreated(function () {
 			instance.remisionAbono(0)
 			instance.remisionPagada(false)
 			instance.remisionEntregada(false)
+			instance.descuento(0),
+			instance.descuentoPorcentual(0),
+			instance.descuentoContado(0),
 			window.localStorage.removeItem("remisionAbierta")
 		},
 		// ENTREGAR REMISION
@@ -664,14 +730,6 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			FlowRouter.go('pendientesRemisiones')
 		},
-		// 'click .js-test-event' (e) {
-		// 	e.preventDefault()
-		// 	let impuestos = {}
-		// 	impuestos['panchito'] = {}
-		// 	impuestos['panchito'].importe = 120
-		// 	impuestos['panchito'].tasa = numeral(16).format('0.00')
-		// 	console.log(impuestos)
-		// }
 	}
 })
 
