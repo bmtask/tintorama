@@ -75,7 +75,7 @@ Template.remisiones.onCreated(function () {
 			instance.categoria({ nombre: "Seleccionar Grupo" })
 			instance.piezas(0)
 			instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
-			instance.descuentoTotal(instance.remisionAbierta().descuento)
+			instance.descuentoContado(instance.remisionAbierta().descuento)
 			instance.cargo(instance.remisionAbierta().cargo)
 			let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
 				estadoRemision = instance.remisionAbierta().estado,
@@ -155,7 +155,7 @@ Template.remisiones.onCreated(function () {
 			for (let x of prendasRemision) {
 				subtotal = subtotal + x.importe
 			}
-			return subtotal.toFixed(2)
+			return parseFloat(subtotal.toFixed(2))
 		}
 		instance.descuentoPorcentual(((parseFloat(instance.descuento())/100)*instance.subtotal()).toFixed(2))
 		instance.descuentoTotal((0 - 1)*(0 - instance.descuentoPorcentual() - instance.descuentoContado()))
@@ -405,14 +405,14 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cargo-remision-accept' (e) {
 			e.preventDefault()
-			const cargo = (parseFloat(document.querySelector('.js-cargo-remision').value)).toFixed(2)
-			instance.cargo(cargo)
+			const cargo = document.querySelector('.js-cargo-remision').value
+			instance.cargo(parseFloat(cargo))
 			$('#cargoRemisionModal').closeModal({})
 		},
 		'submit .js-cargo-contado-form' (e) {
 			e.preventDefault()
-			const cargo = (parseFloat(document.querySelector('.js-cargo-remision').value)).toFixed(2)
-			instance.cargo(cargo)
+			const cargo = document.querySelector('.js-cargo-remision').value
+			instance.cargo(parseFloat(cargo))
 			$('#cargoRemisionModal').closeModal({})
 		},
 		// DESCUENTO DE CONTADO

@@ -59,9 +59,12 @@
 							<span>{{instance.prendaRemisionServicio}}</span>
 						{{else}}
 							<select class="main-servicio-input js-servicio-select">
-								<option value="" disabled selected>Seleccionar proceso</option>
 								{{#each servicio in instance.serviciosSelect}}
-								<option value="{{servicio._id}}">{{servicio.nombre}}</option>
+									{{#if servicio.defaultId}}
+										<option value="{{servicio._id}}" selected>{{servicio.nombre}}</option>
+									{{else}}
+										<option value="{{servicio._id}}">{{servicio.nombre}}</option>
+									{{/if}}
 								{{/each}}
 							</select>
 						{{/if}}
