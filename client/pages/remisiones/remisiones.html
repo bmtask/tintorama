@@ -240,7 +240,7 @@
 						</div>
 						<div class="resumen-valores-descuento grid-descuento">
 							<span>$</span>
-							<span>{{instance.descuento}}</span>
+							<span>{{instance.descuentoTotal}}</span>
 						</div>
 						<div class="resumen-valores-total resumen-carta-lastRow grid-total">
 							<span>$</span>
@@ -275,10 +275,10 @@
 			</div>
 			<div class="resumen-botones">
 				{{#if instance.idCliente}}
-						<div class="resumen-botones-cancelar js-cancelar-remision">
-							<i class='material-icons z-depth-1'>clear</i>
-						</div>
 					{{#if instance.remisionCerrada}}
+						<div class="resumen-botones-cancelar js-cancelar-remision">
+							<i class='material-icons z-depth-1'>delete_forever</i>
+						</div>
 						{{#if instance.remisionPagada}}
 							<div class="resumen-botones-facturar js-facturar-remision z-depth-1">
 								<span>FACTURA</span>
@@ -292,6 +292,9 @@
 							<i class='fa fa-upload'></i>
 						</div>
 					{{else}}
+						<div class="resumen-botones-cancelar js-cancelar-remision">
+							<i class='material-icons z-depth-1'>clear</i>
+						</div>
 						<div class="resumen-botones-aceptar js-terminar-remision">
 							<i class='material-icons z-depth-1'>done</i>
 						</div>
@@ -333,7 +336,7 @@
 		<div class="modal-header">
 			Seleccionar Cliente
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-buscar-cliente-form">
 			<div class="modal-form">
 				{{> tabularTable table='buscarClientes' tabularOptions=instance.tableBuscarClientes id="tablebuscarClientes"}}
 				<div class="modal-actions">
@@ -352,7 +355,7 @@
 		<div class="modal-header">
 			Seleccionar Prenda
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-buscar-prenda-form">
 			<div class="modal-form">
 				{{> tabularTable table='buscarPrendas' tabularOptions=parent.tableBuscarPrendas id="tablebuscarPrendas" selector=(concatObject (parent.idCat))}}
 				<div class="modal-actions">
@@ -371,7 +374,7 @@
 		<div class="modal-header">
 			Cargos
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-cargo-contado-form">
 			<div class="modal-form">
 				<div class="modal-container">
 		          <div class="modal-input">
@@ -397,7 +400,7 @@
 		<div class="modal-header">
 			Cargos
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-descuento-contado-form">
 			<div class="modal-form">
 				<div class="modal-container">
 		          <div class="modal-input">
@@ -424,7 +427,7 @@
 		<div class="modal-header">
 			Cargos
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-descuento-porcentual-form">
 			<div class="modal-form">
 				<div class="modal-container">
 		          <div class="modal-input">
@@ -451,7 +454,7 @@
 		<div class="modal-header">
 			<span>Comentarios del cliente</span>
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-notas-cliente-form">
 			<div class="modal-form">
 				<div class="modal-container">
 					{{#if parent.notaCliente}}
@@ -476,7 +479,7 @@
 		<div class="modal-header">
 			<span>CANCELAR REMISION</span>
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-cancelar-remision-form">
 			<div class="modal-form">
 				<div class="modal-container">
 					<span>Desea cancelar definitivamente esta remision?</span>
@@ -499,7 +502,7 @@
 		<div class="modal-header">
 			ABONAR
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-abonar-remision-form">
 			<div class="modal-form">
 				<div class="modal-container">
 		          <div class="modal-input">
@@ -532,7 +535,7 @@
 		<div class="modal-header">
 			<span>CONFIRMACION DE ENTREGA</span>
 		</div>
-		<form class="js-add-deporte-form">
+		<form class="js-entregar-remision-form">
 			<div class="modal-form">
 				<div class="modal-container">
 					<span>Confirma usted que se estan entregando todas las prendas asociadas a esta remsión?</span>
