@@ -405,13 +405,19 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cargo-remision-accept' (e) {
 			e.preventDefault()
-			const cargo = document.querySelector('.js-cargo-remision').value
+			let cargo = document.querySelector('.js-cargo-remision').value
+			if (document.querySelector('.js-cargo-remision').value=='') {
+				cargo = 0
+			}
 			instance.cargo(parseFloat(cargo))
 			$('#cargoRemisionModal').closeModal({})
 		},
 		'submit .js-cargo-contado-form' (e) {
 			e.preventDefault()
-			const cargo = document.querySelector('.js-cargo-remision').value
+			let cargo = document.querySelector('.js-cargo-remision').value
+			if (document.querySelector('.js-cargo-remision').value=='') {
+				cargo = 0
+			}
 			instance.cargo(parseFloat(cargo))
 			$('#cargoRemisionModal').closeModal({})
 		},
@@ -427,7 +433,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-descuento-remision-accept' (e) {
 			e.preventDefault()
-			const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			let descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			if (document.querySelector('.js-descuento-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuentoContado(descuento)
 			instance.descuento(0)
 			instance.descuentoPorcentual(0)
@@ -435,7 +444,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'submit .js-descuento-contado-form' (e) {
 			e.preventDefault()
-			const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			let descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			if (document.querySelector('.js-descuento-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuentoContado(descuento)
 			instance.descuento(0)
 			instance.descuentoPorcentual(0)
@@ -453,7 +465,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-descuentoPorcentual-remision-accept' (e) {
 			e.preventDefault()
-			const descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			let descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			if (document.querySelector('.js-descuentoPorcentual-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuento(descuento)
 			instance.descuentoContado(0)
 			instance.descuentoPorcentual(((parseFloat(descuento)/100)*instance.subtotal()).toFixed(2))
@@ -461,7 +476,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'submit .js-descuento-porcentual-form' (e) {
 			e.preventDefault()
-			const descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			let descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			if (document.querySelector('.js-descuentoPorcentual-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuento(descuento)
 			instance.descuentoContado(0)
 			instance.descuentoPorcentual(((parseFloat(descuento)/100)*instance.subtotal()).toFixed(2))
