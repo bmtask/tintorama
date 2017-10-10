@@ -21,12 +21,11 @@
     "meteor-user-roles": "^1.1.1",
     "moment": "^2.18.1",
     "numeral": "^2.0.6",
-    "phantomjs": "^2.1.7",
     "touch": "^1.0.0",
     "twix": "^1.1.5",
     "underscore": "^1.8.3",
     "xmldom": "^0.1.27",
-	"base64-string-s3": "0.0.1",
+	  "base64-string-s3": "0.0.1",
     "soap": "^0.19.2"
   },
   "devDependencies": {
@@ -34,6 +33,7 @@
     "bcrypt": "^1.0.2",
     "grunt-autoprefixer": "^3.0.4",
     "grunt-cli": "^1.2.0",
-    "grunt-contrib-watch": "^1.0.0"
+    "grunt-contrib-watch": "^1.0.0",
+    "phantomjs": "^2.1.7"
   }
 }
