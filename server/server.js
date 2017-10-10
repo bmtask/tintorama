@@ -20,18 +20,18 @@ S3.config = {
 		secret:"729d926c25b7f377fb5ea313d8825878"
 	}
 	Meteor.settings.public={
-	facebook: {
-		permissions: [
-			"basic_info",
-			/*"user_interests",
-			"user_activities",
-			"read_friendlists"*/
-		],
-		profileFields: [
-			"name",
-			"email"
-		]
-	}
+		facebook: {
+			permissions: [
+				"basic_info",
+				/*"user_interests",
+				"user_activities",
+				"read_friendlists"*/
+			],
+			profileFields: [
+				"name",
+				"email"
+			]
+		}
 	}
 /**
  * Fin de facebook login
