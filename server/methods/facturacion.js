@@ -78,7 +78,6 @@ Meteor.methods({
 				subtotalProducto = (producto.importe)/1.16,
 				totalProducto =  +((producto.importe).toFixed(2))
 				impuestos['IVA'].importe += +(totalProducto - subtotalProducto)
-				supuestoTotal += producto.precio
 
 				// if (currentRemision.descuento) {
 				// 	descuento += +((producto.descuento).toFixed(2))
@@ -95,13 +94,33 @@ Meteor.methods({
 
 				`
 
-				// subTotalRemision += +((subtotalProducto).toFixed(2))
-				// totalRemision += +((totalProducto).toFixed(2))
+				subTotalRemision += +((subtotalProducto).toFixed(2))
+				totalRemision += +((totalProducto).toFixed(2))
 				conceptosString += currentConceptoString
 
 			}
-			subTotalRemision = +((remision.total/1.16).toFixed(2))
-			totalRemision = +((remision.total).toFixed(2))
+			if (remision.descuento!=0) {
+				totalRemision -= remision.descuento
+				impuestos['IVA'].importe -= ((remision.descuento/1.16)*.16)
+			}
+			if (remision.cargo!=0) {
+				currentConceptoString = `[Concepto]
+				cantidad|`+1+`
+				unidad|PIEZA
+				noIdentificacion|`+"CE"+`
+				descripcion|`+"Cargo Extra"+`
+				valorUnitario|`+numeral(remision.cargo / 1.16).format('0.00')+`
+				descuento|`+0+`
+				importe|`+numeral(remision.cargo / 1.16).format('0.00')+`
+
+				`
+				conceptosString += currentConceptoString
+				subTotalRemision += remision.cargo/1.16
+				totalRemision += +remision.cargo
+				impuestos['IVA'].importe += ((remision.cargo/1.16)*.16)
+			}
+			subTotalRemision = +((subTotalRemision).toFixed(2))
+			totalRemision = +((totalRemision).toFixed(2))
 			// console.log(subTotalPedido);
 			// Bloque para construir el string de impuestos
 			// Se barre a travez del objeto construido y se divide por tipo de impuesto que se tiene
@@ -121,6 +140,7 @@ Meteor.methods({
 					impuestosString += currentImpuestoString
 				}
 			}
+
 			/////////
 			let folioFactura = null
 			if(typeof sucursal.contFacturasEmitidas === 'undefined'){
@@ -145,7 +165,7 @@ Meteor.methods({
 			condicionesDePago|Contado
 			NumCtaPago|No identificado
 			subTotal|`+subTotalRemision+`
-			descuento|`+(supuestoTotal-totalRemision)+`
+			descuento|`+numeral(remision.descuento/1.16).format('0.00')+`
 			total|`+totalRemision+`
 			Moneda|MXN
 			TipoCambio|

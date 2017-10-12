@@ -75,7 +75,7 @@ Template.remisiones.onCreated(function () {
 			instance.categoria({ nombre: "Seleccionar Grupo" })
 			instance.piezas(0)
 			instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
-			instance.descuentoTotal(instance.remisionAbierta().descuento)
+			instance.descuentoContado(instance.remisionAbierta().descuento)
 			instance.cargo(instance.remisionAbierta().cargo)
 			let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
 				estadoRemision = instance.remisionAbierta().estado,
@@ -155,7 +155,7 @@ Template.remisiones.onCreated(function () {
 			for (let x of prendasRemision) {
 				subtotal = subtotal + x.importe
 			}
-			return subtotal.toFixed(2)
+			return parseFloat(subtotal.toFixed(2))
 		}
 		instance.descuentoPorcentual(((parseFloat(instance.descuento())/100)*instance.subtotal()).toFixed(2))
 		instance.descuentoTotal((0 - 1)*(0 - instance.descuentoPorcentual() - instance.descuentoContado()))
@@ -405,14 +405,20 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cargo-remision-accept' (e) {
 			e.preventDefault()
-			const cargo = (parseFloat(document.querySelector('.js-cargo-remision').value)).toFixed(2)
-			instance.cargo(cargo)
+			let cargo = document.querySelector('.js-cargo-remision').value
+			if (document.querySelector('.js-cargo-remision').value=='') {
+				cargo = 0
+			}
+			instance.cargo(parseFloat(cargo))
 			$('#cargoRemisionModal').closeModal({})
 		},
 		'submit .js-cargo-contado-form' (e) {
 			e.preventDefault()
-			const cargo = (parseFloat(document.querySelector('.js-cargo-remision').value)).toFixed(2)
-			instance.cargo(cargo)
+			let cargo = document.querySelector('.js-cargo-remision').value
+			if (document.querySelector('.js-cargo-remision').value=='') {
+				cargo = 0
+			}
+			instance.cargo(parseFloat(cargo))
 			$('#cargoRemisionModal').closeModal({})
 		},
 		// DESCUENTO DE CONTADO
@@ -427,7 +433,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-descuento-remision-accept' (e) {
 			e.preventDefault()
-			const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			let descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			if (document.querySelector('.js-descuento-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuentoContado(descuento)
 			instance.descuento(0)
 			instance.descuentoPorcentual(0)
@@ -435,7 +444,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'submit .js-descuento-contado-form' (e) {
 			e.preventDefault()
-			const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			let descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
+			if (document.querySelector('.js-descuento-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuentoContado(descuento)
 			instance.descuento(0)
 			instance.descuentoPorcentual(0)
@@ -453,7 +465,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-descuentoPorcentual-remision-accept' (e) {
 			e.preventDefault()
-			const descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			let descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			if (document.querySelector('.js-descuentoPorcentual-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuento(descuento)
 			instance.descuentoContado(0)
 			instance.descuentoPorcentual(((parseFloat(descuento)/100)*instance.subtotal()).toFixed(2))
@@ -461,7 +476,10 @@ Template.remisiones.onCreated(function () {
 		},
 		'submit .js-descuento-porcentual-form' (e) {
 			e.preventDefault()
-			const descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			let descuento = document.querySelector('.js-descuentoPorcentual-remision').value
+			if (document.querySelector('.js-descuentoPorcentual-remision').value=='') {
+				descuento = 0
+			}
 			instance.descuento(descuento)
 			instance.descuentoContado(0)
 			instance.descuentoPorcentual(((parseFloat(descuento)/100)*instance.subtotal()).toFixed(2))

@@ -8,7 +8,7 @@ import {Users} from "meteor-user-roles";
 S3.config = {
     key: 'AKIAJAKAVLU3NGCEUQQQ',
     secret: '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',
-    bucket: 'bmtdam',
+    bucket: 'bmttintorama',
     region: 'us-east-2' // Only needed if not "us-east-1" or "us-standard"
 };
 
@@ -96,7 +96,7 @@ Meteor.startup(function() {
 			nombre: "Lavado y planchado",
 			etiquetaRoja: false,
 			siglas: "LP",
-			defaultId: 0159736842
+			defaultId: true
 		}
 		idSer = Collections.Servicios.insert(servicio)
 	}
