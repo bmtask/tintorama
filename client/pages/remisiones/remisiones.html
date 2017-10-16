@@ -50,7 +50,13 @@
 					<!-- FECHA DE ENTREGA -->
 					<div class="main-titulo fechaT">Fecha de Entrega:</div>
 					<div class="main-input-container fechaI">
-						<span>{{instance.fechaEntrega}}</span>
+						<!-- <span>{{instance.fechaEntrega}}</span> -->
+						{{#if instance.remisionCerrada}}
+							<span>{{instance.fechaEntrega}}</span>
+						{{else}}
+							<div class="datetimepicker-holder"></div>
+							<input class="datetimepicker main-servicio-input js-fechaEntrega-remision" placeholder="{{instance.fechaEntrega}}">
+						{{/if}}
 					</div>
 					<!-- PROCESO -->
 					<div class="main-titulo procesoT">Proceso:</div>
@@ -143,18 +149,34 @@
 						{{#if instance.remisionCerrada}}
 							{{> tabularTable table='PrendaRemisionDetalle' tabularOptions=instance.tablePrendasRemisionDetalle id="tableprendaRemisionDetalle" selector=(concatObject (instance.idRemision)) }}
 						{{else}}
-							{{> tabularTable table='PrendaRemision' tabularOptions=instance.tablePrendasRemision id="tableprendaRemision" selector=(concatObject (instance.idRemision)) }}
+							{{#if instance.idRemision}}
+								{{> tabularTable table='PrendaRemision' tabularOptions=instance.tablePrendasRemision id="tableprendaRemision" selector=(concatObject (instance.idRemision)) }}
+							{{/if}}
 						{{/if}}
 					</div>
 				</div>
 			{{else}}
-				<span class="main-preSelect-texto">Favor de seleccionar un cliente o crear uno nuevo.</span>
-				<div class="main-preSelect-botones font-title">
-					<div class="main-persona-buscarCliente btn js-buscar-cliente">
-						Buscar Cliente
-					</div>
-					<div class="main-persona-agregarCliente btn js-nuevo-cliente">
-						Nuevo Cliente
+				<div class="main-preSelect-texto">
+					<span>Favor de seleccionar un cliente o crear uno nuevo.</span>
+				</div>
+				<div class="btn-remision-client font-title">
+					<div class="main-preSelect-botones">
+						<div class="main-persona-buscarCliente btn js-buscar-cliente">
+							<div class="icon-search-client">
+								<i class="material-icons ">search</i>
+							</div>
+							<div>
+								<span>Buscar Cliente</span>
+							</div>
+						</div>
+						<div class="main-persona-agregarCliente btn js-nuevo-cliente">
+							<div class="icon-add-client">
+								<i class="fa fa-user-plus" aria-hidden="true"></i>
+							</div>
+							<div class="name">
+								<span>Nuevo Cliente</span>
+							</div>
+						</div>
 					</div>
 				</div>
 			{{/if}}
@@ -328,6 +350,7 @@
 	{{>modalDescuentoRemision parent=instance}}
 	{{>modalDescuentoPorcentualRemision parent=instance}}
 	{{>modalNotasCliente parent=instance}}
+	{{>modalPendientesCliente parent=instance}}
 	{{>modalCancelarRemision parent=instance}}
 	{{>modalAbonarRemision parent=instance}}
 	{{>modalEntregarRemision parent=instance}}
@@ -349,7 +372,6 @@
 				</div>
 			</div>
 		</form>
-
 	</div>
 </template>
 <template name="modalBuscarPrendaRemisiones">
@@ -474,6 +496,24 @@
 			</div>
 		</form>
 
+	</div>
+</template>
+<template name="modalPendientesCliente">
+	{{>modalStyles}}
+	<div id="pendientesClienteModal" class="modal">
+		<div class="modal-header">
+			Tabla de Remisiones Pendientes
+		</div>
+		<form class="js-pendientes-cliente-form">
+			<div class="modal-form">
+				{{> tabularTable table='RemisionClientePShort' tabularOptions=parent.tablePendientesCliente id="tableRemisionClientePShort" selector=(concatObject (parent.remPendientes))}}
+				<div class="modal-actions">
+					<div class="modal-cancel js-pendientes-cliente-accept waves-effect waves-proyecto">
+						ACEPTAR
+					</div>
+				</div>
+			</div>
+		</form>
 	</div>
 </template>
 <template name="modalCancelarRemision">
