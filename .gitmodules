@@ -17,3 +17,6 @@
 [submodule "packages/bmtautoforminputs"]
 	path = packages/bmtautoforminputs
 	url = https://bitbucket.org/BMTASK/bmtautoforminputs.git
+[submodule "packages/bmthealthcheck"]
+	path = packages/bmthealthcheck
+	url = https://bitbucket.org/BMTASK/bmthealthcheck.git
