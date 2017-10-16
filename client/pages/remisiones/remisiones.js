@@ -3,7 +3,7 @@ import MaterialDateTimePicker from 'material-datetime-picker';
 
 Template.remisiones.onCreated(function () {
 	const instance = this
-	instance.date = moment().format('DD/MMMM/YYYY')
+	instance.date = moment().format('DD/MM/YYYY')
 	instance.operador = new ReactiveField(Meteor.user().profile.name)
 	instance.servicioSucursal = new ReactiveField()
 	instance.idCliente = new ReactiveField()
@@ -11,9 +11,11 @@ Template.remisiones.onCreated(function () {
 	instance.idPrenda = new ReactiveField()
 	instance.categoria = new ReactiveField({ nombre: "Seleccionar Grupo" })
 	instance.idCat = new ReactiveField()
+	instance.remPendientes = new ReactiveField()
 	instance.clienteSeleccionado = new ReactiveField()
 	instance.tableBuscarClientes = new ReactiveField({})
 	instance.tableBuscarPrendas = new ReactiveField({})
+	instance.tablePendientesCliente = new ReactiveField({})
 	instance.cantidadServicio = new ReactiveField(1)
 	instance.numPrendas = new ReactiveField(0)
 	instance.piezas = new ReactiveField(0)
@@ -23,7 +25,7 @@ Template.remisiones.onCreated(function () {
 	instance.servicios = new ReactiveField()
 	instance.serviciosSelect = new ReactiveField()
 	instance.servicioSucursalSelect = new ReactiveField({porcentajeCobro:1})
-	instance.idRemision = new ReactiveField()
+	instance.idRemision = new ReactiveField(false)
 	instance.idPrendaRemision = new ReactiveField(false)
 	instance.cargo =  new ReactiveField(0)
 	instance.descuento =  new ReactiveField(0)
@@ -35,6 +37,7 @@ Template.remisiones.onCreated(function () {
 	instance.tablePrendasRemisionDetalle = new ReactiveField({hide: 'all'})
 	instance.dias = new ReactiveField()
 	instance.sucursal = new ReactiveField()
+	instance.asuetos = new ReactiveField()
 	instance.remisionCerrada =  new ReactiveField(false)
 	instance.etiquetaActual = new ReactiveField()
 	const diasSub = instance.subscribe('simplePublish', 'Dias', {}),
@@ -57,12 +60,28 @@ Template.remisiones.onCreated(function () {
 			instance.idRemision({idRemision:window.localStorage.remisionPendiente})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
 			instance.idCliente(instance.remisionAbierta().idCliente)
+			instance.remPendientes({
+				idCliente: instance.idCliente()._id,
+				$or:
+					[
+						{entregado: false},
+						{estado: 1}
+					]
+			})
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 			instance.numPrendas(instance.remisionAbierta().numPrendas)
 		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
 			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
 			instance.idCliente(instance.remisionAbierta().idCliente)
+			instance.remPendientes({
+				idCliente: instance.idCliente()._id,
+				$or:
+					[
+						{entregado: false},
+						{estado: 1}
+					]
+			})
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 			instance.numPrendas(instance.remisionAbierta().numPrendas)
 			instance.etiquetaActual(Collections.Etiquetas.findOne({_id: instance.remisionAbierta().idEtiqueta}))
@@ -100,21 +119,21 @@ Template.remisiones.onCreated(function () {
 			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
 			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal}),
 			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal}),
-			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
-		if (clientesSub.ready()&&categoriasSub.ready()&&prendasSub.ready()&&serviciosSub.ready()&&servicioSucursalSub.ready()&&sucursalSub.ready()) {
-			if (instance.idCliente()) {
-				instance.servicios(Collections.Servicios.find().fetch())
-				instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
-				instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-				instance.sucursal(Collections.Sucursales.findOne())
-				instance.tiposDePago(Collections.TiposDePago.find().fetch())
-				let listaServicios = instance.servicioSucursal().map( (x) => {
-					let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
-					x.nombre = servicio.nombre
-					return x
-				})
-				instance.serviciosSelect(listaServicios)
-			}
+			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
+			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {})
+		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() ) {
+			instance.servicios(Collections.Servicios.find().fetch())
+			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
+			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+			instance.sucursal(Collections.Sucursales.findOne())
+			instance.tiposDePago(Collections.TiposDePago.find().fetch())
+			instance.asuetos(Collections.Asuetos.find().fetch())
+			let listaServicios = instance.servicioSucursal().map( (x) => {
+				let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
+				x.nombre = servicio.nombre
+				return x
+			})
+			instance.serviciosSelect(listaServicios)
 		}
 	})
 	instance.autorun(function () {
@@ -125,6 +144,7 @@ Template.remisiones.onCreated(function () {
 			return numeral(instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).format('$0,0.00')
 		}
 	})
+	instance.fechaEntregaDB = new ReactiveField()
 	instance.autorun(function () {
 		instance.fechaEntrega = function () {
 			if (window.localStorage.remisionAbierta) {
@@ -132,18 +152,62 @@ Template.remisiones.onCreated(function () {
 			} else {
 				const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 				let diaMax = 0,
-				dueDate = new Date()
+				dueDate = moment()
 				for (let x of prendasRemision) {
-					if (x.dias>=diaMax) {
+					if (x.dias >= diaMax) {
 						diaMax = x.dias
 					}
 				}
-				dueDate.setDate(dueDate.getDate()+diaMax)
-				let dd = dueDate.getDate(),
-				mm = dueDate.getMonth() + 1,
-				y = dueDate.getFullYear(),
-				dueDateFormatted = dd + '/'+ mm + '/'+ y
-				return dueDateFormatted
+				dueDate.add(diaMax, 'days')
+				let domingos = 0,
+					asuetos = 0,
+					i = true
+				do {
+					// console.log('Start----------------------Domingos')
+					let verifierD = false,
+						verifierA = false,
+						diaSem =  moment().day(),
+						extraYear = moment(dueDate).year() - moment().year()
+						dueDateDif = moment(dueDate).dayOfYear() - moment().dayOfYear()+(extraYear*365)
+						sum = diaSem+dueDateDif,
+						newDomingos = Math.floor(sum/7),
+						check = newDomingos - domingos
+					// console.log(moment(dueDate).dayOfYear() + ' - ' + moment().dayOfYear() + ' = ' + dueDateDif)
+					// console.log('sum: ' + diaSem + '+' + dueDateDif + '=' + sum)
+					// console.log('newDomingos: ' + newDomingos)
+					// console.log(newDomingos + ' - ' + domingos + ' = ' + check)
+					if (check == 0) {
+						verifierD = true
+					}
+
+					domingos = newDomingos
+					domingos2 = check
+					dueDate.add(domingos2, 'days')
+					// console.log('due date + domingos: ' + moment(dueDate).format('DD/MM'))
+					// console.log('Stop-----Domingos-----Start-----Asuetos')
+					let newAsuetos = 0
+					for (x of instance.asuetos()) {
+						if (moment() <= x.fecha && dueDate >= x.fecha) {
+							newAsuetos += 1
+						}
+					}
+					let check2 = newAsuetos - asuetos
+					// console.log('newAsuetos: ' + newAsuetos)
+					// console.log(newAsuetos + ' - ' + asuetos + ' = ' + check2)
+					if (check2 == 0) {
+						verifierA = true
+					}
+					asuetos = newAsuetos
+					asuetos2 = check2
+					dueDate.add(asuetos2, 'days')
+					// console.log('due date + asuetos: ' + moment(dueDate).format('DD/MM'))
+					// console.log('Stop-------------------------Asuetos')
+					if (verifierA==true&&verifierD==true) {
+						i = false
+					}
+				} while (i)
+				instance.fechaEntregaDB(dueDate)
+				return moment(dueDate).format('DD/MM/YYYY')
 			}
 		}
 	})
@@ -185,9 +249,65 @@ Template.remisiones.onCreated(function () {
 		'click .js-seleccionar-cliente' (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
-				idC = context.data.self._id,
-				data = {
-					idCliente: idC,
+				idC = context.data.self._id
+				// ,data = {
+				// 	idCliente: idC,
+				// 	numPrendas: 0,
+				// 	fechaEntrega: instance.fechaEntrega(),
+				// 	total: 0,
+				// 	adeudo: 0,
+				// 	estado: 0,
+				// 	subtotal: 0,
+				// 	cargo: 0,
+				// 	descuento: 0,
+				// 	idSucursal: window.localStorage.sucursal,
+				// }
+			instance.idCliente({_id:idC})
+			instance.remPendientes({
+				idCliente: instance.idCliente()._id,
+				$or:
+					[
+						{entregado: false},
+						{estado: 1}
+					]
+			})
+			$('#buscarClienteModal').closeModal({})
+			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+			instance.notaCliente(instance.clienteSeleccionado().nota)
+			instance.catalyzer(1)
+			$('#notasClienteModal').openModal()
+			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+			// Meteor.call( 'createRemision', data, function (error,result) {
+			// 	if (error) {
+			// 		Materialize.toast('Hubo un error al inicializar la remision', 3000, 'red')
+			// 	} else {
+			// 		window.localStorage.remisionPendiente = result
+			// 		instance.idRemision({idRemision:result})
+			// 		instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
+			// 		instance.notaCliente(instance.clienteSeleccionado().nota)
+			// 		$('#buscarClienteModal').closeModal({})
+			// 		instance.catalyzer(1)
+			// 		$('#notasClienteModal').openModal()
+			// 	}
+			// })
+		},
+		'click .js-notas-cliente-accept' (e) {
+			e.preventDefault()
+			$('#notasClienteModal').closeModal()
+			$('#pendientesClienteModal').openModal()
+		},
+		'click .js-detalle-remision' (e) {
+			e.preventDefault()
+			const context = findOwnContext(e.target),
+				rId = context.data.self._id
+				window.localStorage.remisionAbierta = rId
+				instance.catalyzer(2)
+				$('#pendientesClienteModal').closeModal()
+		},
+		'click .js-pendientes-cliente-accept' (e) {
+			e.preventDefault()
+			const data = {
+					idCliente: instance.idCliente()._id,
 					numPrendas: 0,
 					fechaEntrega: instance.fechaEntrega(),
 					total: 0,
@@ -198,7 +318,6 @@ Template.remisiones.onCreated(function () {
 					descuento: 0,
 					idSucursal: window.localStorage.sucursal,
 				}
-			instance.idCliente({_id:idC})
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			Meteor.call( 'createRemision', data, function (error,result) {
 				if (error) {
@@ -207,16 +326,10 @@ Template.remisiones.onCreated(function () {
 					window.localStorage.remisionPendiente = result
 					instance.idRemision({idRemision:result})
 					instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
-					instance.notaCliente(instance.clienteSeleccionado().nota)
-					$('#buscarClienteModal').closeModal({})
 					instance.catalyzer(1)
-					$('#notasClienteModal').openModal()
+					$('#pendientesClienteModal').closeModal()
 				}
 			})
-		},
-		'click .js-notas-cliente-accept' (e) {
-			e.preventDefault()
-			$('#notasClienteModal').closeModal()
 		},
 		// SELECCION DE GRUPO Y PRENDA
 		'keyup .js-select-grupo' (e) {
@@ -511,6 +624,7 @@ Template.remisiones.onCreated(function () {
 								window.localStorage.removeItem("remisionAbierta")
 								instance.remisionCerrada(false)
 							}
+							instance.idRemision(false)
 							instance.remisionAbierta(false)
 							instance.idCliente(false)
 							instance.numPrendas(0)
@@ -566,7 +680,7 @@ Template.remisiones.onCreated(function () {
 							entregado: false,
 							estado: 1,
 							idSucursal: window.localStorage.sucursal,
-							fechaCreacion: moment().format('DD/MMMM/YYYY'),
+							fechaCreacion: moment().format('DD/MM/YYYY'),
 						}},
 						consecutivoEtiqueta = {$set: {numeroConsecutivo: etiqueta.numeroConsecutivo + 1}},
 						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
@@ -703,6 +817,7 @@ Template.remisiones.onCreated(function () {
 		// GUARDAR REMISION (CERRAR)
 		'click .js-cerrar-remision' (e) {
 			e.preventDefault()
+			instance.idRemision(false)
 			instance.remisionCerrada(false)
 			instance.remisionAbierta(false)
 			instance.idCliente(false)
@@ -753,12 +868,15 @@ Template.remisiones.onCreated(function () {
 
 Template.remisiones.onRendered(function () {
 	const instance = this
-	$('.js-remision-importe').autoNumeric('init', {
-		minimumValue:-0.01,
-		maximumValue:99999999.99,
-		digitGroupSeparator:',',
-		currencySymbol : '$'
-	});
+
+	// const input = document.querySelector('.c-datepicker-input');
+	// const picker = new MaterialDatePicker()
+	//     .on('submit', (val) => {
+	//       input.value = val.format("DD/MM/YYYY");
+	//     });
+	//
+	// input.addEventListener('focus', () => picker.open());
+
 	//Date time picker
 	$('.datepicker').pickadate({
 		selectMonths: true, // Creates a dropdown to control month
@@ -766,15 +884,24 @@ Template.remisiones.onRendered(function () {
 	})
 	const input = document.querySelector('.datetimepicker');
 	const picker = new MaterialDateTimePicker({
-			container: $(instance.find(".datetimepicker-holder")).parent().parent().parent().parent()[0]
-		})
+		container: $(instance.find(".datetimepicker-holder")).parent().parent().parent().parent()[0]
+	})
 	.on('submit', (val) => {
 		input.value = val.format("YYYY-MM-DD HH:mm");
 	});
-	// Meteor.defer(() => {
-	// 	input.addEventListener('click', () => picker.open() || picker.set(moment()));
-	// });
+	Meteor.defer(() => {
+		input.addEventListener('click', () => picker.open() || picker.set(moment()));
+	});
 	instance.picker = picker;
+
+
+	//autoNumeric
+	// $('.js-remision-importe').autoNumeric('init', {
+	// 	minimumValue:-0.01,
+	// 	maximumValue:99999999.99,
+	// 	digitGroupSeparator:',',
+	// 	currencySymbol : '$'
+	// });
 })
 
 // Template.remisiones.events({
