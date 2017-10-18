@@ -53,6 +53,7 @@ Template.remisiones.onCreated(function () {
 	instance.remisionEntregada = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
+	instance.dismissFalse = {dismissible: false}
 	instance.autorun(function () {
 		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
@@ -240,7 +241,7 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-buscar-cliente' (e) {
 			e.preventDefault()
-			 $('#buscarClienteModal').openModal({});
+			 $('#buscarClienteModal').openModal(instance.dismissFalse);
 		},
 		'click .js-buscar-cliente-cancel' (e) {
 			e.preventDefault()
@@ -275,7 +276,7 @@ Template.remisiones.onCreated(function () {
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			instance.notaCliente(instance.clienteSeleccionado().nota)
 			instance.catalyzer(1)
-			$('#notasClienteModal').openModal()
+			$('#notasClienteModal').openModal(instance.dismissFalse)
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			// Meteor.call( 'createRemision', data, function (error,result) {
 			// 	if (error) {
@@ -294,7 +295,7 @@ Template.remisiones.onCreated(function () {
 		'click .js-notas-cliente-accept' (e) {
 			e.preventDefault()
 			$('#notasClienteModal').closeModal()
-			$('#pendientesClienteModal').openModal()
+			$('#pendientesClienteModal').openModal(instance.dismissFalse)
 		},
 		'click .js-detalle-remision' (e) {
 			e.preventDefault()
@@ -736,6 +737,7 @@ Template.remisiones.onCreated(function () {
 		'click .js-abonar-remision' (e) {
 			e.preventDefault()
 			$('#abonarRemisionModal').openModal({});
+			$('.js-abono-remision').val(instance.remisionAdeudo())
 			$('.js-abono-remision').focus()
 		},
 		'click .js-abono-remision-cancel' (e) {
