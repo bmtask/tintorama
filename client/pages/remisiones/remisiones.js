@@ -118,7 +118,7 @@ Template.remisiones.onCreated(function () {
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
 			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
-			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal}),
+			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal, bloqueado:false}),
 			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal}),
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {})

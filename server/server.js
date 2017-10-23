@@ -107,6 +107,7 @@ Meteor.startup(function() {
 			porcentajeCobro: 1,
 			dias: 2,
 			idSucursal: idSuc,
+			bloqueado: false
 		}
 		Collections.ServiciosSucursal.insert(servicio)
 	}
