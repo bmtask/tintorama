@@ -29,6 +29,12 @@ Meteor.methods({
 		check(data, Object);
 		return Collections.PrendasRemision.remove(data);
 	},
+	// EDICION DE COMENTARIOS DE CLIENTE
+	'updateNotaCliente' (id, data) {
+		check(id, Object)
+		check(data, Object)
+		return Collections.Clientes.update(id, data)
+	},
 	// EDICION DE CONSECUTIVOS
 	// ETIQUETA
 	'updateEtiqueta' (id, data) {

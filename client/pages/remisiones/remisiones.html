@@ -481,12 +481,11 @@
 		</div>
 		<form class="js-notas-cliente-form">
 			<div class="modal-form">
-				<div class="modal-container">
-					{{#if parent.notaCliente}}
-					<span>{{parent.notaCliente}}</span>
-					{{else}}
-					<span>No hay comentarios para este cliente</span>
-					{{/if}}
+				<div class="modal-container-2">
+					<div class="modal-input">
+						<div class="modal-input-label">Nota:</div>
+						<textarea class="modal-text-area js-notas-cliente-editar" value="{{parent.notaCliente}}" placeholder="No hay comentarios para este cliente"></textarea>
+					</div>
 				</div>
 				<div class="modal-actions">
 					<div class="modal-confirm js-notas-cliente-accept waves-effect waves-proyecto">
