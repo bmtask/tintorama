@@ -306,6 +306,12 @@ Template.remisiones.onCreated(function () {
 				}
 			})
 		},
+		'click .js-notas-cliente-cancel' (e){
+			e.preventDefault()
+			instance.idCliente(false)
+			$('#notasClienteModal').closeModal(instance.dismissFalse);
+			$('#buscarClienteModal').openModal(instance.dismissFalse);
+		},
 		'click .js-detalle-remision' (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
@@ -340,6 +346,12 @@ Template.remisiones.onCreated(function () {
 					$('#pendientesClienteModal').closeModal()
 				}
 			})
+		},
+		'click .js-pendientes-cliente-cancel' (e){
+			e.preventDefault()
+			instance.idCliente(false)
+			$('#pendientesClienteModal').closeModal(instance.dismissFalse);
+			$('#buscarClienteModal').openModal(instance.dismissFalse);
 		},
 		// SELECCION DE GRUPO Y PRENDA
 		'keyup .js-select-grupo' (e) {
