@@ -360,7 +360,10 @@ Template.remisiones.onCreated(function () {
 			if (e.which === 13) {
 				const cat = Collections.Categorias.findOne({sigla:siglasCat})
 				if (cat) {
-					instance.idCat({idCategoria:cat._id})
+					instance.idCat({
+						idCategoria	: cat._id,
+						idSucursal	: window.localStorage.sucursal
+					})
 					instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
 					$('#buscarPrendaModal').openModal({});
 				} else {
@@ -377,7 +380,7 @@ Template.remisiones.onCreated(function () {
 			const context = findOwnContext(e.target),
 				idP = context.data.self._id
 			instance.idPrenda({_id:idP})
-			instance.prenda(Collections.Prendas.findOne(instance.idPrenda()))
+			instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
 			document.querySelector('.js-cantidad-servicio').value = 1
 			instance.cantidadServicio(1)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
@@ -408,7 +411,8 @@ Template.remisiones.onCreated(function () {
 				servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
 				data = {
 					idRemision: instance.idRemision().idRemision,
-					idPrenda: instance.prenda()._id,
+					idPrenda: instance.prenda().idPrenda,
+					idPrendaSucursal: instance.prenda()._id,
 					idServicio: servicioSucursal.idServicio,
 					idServicioSucursal: idSerSuc,
 					dias: servicioSucursal.dias,
