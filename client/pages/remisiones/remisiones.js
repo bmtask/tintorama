@@ -117,12 +117,13 @@ Template.remisiones.onCreated(function () {
 		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {}),
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
+			prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', {idSucursal: window.localStorage.sucursal}),
 			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
 			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal, bloqueado:false}),
 			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal}),
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {})
-		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() ) {
+		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() ) {
 			instance.servicios(Collections.Servicios.find().fetch())
 			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
@@ -381,6 +382,9 @@ Template.remisiones.onCreated(function () {
 				idP = context.data.self._id
 			instance.idPrenda({_id:idP})
 			instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
+			const prendaGlobal = Collections.Prendas.findOne({_id : instance.prenda().idPrenda})
+			instance.prenda().clave = prendaGlobal.clave
+			instance.prenda().nombre = prendaGlobal.nombre
 			document.querySelector('.js-cantidad-servicio').value = 1
 			instance.cantidadServicio(1)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
@@ -408,20 +412,20 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
 				const idSerSuc = document.querySelector('.js-servicio-select').value,
-				servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
-				data = {
-					idRemision: instance.idRemision().idRemision,
-					idPrenda: instance.prenda().idPrenda,
-					idPrendaSucursal: instance.prenda()._id,
-					idServicio: servicioSucursal.idServicio,
-					idServicioSucursal: idSerSuc,
-					dias: servicioSucursal.dias,
-					cantidad: parseInt(document.querySelector('.js-cantidad-servicio').value),
-					precio: instance.precio(),
-					importe: parseFloat(document.querySelector('.js-remision-importe').value),
-					piezas: instance.piezas(),
-					notas: document.querySelector('.js-remision-notas').value,
-				}
+					servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
+					data = {
+						idRemision: instance.idRemision().idRemision,
+						idPrenda: instance.prenda().idPrenda,
+						idPrendaSucursal: instance.prenda()._id,
+						idServicio: servicioSucursal.idServicio,
+						idServicioSucursal: idSerSuc,
+						dias: servicioSucursal.dias,
+						cantidad: parseInt(document.querySelector('.js-cantidad-servicio').value),
+						precio: instance.precio(),
+						importe: parseFloat(document.querySelector('.js-remision-importe').value),
+						piezas: instance.piezas(),
+						notas: document.querySelector('.js-remision-notas').value,
+					}
 				if (instance.idPrendaRemision()) {
 					const  uData = {$set:data}
 					Meteor.call( 'updatePrendaRemision', instance.idPrendaRemision(), uData, function (error,result) {
@@ -522,12 +526,16 @@ Template.remisiones.onCreated(function () {
 			const context = findOwnContext(e.target),
 				idPR = {_id:context.data.self._id}
 			instance.idPrendaRemision(idPR)
-			const prendaRemision = Collections.PrendasRemision.findOne(idPR)
-			instance.prenda(Collections.Prendas.findOne(prendaRemision.idPrenda))
+			const prendaRemision = Collections.PrendasRemision.findOne(idPR),
+				prendaGlobal = Collections.Prendas.findOne(prendaRemision.idPrenda)
+			instance.prenda(Collections.PrendasSucursal.findOne({_id: prendaRemision.idPrendaSucursal}))
+			instance.prenda().clave = prendaGlobal.clave
+			instance.prenda().nombre = prendaGlobal.nombre
 			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
 			instance.piezas(prendaRemision.piezas)
 			document.querySelector('.js-select-grupo').value = instance.categoria().sigla
 			document.querySelector('.js-cantidad-servicio').value = prendaRemision.cantidad
+			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
 			document.querySelector('.js-remision-importe').value = prendaRemision.importe
 			document.querySelector('.js-remision-notas').value = prendaRemision.notas
 			document.querySelector('.js-servicio-select').value = prendaRemision.idServicioSucursal
@@ -752,12 +760,16 @@ Template.remisiones.onCreated(function () {
 			const context = findOwnContext(e.target),
 				idPR = {_id:context.data.self._id}
 			instance.idPrendaRemision(idPR)
-			const prendaRemision = Collections.PrendasRemision.findOne(idPR)
-			instance.prenda(Collections.Prendas.findOne(prendaRemision.idPrenda))
+			const prendaRemision = Collections.PrendasRemision.findOne(idPR),
+				prendaGlobal = Collections.Prendas.findOne(prendaRemision.idPrenda)
+			instance.prenda(Collections.PrendasSucursal.findOne({_id: prendaRemision.idPrendaSucursal}))
+			instance.prenda().clave = prendaGlobal.clave
+			instance.prenda().nombre = prendaGlobal.nombre
 			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
 			instance.piezas(prendaRemision.piezas)
 			instance.prendaRemisionGrupo(instance.categoria().sigla)
 			instance.prendaRemisionCantidadServicio(prendaRemision.cantidad)
+			instance.cantidadServicio(prendaRemision.cantidad)
 			instance.prendaRemisionImporte(prendaRemision.importe)
 			instance.prendaRemisionNotas(prendaRemision.notas)
 			let servicioSucursal = Collections.ServiciosSucursal.findOne({_id:prendaRemision.idServicioSucursal}),
@@ -936,311 +948,3 @@ Template.remisiones.onRendered(function () {
 	// 	currencySymbol : '$'
 	// });
 })
-
-// Template.remisiones.events({
-// 	// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
-// 	'click .js-nuevo-cliente' (e, instance) {
-// 		e.preventDefault()
-// 		FlowRouter.go('clientes')
-// 	},
-// 	'click .js-buscar-cliente' (e, instance) {
-// 		e.preventDefault()
-// 		 $('#buscarClienteModal').openModal({});
-// 	},
-// 	'click .js-buscar-cliente-cancel' (e, instance) {
-// 		e.preventDefault()
-// 		$('#buscarClienteModal').closeModal({})
-// 	},
-// 	'click .js-seleccionar-cliente' (e, instance) {
-// 		e.preventDefault()
-// 		const context = findOwnContext(e.target),
-// 			idC = context.data.self._id,
-// 			data = {
-// 				idCliente: idC,
-// 				numPrendas: 0,
-// 				fechaEntrega: instance.fechaEntrega(),
-// 				total: 0,
-// 			}
-// 		instance.idCliente({_id:idC})
-// 		// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-// 		Meteor.call( 'createRemision', data, function (error,result) {
-// 			if (error) {
-// 				Materialize.toast('Hubo un error al inicializar la remision', 3000, 'red')
-// 			} else {
-// 				window.localStorage.remisionPendiente = result
-// 				instance.idRemision({idRemision:result})
-// 				instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
-// 				instance.notaCliente(instance.clienteSeleccionado().nota)
-// 				$('#buscarClienteModal').closeModal({})
-// 				$('#notasClienteModal').openModal()
-// 			}
-// 		})
-// 	},
-// 	'click .js-notas-cliente-accept' (e, instance) {
-// 		e.preventDefault()
-// 		$('#notasClienteModal').closeModal()
-// 	},
-// 	// SELECCION DE GRUPO Y PRENDA
-// 	'keyup .js-select-grupo' (e, instance) {
-// 		e.preventDefault()
-// 		const siglasCat = $('.js-select-grupo').val().toUpperCase()
-// 		if (e.which === 13) {
-// 			const cat = Collections.Categorias.findOne({sigla:siglasCat})
-// 			if (cat) {
-// 				instance.idCat({idCategoria:cat._id})
-// 				instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
-// 				$('#buscarPrendaModal').openModal({});
-// 			} else {
-// 				Materialize.toast('Las siglas no coinciden con alguna categoria existente.', 3000, 'red')
-// 			}
-// 		}
-// 	},
-// 	'click .js-buscar-prenda-cancel' (e, instance) {
-// 		e.preventDefault()
-// 		$('#buscarPrendaModal').closeModal({})
-// 	},
-// 	'click .js-seleccionar-prenda' (e, instance) {
-// 		e.preventDefault()
-// 		const context = findOwnContext(e.target),
-// 			idP = context.data.self._id
-// 		instance.idPrenda({_id:idP})
-// 		instance.prenda(Collections.Prendas.findOne(instance.idPrenda()))
-// 		document.querySelector('.js-cantidad-servicio').value = 1
-// 		instance.cantidadServicio(1)
-// 		instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
-// 		document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
-// 		// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
-// 		$('#buscarPrendaModal').closeModal({})
-// 	},
-// 	// DEFINICION DE CANTIDAD DE PRENDAS
-// 	'keyup .js-cantidad-servicio' (e, instance) {
-// 		e.preventDefault()
-// 		instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
-// 		instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
-// 		document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
-// 		// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
-// 	},
-// 	// SELECCION DE SERVICIO
-// 	'change .js-servicio-select' (e, instance) {
-// 		e.preventDefault()
-// 		let idSer = document.querySelector('.js-servicio-select').value
-// 		instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:idSer}))
-// 		document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
-// 	},
-// 	// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
-// 	'click .js-prendaRemision-bajar' (e, instance) {
-// 		e.preventDefault()
-// 		if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
-// 			const idSerSuc = document.querySelector('.js-servicio-select').value,
-// 			servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
-// 			data = {
-// 				idRemision: instance.idRemision().idRemision,
-// 				idPrenda: instance.prenda()._id,
-// 				idServicio: servicioSucursal.idServicio,
-// 				idServicioSucursal: idSerSuc,
-// 				dias: servicioSucursal.dias,
-// 				cantidad: parseInt(document.querySelector('.js-cantidad-servicio').value),
-// 				precio: instance.precio(),
-// 				importe: parseFloat(document.querySelector('.js-remision-importe').value),
-// 				piezas: instance.piezas(),
-// 				notas: document.querySelector('.js-remision-notas').value,
-// 			}
-// 			if (instance.idPrendaRemision()) {
-// 				const  uData = {$set:data}
-// 				Meteor.call( 'updatePrendaRemision', instance.idPrendaRemision(), uData, function (error,result) {
-// 					if (error) {
-// 						Materialize.toast('Hubo un error al actualizar el servicio', 3000, 'red')
-// 					} else {
-// 						document.querySelector('.js-select-grupo').value = ''
-// 						document.querySelector('.js-cantidad-servicio').value = ''
-// 						document.querySelector('.js-remision-importe').value = ''
-// 						document.querySelector('.js-remision-notas').value = ''
-// 						instance.categoria({ nombre: "Seleccionar Grupo" })
-// 						instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
-// 						instance.piezas(0)
-// 						instance.idPrendaRemision(false)
-// 						const data = {$set: {
-// 							numPrendas: instance.numPrendas(),
-// 							fechaEntrega: instance.fechaEntrega(),
-// 						}}
-// 						Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
-// 							if (e) {
-// 								Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
-// 							}
-// 						})
-// 					}
-// 				})
-// 			} else {
-// 				Meteor.call( 'createPrendaRemision', data, function (error, result) {
-// 					if (error) {
-// 						Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
-// 					} else {
-// 						document.querySelector('.js-select-grupo').value = ''
-// 						document.querySelector('.js-cantidad-servicio').value = ''
-// 						document.querySelector('.js-remision-importe').value = ''
-// 						document.querySelector('.js-remision-notas').value = ''
-// 						instance.categoria({ nombre: "Seleccionar Grupo" })
-// 						instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
-// 						instance.piezas(0)
-// 						const numPrendas = instance.numPrendas()+1
-// 						instance.numPrendas(numPrendas)
-// 						const data = {$set: {
-// 							numPrendas: instance.numPrendas(),
-// 							fechaEntrega: instance.fechaEntrega(),
-// 						}}
-// 						Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
-// 							if (e) {
-// 								Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
-// 							}
-// 						})
-// 					}
-// 				})
-//
-// 			}
-// 		} else {
-// 			Materialize.toast('Favor de seleccionar prenda y proceso.', 3000, 'red')
-// 		}
-// 	},
-// 	'click .js-eliminar-prendaRemision' (e, instance) {
-// 		e.preventDefault()
-// 		const context = findOwnContext(e.target),
-// 			idPR = {_id:context.data.self._id}
-// 		if ( instance.idPrendaRemision()._id==idPR._id ) {
-// 			Materialize.toast('Favor de bajar la prenda antes de eliminar', 3000, 'red')
-// 		} else {
-// 			Meteor.call( 'deletePrendaRemision', idPR, function (e, r) {
-// 				if (e) {
-// 					Materialize.toast('Hubo un error al eliminar la prenda', 3000, 'red')
-// 				} else {
-// 					const numPrendas = instance.numPrendas()-1
-// 					instance.numPrendas(numPrendas)
-// 					const data = {$set: {
-// 						numPrendas: instance.numPrendas(),
-// 						fechaEntrega: instance.fechaEntrega(),
-// 						total: instance.total(),
-// 					}}
-// 					Meteor.call( 'updateRemision', {_id:window.localStorage.remisionPendiente}, data, function (e, r) {
-// 						if (e) {
-// 							Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
-// 						}
-// 					})
-// 				}
-// 			})
-// 		}
-// 	},
-// 	'click .js-editar-prendaRemision' (e, instance) {
-// 		e.preventDefault()
-// 		const context = findOwnContext(e.target),
-// 			idPR = {_id:context.data.self._id}
-// 		instance.idPrendaRemision(idPR)
-// 		const prendaRemision = Collections.PrendasRemision.findOne(idPR)
-// 		instance.prenda(Collections.Prendas.findOne(prendaRemision.idPrenda))
-// 		instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
-// 		instance.piezas(prendaRemision.piezas)
-// 		document.querySelector('.js-select-grupo').value = instance.categoria().sigla
-// 		document.querySelector('.js-cantidad-servicio').value = prendaRemision.cantidad
-// 		document.querySelector('.js-remision-importe').value = prendaRemision.importe
-// 		document.querySelector('.js-remision-notas').value = prendaRemision.notas
-// 		document.querySelector('.js-servicio-select').value = prendaRemision.idServicioSucursal
-// 	},
-// 	// CARGOS
-// 	'click .js-cargo-contado' (e, instance) {
-// 		e.preventDefault()
-// 		$('#cargoRemisionModal').openModal({});
-// 		$('.js-cargo-remision').focus()
-// 	},
-// 	'click .js-cargo-remision-cancel' (e, instance) {
-// 		e.preventDefault()
-// 		$('#cargoRemisionModal').closeModal({})
-// 	},
-// 	'click .js-cargo-remision-accept' (e, instance) {
-// 		e.preventDefault()
-// 		instance.cargo(parseFloat(document.querySelector('.js-cargo-remision').value))
-// 		$('#cargoRemisionModal').closeModal({})
-// 	},
-// 	// DESCUENTO DE CONTADO
-// 	'click .js-descuento-contado' (e, instance) {
-// 		e.preventDefault()
-// 		$('#descuentoRemisionModal').openModal({});
-// 		$('.js-descuento-remision').focus()
-// 	},
-// 	'click .js-descuento-remision-cancel' (e, instance) {
-// 		e.preventDefault()
-// 		$('#descuentoRemisionModal').closeModal({})
-// 	},
-// 	'click .js-descuento-remision-accept' (e, instance) {
-// 		e.preventDefault()
-// 		const descuento = (parseFloat(document.querySelector('.js-descuento-remision').value)).toFixed(2)
-// 		instance.descuento(descuento)
-// 		$('#descuentoRemisionModal').closeModal({})
-// 	},
-// 	// DESCUENTO PORCENTUAL
-// 	'click .js-descuento-porcentual' (e, instance) {
-// 		e.preventDefault()
-// 		$('#descuentoPorcentualRemisionModal').openModal({});
-// 	 	$('.js-descuentoPorcentual-remision').focus()
-// 	},
-// 	'click .js-descuentoPorcentual-remision-cancel' (e, instance) {
-// 		e.preventDefault()
-// 		$('#descuentoPorcentualRemisionModal').closeModal({})
-// 	},
-// 	'click .js-descuentoPorcentual-remision-accept' (e, instance) {
-// 		e.preventDefault()
-// 		const descuento = ((parseFloat(document.querySelector('.js-descuentoPorcentual-remision').value)/100)*instance.subtotal()).toFixed(2)
-// 		instance.descuento(descuento)
-// 		$('#descuentoPorcentualRemisionModal').closeModal({})
-// 	},
-// 	// CANCELAR LA REMISION
-// 	'click .js-cancelar-remision' (e, instance) {
-// 		e.preventDefault()
-// 		$('#cancelarRemisionModal').openModal()
-// 	},
-// 	'click .js-cancelar-remision-cancel' (e, instance) {
-// 		e.preventDefault()
-// 		$('#cancelarRemisionModal').closeModal()
-// 	},
-// 	'click .js-cancelar-remision-accept' (e, instance) {
-// 		e.preventDefault()
-// 		const idRem = window.localStorage.remisionPendiente
-// 		Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
-// 			if (e) {
-// 				Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
-// 			} else {
-// 				Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
-// 					if (err) {
-// 						Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
-// 					} else {
-// 						window.localStorage.removeItem("remisionPendiente")
-// 						instance.remisionAbierta(false)
-// 						instance.idCliente(false)
-// 						$('#cancelarRemisionModal').closeModal()
-// 					}
-// 				})
-// 			}
-// 		})
-// 	},
-// 	// TERMINAR LA REMISION
-// 	'click .js-terminar-remision' (e, instance) {
-// 		e.preventDefault()
-// 		const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
-// 		if (prendasRemision.length==0) {
-// 			Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
-// 		} else {
-// 			let trues = 0,
-// 				falses = 0
-// 			for (let x of prendasRemision) {
-// 				const servicio = Collections.Servicios.findOne({_id:x.idServicio})
-// 				if(servicio.etiquetaRoja) {
-// 					trues += 1
-// 				} else {
-// 					falses += 1
-// 				}
-// 			}
-// 			if (trues==prendasRemision.length||falses==prendasRemision.length) {
-// 				Materialize.toast('ahí la llevas', 3000, 'green')
-// 			} else {
-// 				Materialize.toast('Realizar remision separada para servicios urgentes', 4000, 'red')
-// 			}
-// 		}
-// 	}
-// })
