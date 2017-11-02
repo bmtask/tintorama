@@ -908,6 +908,14 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			FlowRouter.go('pendientesRemisiones')
 		},
+		'click .resumen-boton-imprimir' (e) {
+			e.preventDefault()
+			let idRemision = instance.idRemision().idRemision
+			var win = window.open("/printTicket/"+idRemision, '_blank');
+			win.focus();
+			// console.log(idRemision);
+			
+		},
 	}
 })
 

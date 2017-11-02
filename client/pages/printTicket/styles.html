@@ -1,0 +1,357 @@
+<template name="printTicketStyles">
+
+    <style>
+        .page-content {
+            width: 100% !important;
+        }
+        .open-side-order-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            flex-direction: column;
+        }
+        .open-side-order-content > * {
+			display: flex;
+			justify-content: flex-start;
+			align-items: center;
+		}
+        .current-side-order-container {
+            padding-left: 10%;
+            padding-right: 10%;
+			width: inherit;
+			height: auto;
+			/*overflow: auto;*/
+			flex-direction: inherit;
+			margin-top: 8px;
+			line-height: 1.5;
+		}
+        .current-side-order-container > * {
+			width: 100%;
+			display: inherit;
+			align-items: inherit;
+			flex-shrink: 0;
+		}
+        .current-side-order-title {
+			justify-content: center;
+			/*height: 70px;*/
+			height: auto;
+			display: flex;
+			text-align: center;
+		}
+		.current-side-order-title span {
+			font-size: 11px;
+			font-weight: lighter;
+			/*font-size: 14px;
+    		font-weight: bold;*/
+		}
+		.top-tittle span{
+			font-size: 14px;
+    		font-weight: bold;
+		}
+        .current-side-order-cashier {
+            margin-right: 0px;
+			height: auto;
+			width: 88%;
+            display: flex;
+            justify-content: space-between;
+			margin-top: 2px;
+			margin-bottom: 2px;
+			line-height: 1.1;
+		}
+		.current-side-order-cashier span {
+			/*font-size: 14px;*/
+			font-size: 10px;
+		}
+		/*.current-side-order-cashier span:nth-child(1) {
+			width: 3.3rem;
+		}
+		.current-side-order-cashier span:nth-child(2) {
+			font-weight: 600;
+		}*/
+        .current-side-order-items {
+			/*margin-left: 70px; */
+	    	margin-bottom: 12px;
+	    /* margin-top: 14px; */	/*detalles impresion*/
+		}
+        .current-side-order-table thead {
+			border-bottom: none;
+		}
+		.current-side-order-table th {
+			padding-left: 0px;
+		    padding-top: 5px;
+		    padding-bottom: 0px;
+		    padding-right: 0px;
+		    border-radius: 0px;
+		    font-weight: bold;
+		    /* font-size: 16px; */
+		    font-size: 10px;
+		}
+		.current-side-order-table td {
+			/*font-size: 14px; */
+		    font-size: 10px;
+		    padding-top: 2px;
+		    padding-bottom: 2px;
+		    padding-left: 0px;
+		    padding-right: 0px;
+		    border-radius: 0px;
+		}
+		.current-side-order-table tr:first-child td {
+			/*padding-top: 14px;*/
+		}
+		.current-side-order-table tr td th:last-child {
+			text-align: center;
+		}
+		.current-side-order-table tbody ul {
+			margin: 0px;
+		}
+        .current-side-order-index-item,
+		.current-side-order-delete-item {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+		}
+		.current-side-order-index-item {
+			background-color: #97AE3C;
+			width: 24px;
+			height: 24px;
+			border-radius: 12px;
+		}
+		.current-side-order-index-item span {
+			color: #FFF;
+			font-size: 20px;
+			font-weight: 100;
+		}
+		.current-side-order-precio {
+			min-width: 5rem;
+		}
+		.current-side-order-delete-item {
+			cursor: pointer;
+		}
+		.current-side-order-delete-item i {
+			font-size: 30px;
+			color: #FA5C4A;
+		}
+		.current-side-order-cantidad,
+		.current-side-order-precio,
+		.current-side-order-delete,
+		.current-side-order-table thead th:nth-child(3),
+		.current-side-order-table thead th:nth-child(4),
+		.current-side-order-table thead th:nth-child(5) {
+			text-align: center;
+		}
+        .current-side-order-cantidad {
+            text-align: center !important;
+        }
+		.current-side-order-comentarios {
+			overflow: hidden;
+		    text-align: center;
+		    padding-bottom: 0!important;
+		    padding-top: 0!important;
+			font-size: 8px;
+		}
+		.current-side-order-totals {
+			width: 100%;
+			margin-bottom: 10px;
+			padding: 0px;
+            /*padding: 0 15%;*/
+		}
+		.current-side-order-total-table tr {
+			/*line-height: 1;*/
+		}
+		.current-side-order-total-table td {
+			padding-top: 2px;
+		    padding-bottom: 2px;
+		    padding-left: 0px;
+		    padding-right: 0px;
+		    border-radius: 0px;
+		    /* font-size: 16px; */
+		    font-size: 10px;
+		}
+		.current-side-order-total-table tr td:last-child {
+			text-align: center;
+		}
+		.current-side-order-total-table tr:last-child {
+			font-weight: bold;
+		}
+		.current-side-order-btns {
+			width: 80%;
+			height: 52px;
+			justify-content: space-around;
+			margin-bottom: 24px;
+		}
+		.current-side-order-btns > * {
+			width: 150px;
+			height: 36px;
+			font-size: 15px;
+		}
+        .ds-imprimir-btn {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+        }
+        .ds-imprimir-btn  .btn {
+            background-color: #3C2415 !important;
+            width: 210px
+        }
+        @media (max-width: 450px) {
+            .current-side-order-container {
+                padding-left: 0%;
+                padding-right: 0%;
+                /*overflow: hidden;*/
+            }
+            .current-side-order-cashier {
+                margin-right: 0px;
+                width: 92%;
+            }
+            .current-side-order-totals {
+                /*padding: 0 5%;*/
+            }
+            .current-side-order-items {
+                /*margin-left: 23px;*/
+            }
+            .agr-brand-logo img:nth-child(1) {
+                right: 6%;
+            }
+        }
+		.sucursalContainer{
+			display: flex;
+		    height: auto;
+		    width: 100%;
+		    justify-content: center;
+			flex-direction: column;
+			font-size: 11px;
+			margin-bottom: 14px; /* detalles impresion*/
+			margin-right: 16px;
+		}
+		.sucursal-label{
+			height: auto;
+			width: auto;
+			text-align: center;
+		}
+		.sucursal-address{
+			text-align: center;
+		}
+		.container-fixed {
+			display: flex;
+			height: 56px;
+			width: 100%;
+			top: 0;
+			left: 0;
+			z-index: 1;
+			background-color: #ffffff;
+		}
+		.agr-nav {
+			height: inherit;
+			width: inherit;
+			font-size: inherit;
+			background-color: inherit;
+			color: inherit;
+		}
+		.nav-wrapper {
+			height: inherit;
+			width: inherit;
+			font-size: inherit;
+		}
+		.agr-logo,
+		.agr-logo-break {
+			position: absolute;
+			height: 75%;
+			width: auto;
+			margin: 0;
+			padding: 0;
+			vertical-align: middle;
+			right: 0;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+		.agr-brand-logo {
+			position: absolute;
+			height: inherit;
+			right: 0;
+			width: 300px;
+		}
+		.agr-brand-logo img:nth-child(1) {
+			right: 25%;
+		}
+		.agr-brand-logo img:nth-child(3) {
+			right: 70px;
+		}
+		.header-centered{
+			text-align: center;
+		}
+		.nombreProducto{
+			font-size: 8px;
+		}
+		.cantidadCobrada{
+			text-align: center;
+		}
+		.footer{
+			padding-right: 12px;
+		}
+		.ds-cajero-container{
+			line-height: 1.5;
+		}
+		.ds-telefono-container{
+			line-height: 1.5;
+		}
+		.ds-folio-container{
+			line-height: 1.5;
+		}
+		.ds-fecha-container{
+			line-height: 1.5;
+		}
+		/*CorteCaja*/
+		.current-side-order-tableCaja thead {
+			border-bottom: none;
+		}
+		.current-side-order-tableCaja th {
+			padding-left: 0px;
+		    padding-top: 5px;
+		    padding-bottom: 0px;
+		    padding-right: 0px;
+		    border-radius: 0px;
+		    font-weight: bold;
+		    /* font-size: 16px; */
+		    font-size: 10px;
+			text-align: center;
+		}
+		.current-side-order-tableCaja td {
+			/*font-size: 14px; */
+		    font-size: 10px;
+		    padding-top: 2px;
+		    padding-bottom: 2px;
+		    padding-left: 0px;
+		    padding-right: 0px;
+		    border-radius: 0px;
+			text-align: center;
+		}
+		.current-side-order-tableCaja tr:first-child td {
+			/*padding-top: 14px;*/
+		}
+		.current-side-order-tableCaja tr td th:last-child {
+			text-align: center;
+		}
+		.current-side-order-tableCaja tbody ul {
+			margin: 0px;
+		}
+		.firmaContainer{
+			display: flex;
+			height: auto;
+			width: 100%;
+			flex-direction: column;
+			align-items: center;
+			margin-top: 24px;
+			visibility: hidden;
+		}
+		.nombreFirma{
+			border-top: solid 1px black;
+			width: 180px;
+			text-align: center;
+			font-size: 10px;
+		}
+    </style>
+
+</template>

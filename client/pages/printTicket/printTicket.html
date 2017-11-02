@@ -1,0 +1,266 @@
+<template name="printTicket">
+<div class="open-side-order-content">
+    <div class="current-side-order-container">
+		<div class="sucursalContainer">
+			<div class="sucursal-label">SUCURSAL {{ instance.dict.get "sucursal" }}</div>
+			<div class="sucursal-address">{{ instance.dict.get "direccion" }}</div>
+		</div>
+        <div class="current-side-order-title top-tittle">
+			{{#if instance.dict.get "cliente"}}
+				{{#if instance.dict.get "cancelado"}}
+						<span class="font-title">Pedido Cancelado</span>
+				{{else}}
+					<span class="font-title">Pedido</span>
+				{{/if}}
+			{{else}}
+			<span class="font-title">Venta</span>
+			{{/if}}
+            <!--<img class="agr-logo" src="/logos/divinataWhite.png" alt="Logo">-->
+        </div>
+        
+        <!-- <div class="current-side-order-cashier">
+			<div class="">
+			</div>
+            <div class="ds-cajero-container">
+                <span>Cajero: </span>
+                <span>{{ instance.dict.get "cajero" }}</span>
+            </div>
+        </div> -->
+		{{#if instance.dict.get "cliente"}}
+			{{#if instance.dict.get "fechaEntrega"}}
+			<div class="current-side-order-cashier">
+				<div class="ds-fecha-container">
+					<span>Fecha Entrega:</span>
+					<span>{{ instance.dict.get "fechaEntrega" }}</span>
+				</div>
+				<div class="ds-fecha-container">
+					<span>Hora Entrega:</span>
+					<span>{{ instance.dict.get "horaEntrega" }}</span>
+				</div>
+			</div>
+			{{else}}
+			<div class="current-side-order-cashier">
+				<div class="ds-fecha-container">
+					<span>Fecha Entrega:</span>
+					<span>{{ instance.dict.get "fecha" }}</span>
+				</div>
+				<div class="ds-fecha-container">
+					<span>Hora Entrega:</span>
+					<span>{{ instance.dict.get "hora" }}</span>
+				</div>
+			</div>
+			{{/if}}
+		{{/if}}
+		{{#if instance.dict.get "cliente"}}
+        <div class="current-side-order-cashier">
+                <div class="ds-cajero-container">
+                    <span>Cliente: </span>
+                    <span>{{ instance.dict.get "cliente" }}</span>
+                </div>
+        </div>
+		<div class="current-side-order-cashier">
+			<div class="ds-telefono-container">
+				<span>Teléfono: </span>
+				<span>{{ instance.dict.get "telefonoCliente" }}</span>
+			</div>
+		</div>
+		{{/if}}
+		<div class="current-side-order-cashier">
+			<div class="ds-folio-container">
+                <span>Folio: </span>
+                <span>{{ instance.dict.get "folio" }}</span>
+            </div>
+			<div class="ds-cajero-container">
+                <span>Cajero: </span>
+                <span>{{ instance.dict.get "cajero" }}</span>
+            </div>
+		</div>
+		{{#if instance.dict.get "fechaEntrega"}}
+		<div class="current-side-order-cashier">
+			<div class="ds-destinatario-container">
+				<span>Entregar a:</span>
+				<span>{{ instance.dict.get "destinatario" }}</span>
+			</div>
+		</div>
+		<div class="current-side-order-cashier">
+			{{#if instance.dict.get "telCasa"}}
+			<div class="ds-telcasa-container">
+				<span>Tel.Casa:</span>
+				<span>{{ instance.dict.get "telCasa" }}</span>
+			</div>
+			{{/if}}
+			{{#if instance.dict.get "extension"}}
+			<div class="ds-ext-container">
+				<span>Ext:</span>
+				<span>{{ instance.dict.get "extension" }}</span>
+			</div>
+			{{/if}}
+			{{#if instance.dict.get "telCelular"}}
+			<div class="ds-celular-container">
+				<span>Tel.Celular:</span>
+				<span>{{ instance.dict.get "telCelular" }}</span>
+			</div>
+			{{/if}}
+		</div>
+		<div class="current-side-order-cashier">
+			<div id="domicilio" class="ds-domicilio-container ">
+				<span>Dirección:</span>
+				<span>{{ instance.dict.get "domicilio" }}</span>
+			</div>
+			<div class="ds-entrecalles-container ">
+				<span>Entre Calles:</span>
+				<span>{{ instance.dict.get "entreCalles" }}</span>
+			</div>
+		</div>
+		<div class="current-side-order-cashier">
+			<div class="ds-ref-container">
+				<span>Referencias:</span>
+				<span>{{ instance.dict.get "referencias" }}</span>
+			</div>
+		</div>
+		<div class="current-side-order-cashier">
+			<div class="ds-comentario-container">
+				<span>Comentario:</span>
+				<span>{{ instance.dict.get "comentarioExtra" }}</span>
+			</div>
+		</div>
+		{{/if}}
+        <div class="current-side-order-items">
+            <table class="current-side-order-table highlight">
+                <thead>
+                    <tr class="font-title">
+                        <!--<th></th>-->
+                        <th>Producto</th>
+						<!-- <th>Comentario</th> -->
+                        <th class="header-centered">Cant.</th>
+                        <th>Pr. Un.</th>
+                        <th>Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ #each item in instance.productosPedidoClean.get }}
+                        <tr>
+                            <!--<td class="current-side-order-index">
+                                <div class="current-side-order-index-item">
+                                    <span class="font-title">{{ eachPosition @index }}</span>
+                                </div>
+                            </td>-->
+                            <td class="current-side-order-producto">
+                                <ul>
+                                    <li class="nombreProducto">{{ item.titulo }}</li>
+                                    {{#if item.descuentoPorcentaje}}
+                                        <li>Descuento ({{ item.descuentoPorcentaje }}%)</li>
+                                    {{/if}}
+                                </ul>
+                            </td>
+                            <!-- <td class="current-side-order-comentarios">{{ item.comentarios }}</td> -->
+                            <td class="current-side-order-cantidad">{{ item.cantidad }}</td>
+                            <td class="current-side-order-precio">$ {{ getCurrency item.precio }}
+                                <!-- <ul>
+                                    <li>>$ {{ getCurrency item.precio }}</li>
+                                    {{#if item.descuento}}
+                                        <li>-$ {{ getCurrency item.descuento }}</li>
+                                    {{/if}}
+                                </ul> -->
+                            </td>
+                            <td class="current-side-order-precio">
+                                <ul>
+                                    <li>$ {{ getCurrency item.total }}</li>
+                                    {{#if item.descuento}}
+                                        <li>-$ {{ getCurrency item.descuento }}</li>
+                                    {{/if}}
+                                </ul>
+                            </td>
+                            <!--<td class="current-side-order-delete">
+                                <div class="js-delete-side-item current-side-order-delete-item" rel="{{ @index }}">
+                                    <i class="material-icons">cancel</i>
+                                </div>
+                            </td>-->
+                        </tr>
+						{{#if item.comentarios}}
+						<tr>
+							<td class="current-side-order-comentarios" colspan="4">{{ item.comentarios }}</td>
+						</tr>
+						{{/if}}
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        <div class="current-side-order-totals">
+            <table class="current-side-order-total-table">
+                <tbody>
+                    <tr>
+                        <td>Subtotal</td>
+                        <td>$ {{ getCurrency (instance.dict.get "subtotal") }}</td>
+                    </tr>
+                    <tr>
+                        <td>Impuestos</td>
+                        <td>$ {{ getCurrency (instance.dict.get "impuestos") }}</td>
+                    </tr>
+					{{#if instance.dict.get "descuentoTotal"}}
+					<tr>
+						<td>Descuento Total</td>
+						<td>$ {{ getCurrency (instance.dict.get "descuentoTotal") }}</td>
+					</tr>
+					{{/if}}
+					{{#if instance.dict.get "pagoPendiente"}}
+					<tr>
+						<td>Pago Pendiente</td>
+						<td>$ {{ getCurrency (instance.dict.get "pagoPendiente") }}</td>
+					</tr>
+					{{/if}}
+					{{#if instance.dict.get "cambio"}}
+					<tr>
+						<td>Cambio</td>
+						<td>$ {{ getCurrency (instance.dict.get "cambio") }}</td>
+					</tr>
+					{{/if}}
+                    <tr>
+                        <td class="font-title">Total</td>
+                        <td>$ {{ getCurrency (instance.dict.get "total") }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="current-side-order-items">
+            <table class="current-side-order-table highlight">
+                <thead>
+                    <tr class="font-title">
+                        <th>Concepto</th>
+                        <th class="cantidadCobrada">Cant.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{ #each item in instance.pagos.get }}
+                        <tr>
+                            <td>{{item.tipoPago}}</td>
+                            <td class="cantidadCobrada">$ {{ getCurrency (item.cantidad) }}</td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        <div class="current-side-order-title">
+            <span class="font-title">{{ instance.dict.get "fechaCreacion" }}</span>
+        </div>
+        <div class="current-side-order-title footer">
+            <span class="font-title">{{ instance.dict.get "infoTicket" }}</span>
+        </div>
+        <div class="current-side-order-title footer">
+            <span class="font-title">Para generar su factura tiene todo el mes de su compra, ingresando a esta direccion</span>
+        </div>
+        <div class="current-side-order-title footer">
+            <span class="font-title">https://divinata.tk/facturacion</span>
+        </div>
+        <div class="ds-imprimir-btn">
+            <a class="waves-effect waves-light btn js-imprimir">Imprimir</a>
+        </div>
+    </div>
+</div>
+
+</template>
+
+<!--<div class="current-side-order-btns font-title proyecto-btn-container">
+            <a class="js-delete-current-order btn proyecto-btn waves-effect waves-proyecto proyecto-light-brown">Borrar</a>
+            <a class="js-pagar-current-order btn proyecto-btn waves-effect waves-proyecto proyecto-brown">Pagar</a>
+        </div>-->
