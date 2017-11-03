@@ -23,7 +23,15 @@ Meteor.methods({
 		if (erasable) {
 			Collections.Categorias.remove(catEliminar)
 		} else {
-			throw new Meteor.Error("En Uso", 'Alguna prenda aun sigue asignada a esta categoria.')
+			throw new Meteor.Error("En Uso", 'Alguna prenda aun sigue asignada a esta categoría.')
 		}
 	},
+		// 
+		// 'createPrenda' (data) {
+		// 	check(data, Schemas.Prendas);
+		// 	let prenda = Collections.Prendas.find({idCategoria:data.idCategoria}).count() + 1;
+		// 	console.log(prenda);
+		// 	data.clave = prenda;
+		// 	return Collections.Prendas.insert(data);
+		// }
 })

@@ -20,3 +20,6 @@
 [submodule "packages/bmthealthcheck"]
 	path = packages/bmthealthcheck
 	url = https://bitbucket.org/BMTASK/bmthealthcheck.git
+[submodule "packages/bmtcms"]
+	path = packages/bmtcms
+	url = https://bitbucket.org/BMTASK/bmtcms.git

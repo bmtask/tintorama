@@ -2,7 +2,8 @@
   "name": "tintorama",
   "private": true,
   "scripts": {
-    "start": "meteor run"
+    "start": "meteor run",
+    "postinstall": "node ./private/submoduleInstall.js"
   },
   "dependencies": {
     "atob": "^2.0.3",
@@ -22,11 +23,12 @@
     "meteor-user-roles": "^1.1.1",
     "moment": "^2.18.1",
     "numeral": "^2.0.6",
+    "shelljs": "^0.7.8",
+    "soap": "^0.19.2",
     "touch": "^1.0.0",
     "twix": "^1.1.5",
     "underscore": "^1.8.3",
-    "xmldom": "^0.1.27",
-    "soap": "^0.19.2"
+    "xmldom": "^0.1.27"
   },
   "devDependencies": {
     "grunt": "^1.0.1",

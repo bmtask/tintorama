@@ -44,7 +44,7 @@ Meteor.startup(function() {
 		var userObj = {
 			email:'admin@admin.com',
 			password:'admin',
-			profile:{name:'admin'}
+			profile:{name:'admin', apellido: 'admin'}
 		};
 		var id = Accounts.createUser(userObj);
 		Meteor.users.update(id,{$set:{roles:["admin"]}})
@@ -107,6 +107,7 @@ Meteor.startup(function() {
 			porcentajeCobro: 1,
 			dias: 2,
 			idSucursal: idSuc,
+			bloqueado: false
 		}
 		Collections.ServiciosSucursal.insert(servicio)
 	}
