@@ -533,6 +533,7 @@ Template.remisiones.onCreated(function () {
 			instance.prenda().nombre = prendaGlobal.nombre
 			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
 			instance.piezas(prendaRemision.piezas)
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:prendaRemision.idServicioSucursal}))
 			document.querySelector('.js-select-grupo').value = instance.categoria().sigla
 			document.querySelector('.js-cantidad-servicio').value = prendaRemision.cantidad
 			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
@@ -675,6 +676,7 @@ Template.remisiones.onCreated(function () {
 		// TERMINAR LA REMISION
 		'click .js-terminar-remision' (e) {
 			e.preventDefault()
+			instance.remisionAbierta(Collections.Remisiones.findOne({_id: instance.idRemision().idRemision}))
 			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 			if (prendasRemision.length==0) {
 				Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
@@ -702,6 +704,7 @@ Template.remisiones.onCreated(function () {
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
 						siglasFolio = instance.sucursal().siglas,
 						consecutivoFolio = instance.sucursal().consecutivo,
+						numPrendasIndex = instance.remisionAbierta().numPrendas - 1,
 						data = {$set:{
 							total: instance.total(),
 							adeudo: instance.total(),
@@ -710,15 +713,17 @@ Template.remisiones.onCreated(function () {
 							descuento:instance.descuentoTotal(),
 							fechaEntrega: instance.fechaEntrega(),
 							idEtiqueta: idEtiqueta,
-							numeroConsecutivo: etiqueta.numeroConsecutivo,
+							numeroConsecutivo: instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex],
 							folio: siglasFolio + consecutivoFolio,
 							entregado: false,
 							estado: 1,
 							idSucursal: window.localStorage.sucursal,
 							fechaCreacion: moment().format('DD/MM/YYYY'),
 						}},
-						consecutivoEtiqueta = {$set: {numeroConsecutivo: etiqueta.numeroConsecutivo + 1}},
 						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
+						let newConsecutivoArray = etiqueta.numerosConsecutivos
+						newConsecutivoArray[numPrendasIndex] += 1
+						const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
 					Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
 						if (e) {
 							Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
@@ -768,6 +773,7 @@ Template.remisiones.onCreated(function () {
 			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
 			instance.piezas(prendaRemision.piezas)
 			instance.prendaRemisionGrupo(instance.categoria().sigla)
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:prendaRemision.idServicioSucursal}))
 			instance.prendaRemisionCantidadServicio(prendaRemision.cantidad)
 			instance.cantidadServicio(prendaRemision.cantidad)
 			instance.prendaRemisionImporte(prendaRemision.importe)
@@ -914,7 +920,7 @@ Template.remisiones.onCreated(function () {
 			var win = window.open("/printTicket/"+idRemision, '_blank');
 			win.focus();
 			// console.log(idRemision);
-			
+
 		},
 	}
 })
