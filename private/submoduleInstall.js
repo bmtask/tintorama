@@ -8,5 +8,6 @@ output = shell.exec('git submodule add https://bitbucket.org/BMTASK/bmtreactivea
 output = shell.exec('git submodule add https://bitbucket.org/BMTASK/bmtexportcsv.git packages/bmtexportcsv --force', {silent:false}).stdout;
 output = shell.exec('git submodule add https://bitbucket.org/BMTASK/bmtautoforminputs.git packages/bmtautoforminputs --force', {silent:false}).stdout;
 output = shell.exec('git submodule add https://bitbucket.org/BMTASK/bmtcms.git packages/bmtcms --force', {silent:false}).stdout;
+output = shell.exec('git submodule add https://bitbucket.org/BMTASK/bmthealthcheck.git packages/bmthealthcheck --force', {silent:false}).stdout;
 shell.exec('git submodule update --remote')
 shell.exec('git submodule sync')

@@ -95,6 +95,8 @@ Meteor.startup(function() {
 		const servicio = {
 			nombre: "Lavado y planchado",
 			etiquetaRoja: false,
+			porcentajeCobro: 1,
+			dias: 2,
 			siglas: "LP",
 			defaultId: true
 		}
