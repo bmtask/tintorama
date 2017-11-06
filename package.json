@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "start": "meteor run",
-    "postinstall": "node ./private/submoduleInstall.js"
+    "postinstall": "node ./private/submoduleInstall.js",
+    "submoduleUpdate":"node ./private/submoduleUpdate.js"
   },
   "dependencies": {
     "atob": "^2.0.3",
