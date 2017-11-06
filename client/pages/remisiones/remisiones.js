@@ -695,6 +695,7 @@ Template.remisiones.onCreated(function () {
 							instance.cargo(0)
 							instance.descuentoTotal(0)
 							instance.descuentoContado(0)
+							instance.remisionAdeudo(0)
 							$('#cancelarRemisionModal').closeModal()
 						}
 					})

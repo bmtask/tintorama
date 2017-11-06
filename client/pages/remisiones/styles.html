@@ -393,6 +393,10 @@
 			border-radius: 2px;
 			color: white;
 		}
+		.boton-contado:hover{
+			cursor: pointer;
+			background-color: var(--color-btn-hover);
+		}
 		.boton-porcentual {
 			display: flex;
 			justify-content: center;
@@ -402,6 +406,10 @@
 			background-color: #333;
 			border-radius: 2px;
 			color: white;
+		}
+		.boton-porcentual:hover{
+			cursor: pointer;
+			background-color: var(--color-btn-hover);
 		}
 		.boton-contado i{
 			font-size: 16px;
@@ -553,5 +561,15 @@
 		.resumen-boton-entregar-disable:hover {
 			background-color: gray;
 		}
+		/*ocultar botones del input number */
+		input[type='number'] {
+		    -moz-appearance:textfield;
+		}
+
+		input::-webkit-outer-spin-button,
+		input::-webkit-inner-spin-button {
+		    -webkit-appearance: none;
+		}
+		/*End*/
 	</style>
 </template>
