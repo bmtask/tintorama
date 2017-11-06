@@ -244,6 +244,13 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			 $('#buscarClienteModal').openModal(instance.dismissFalse);
 		},
+		'keyup .js-buscar-cliente' (e) {
+			e.preventDefault()
+			if (e.which === 27) {
+				console.log('kris');
+			$('#buscarClienteModal').closeModal({})
+			}
+		},
 		'click .js-buscar-cliente-cancel' (e) {
 			e.preventDefault()
 			$('#buscarClienteModal').closeModal({})
@@ -312,6 +319,27 @@ Template.remisiones.onCreated(function () {
 			instance.idCliente(false)
 			$('#notasClienteModal').closeModal(instance.dismissFalse);
 			$('#buscarClienteModal').openModal(instance.dismissFalse);
+		},
+		'keyup #notasClienteModal' (e) {
+			e.preventDefault()
+			$('.js-notas-cliente-editar').focus()
+			if (e.which === 16) {
+				const idCliente = instance.idCliente(),
+					nuevaNota = document.querySelector('.js-notas-cliente-editar').value,
+					data = {$set: {nota: nuevaNota}}
+				Meteor.call('updateNotaCliente', idCliente, data, function (e, r) {
+					if (e) {
+						Materialize.toast('Hubo un error al actualizar los comentarios del cliente', 3000, 'red')
+					} else {
+						$('#notasClienteModal').closeModal()
+						$('#pendientesClienteModal').openModal(instance.dismissFalse)
+					}
+				})
+			}else if (e.which === 27) {
+				instance.idCliente(false)
+				$('#notasClienteModal').closeModal(instance.dismissFalse);
+				$('#buscarClienteModal').openModal(instance.dismissFalse);
+			}
 		},
 		'click .js-detalle-remision' (e) {
 			e.preventDefault()
@@ -730,9 +758,9 @@ Template.remisiones.onCreated(function () {
 
 									Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
 										if (error) {
-											Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+											Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
 										} else {
-											Materialize.toast('Remision finalizada exitosamente', 2000, 'green')
+											Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
 											instance.descuento(0)
 											instance.descuentoTotal(0)
 											instance.descuentoContado(0)
@@ -750,7 +778,7 @@ Template.remisiones.onCreated(function () {
 						}
 					})
 				} else {
-					Materialize.toast('Realizar remision separada para servicios urgentes', 4000, 'red')
+					Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
 				}
 			}
 		},
@@ -816,9 +844,9 @@ Template.remisiones.onCreated(function () {
 							if (err) {
 								Meteor.call('deletePago', {_id: r}, function (error, result) {
 									if (error) {
-										Materialize.toast('La remision no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										Materialize.toast('La remisión no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
 									} else {
-										Materialize.toast('Hubo un error al actualizar la remision', 3000, 'red')
+										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
 									}
 								})
 							} else {
@@ -914,7 +942,7 @@ Template.remisiones.onCreated(function () {
 			var win = window.open("/printTicket/"+idRemision, '_blank');
 			win.focus();
 			// console.log(idRemision);
-			
+
 		},
 	}
 })
@@ -922,33 +950,16 @@ Template.remisiones.onCreated(function () {
 Template.remisiones.onRendered(function () {
 	const instance = this
 
-	// const input = document.querySelector('.c-datepicker-input');
-	// const picker = new MaterialDatePicker()
-	//     .on('submit', (val) => {
-	//       input.value = val.format("DD/MM/YYYY");
-	//     });
-	//
-	// input.addEventListener('focus', () => picker.open());
-
-	//Date time picker
 	$('.datepicker').pickadate({
-		selectMonths: true, // Creates a dropdown to control month
-		selectYears: 15 // Creates a dropdown of 15 years to control year
-	})
-	const input = document.querySelector('.datetimepicker');
-	const picker = new MaterialDateTimePicker({
-		container: $(instance.find(".datetimepicker-holder")).parent().parent().parent().parent()[0]
-	})
-	.on('submit', (val) => {
-		input.value = val.format("YYYY-MM-DD HH:mm");
-	});
-	Meteor.defer(() => {
-		input.addEventListener('click', () => picker.open() || picker.set(moment()));
-	});
-	instance.picker = picker;
+	 selectMonths: true, // Creates a dropdown to control month
+	 selectYears: 15, // Creates a dropdown of 15 years to control year,
+	 today: 'Today',
+	 clear: 'Clear',
+	 close: 'Ok',
+	 closeOnSelect: false // Close upon selecting a date,
+ });
 
-
-	//autoNumeric
+	// autoNumeric
 	// $('.js-remision-importe').autoNumeric('init', {
 	// 	minimumValue:-0.01,
 	// 	maximumValue:99999999.99,
