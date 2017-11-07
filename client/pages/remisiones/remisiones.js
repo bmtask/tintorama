@@ -427,6 +427,68 @@ Template.remisiones.onCreated(function () {
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
+			//////// Bloquear el signo positivo, negativo y el punto
+			document.querySelector('.js-cantidad-servicio').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				
+				if (charCode == 43 || charCode ==45 || charCode == 46) {
+					return false
+				}
+			}
+			///////// END
+		},
+		'keyup .js-remision-importe' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-remision-importe').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+		},
+		'keyup .js-cargo-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-cargo-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+		},
+		'keyup .js-descuento-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-descuento-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+		},
+		'keyup .js-descuentoPorcentual-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-descuentoPorcentual-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
 		},
 		// SELECCION DE SERVICIO
 		'change .js-servicio-select' (e) {
