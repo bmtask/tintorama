@@ -5,14 +5,17 @@
 			<div class="sucursal-label">SUCURSAL {{ instance.dict.get "sucursal" }}</div>
 			<div class="sucursal-address">{{ instance.dict.get "direccion" }}</div>
 		</div>
-        <div class="current-side-order-title top-tittle">
+		<div class="current-side-order-title top-tittle">
 			{{#if instance.dict.get "cliente"}}
 				{{#if instance.dict.get "cancelado"}}
-						<span class="font-title">Remision Cancelado</span>
+						<span class="font-title">Remisión Cancelado</span>
 				{{else}}
-					<!-- <span class="font-title">Remision</span> -->
+					{{#if instance.dict.get "pagoPendiente"}}
+						<span class="font-title">Remisión Pendiente</span>
+					{{else}}
+						<span class="font-title">Remisión Pagada</span>
+					{{/if}}
 				{{/if}}
-			{{else}}
 			<!-- <span class="font-title">Venta</span> -->
 			{{/if}}
             <!--<img class="agr-logo" src="/logos/divinataWhite.png" alt="Logo">-->
