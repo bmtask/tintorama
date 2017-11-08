@@ -165,7 +165,6 @@ Template.remisiones.onCreated(function () {
 					asuetos = 0,
 					i = true
 				do {
-					// console.log('Start----------------------Domingos')
 					let verifierD = false,
 						verifierA = false,
 						diaSem =  moment().day(),
@@ -174,10 +173,7 @@ Template.remisiones.onCreated(function () {
 						sum = diaSem+dueDateDif,
 						newDomingos = Math.floor(sum/7),
 						check = newDomingos - domingos
-					// console.log(moment(dueDate).dayOfYear() + ' - ' + moment().dayOfYear() + ' = ' + dueDateDif)
-					// console.log('sum: ' + diaSem + '+' + dueDateDif + '=' + sum)
-					// console.log('newDomingos: ' + newDomingos)
-					// console.log(newDomingos + ' - ' + domingos + ' = ' + check)
+
 					if (check == 0) {
 						verifierD = true
 					}
@@ -185,8 +181,7 @@ Template.remisiones.onCreated(function () {
 					domingos = newDomingos
 					domingos2 = check
 					dueDate.add(domingos2, 'days')
-					// console.log('due date + domingos: ' + moment(dueDate).format('DD/MM'))
-					// console.log('Stop-----Domingos-----Start-----Asuetos')
+
 					let newAsuetos = 0
 					for (x of instance.asuetos()) {
 						if (moment() <= x.fecha && dueDate >= x.fecha) {
@@ -194,16 +189,14 @@ Template.remisiones.onCreated(function () {
 						}
 					}
 					let check2 = newAsuetos - asuetos
-					// console.log('newAsuetos: ' + newAsuetos)
-					// console.log(newAsuetos + ' - ' + asuetos + ' = ' + check2)
+
 					if (check2 == 0) {
 						verifierA = true
 					}
 					asuetos = newAsuetos
 					asuetos2 = check2
 					dueDate.add(asuetos2, 'days')
-					// console.log('due date + asuetos: ' + moment(dueDate).format('DD/MM'))
-					// console.log('Stop-------------------------Asuetos')
+
 					if (verifierA==true&&verifierD==true) {
 						i = false
 					}
@@ -247,7 +240,6 @@ Template.remisiones.onCreated(function () {
 		'keyup .js-buscar-cliente' (e) {
 			e.preventDefault()
 			if (e.which === 27) {
-				console.log('kris');
 			$('#buscarClienteModal').closeModal({})
 			}
 		},
@@ -947,7 +939,6 @@ Template.remisiones.onCreated(function () {
 			let idRemision = instance.idRemision().idRemision
 			var win = window.open("/printTicket/"+idRemision, '_blank');
 			win.focus();
-			// console.log(idRemision);
 
 		},
 	}

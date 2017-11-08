@@ -13,7 +13,6 @@ Meteor.methods({
 	},
 	'autoAsignarEtiquetaUpdate' (data) {
 		check(data,Object)
-		console.log(data)
 		// Collections.Sucursales.insert(data)
 	},
 })
