@@ -70,7 +70,6 @@ Meteor.methods({
 		delete doc.schema
 		delete doc.modifier
 		check(doc, Schemas[schema])
-		console.log(doc)
 	},
 	createNewUser (doc) {
 		check(doc, Schemas[doc.schema])
@@ -78,11 +77,13 @@ Meteor.methods({
 				email		: doc.email,
 				password	: doc.password,
 				profile		: doc.profile,
+				idSucursal : doc.idSucursal,
 			}),
 			updateDoc = {
 				$set: {
 					bloqueado			: false,
 					roles				: [doc.setRole],
+					idSucursal : doc.idSucursal,
 					"emails.0.verified"	: true,
 				},
 			}
