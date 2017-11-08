@@ -234,6 +234,9 @@ Template.remisiones.onCreated(function () {
 			return parseFloat(suma.toFixed(2))
 		}
 	})
+	// instace.autorun(function(){
+	//
+	// })
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 		'click .js-nuevo-cliente' (e) {
@@ -437,10 +440,16 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 			///////// END
+			let number = $(".js-cantidad-servicio").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-cantidad-servicio").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
 		},
 		'keyup .js-remision-importe' (e) {
 			e.preventDefault()
-			//////// Bloquear el signo negativo y positivo
+			//////// Bloquear el signo positvo y negativo
 			document.querySelector('.js-remision-importe').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
@@ -450,6 +459,12 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 			///////// END
+			let number = $(".js-remision-importe").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-remision-importe").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
 		},
 		'keyup .js-cargo-remision' (e) {
 			e.preventDefault()
@@ -463,6 +478,12 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 			///////// END
+			let number = $(".js-cargo-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-cargo-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
 		},
 		'keyup .js-descuento-remision' (e) {
 			e.preventDefault()
@@ -476,6 +497,12 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 			///////// END
+			let number = $(".js-descuento-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-descuento-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
 		},
 		'keyup .js-descuentoPorcentual-remision' (e) {
 			e.preventDefault()
@@ -489,6 +516,127 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 			///////// END
+			let number = $(".js-descuentoPorcentual-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-descuentoPorcentual-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-abono-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-abono-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-abono-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-abono-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'change .js-remision-importe' (e){
+			e.preventDefault()
+			let number = $(".js-remision-importe").val()
+			let posMenos = number.search("-");
+			
+			if (posMenos == 0) {
+				$(".js-remision-importe").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-remision-importe").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-remision-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-remision-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-remision-importe").val(parseFloat($(".js-remision-importe").val()).toFixed(2))
+				}
+			}
+		},
+		'change .js-cargo-remision' (e){
+			e.preventDefault()
+			let number = $(".js-cargo-remision").val()
+			let posMenos = number.search("-");
+			
+			if (posMenos == 0) {
+				$(".js-cargo-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-cargo-remision").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-cargo-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-cargo-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-cargo-importe").val(parseFloat($(".js-cargo-importe").val()).toFixed(2))
+				}
+			}
+		},
+		'change .js-descuento-remision' (e){
+			e.preventDefault()
+			let number = $(".js-descuento-remision").val()
+			let posMenos = number.search("-");
+			
+			if (posMenos == 0) {
+				$(".js-descuento-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-descuento-remision").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-descuento-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-descuento-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-descuento-importe").val(parseFloat($(".js-descuento-importe").val()).toFixed(2))
+				}
+			}
+		},
+		'change .js-descuentoPorcentual-remision' (e){
+			e.preventDefault()
+			let number = $(".js-descuentoPorcentual-remision").val()
+			let posMenos = number.search("-");
+			
+			if (posMenos == 0) {
+				$(".js-descuentoPorcentual-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-descuentoPorcentual-remision").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-descuentoPorcentual-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-descuentoPorcentual-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-descuentoPorcentual-importe").val(parseFloat($(".js-descuentoPorcentual-importe").val()).toFixed(2))
+				}
+			}
 		},
 		// SELECCION DE SERVICIO
 		'change .js-servicio-select' (e) {
@@ -791,6 +939,7 @@ Template.remisiones.onCreated(function () {
 					} else {
 						dia = Collections.Dias.findOne({dia:0})
 					}
+					
 					const idEtiqueta = instance.sucursal() .etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
 						siglasFolio = instance.sucursal().siglas,
