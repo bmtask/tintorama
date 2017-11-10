@@ -423,7 +423,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-cantidad-servicio').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45 || charCode == 46) {
 					return false
 				}
@@ -436,7 +436,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-remision-importe').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -449,7 +449,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-cargo-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -462,7 +462,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-descuento-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -475,7 +475,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-descuentoPorcentual-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -750,6 +750,7 @@ Template.remisiones.onCreated(function () {
 							instance.descuentoTotal(0)
 							instance.descuentoContado(0)
 							instance.remisionAdeudo(0)
+							instance.remisionAbono(0)
 							$('#cancelarRemisionModal').closeModal()
 						}
 					})
