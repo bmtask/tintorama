@@ -48,27 +48,27 @@ Template.postlogin.events({
 
 			Materialize.toast('Favor de Ingresar Usuario y Contraseña', 4000)
 		} else {
-			var email = $('#loginEmail').val();
+			var username = $('#loginEmail').val();
 			var password = $('#loginPassword').val();
 
-			Meteor.loginWithPassword(email, password, function(error) {
+			Meteor.loginWithPassword(username, password, function(error) {
 				if (error) {
 					console.log(error);
 					Materialize.toast(error.reason, 4000);
 				} else {
 					Materialize.toast("Inicio de Sesión Exitoso", 4000, "toast-color");
 					switch (Meteor.user().roles[0]) {
-						case 'usuario':
-							FlowRouter.go("homeUsuario");
+						case 'empleado':
+							FlowRouter.go("clientes");
 							break;
-						case 'visor':
-							FlowRouter.go("homeVisor");
+						case 'gerenteGeneral':
+							FlowRouter.go("clientes");
 							break;
 						case 'admin':
 							FlowRouter.go("sucursales");
 							break;
-						case 'liga':
-							FlowRouter.go("home");
+						case 'gerente':
+							FlowRouter.go("clientes");
 							break;
 					}
 				}

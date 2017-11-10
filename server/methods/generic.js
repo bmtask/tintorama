@@ -74,7 +74,7 @@ Meteor.methods({
 	createNewUser (doc) {
 		check(doc, Schemas[doc.schema])
 		let newUser = Accounts.createUser({
-				email		: doc.email,
+				username		: doc.username,
 				password	: doc.password,
 				profile		: doc.profile,
 				idSucursal : doc.idSucursal,
