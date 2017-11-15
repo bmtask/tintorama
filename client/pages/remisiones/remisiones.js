@@ -426,7 +426,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-cantidad-servicio').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45 || charCode == 46) {
 					return false
 				}
@@ -445,7 +445,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-remision-importe').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -464,7 +464,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-cargo-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -483,7 +483,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-descuento-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -502,7 +502,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-descuentoPorcentual-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -521,7 +521,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-abono-remision').onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
@@ -538,7 +538,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			let number = $(".js-remision-importe").val()
 			let posMenos = number.search("-");
-			
+
 			if (posMenos == 0) {
 				$(".js-remision-importe").val("")
 				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
@@ -562,7 +562,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			let number = $(".js-cargo-remision").val()
 			let posMenos = number.search("-");
-			
+
 			if (posMenos == 0) {
 				$(".js-cargo-remision").val("")
 				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
@@ -586,7 +586,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			let number = $(".js-descuento-remision").val()
 			let posMenos = number.search("-");
-			
+
 			if (posMenos == 0) {
 				$(".js-descuento-remision").val("")
 				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
@@ -610,7 +610,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			let number = $(".js-descuentoPorcentual-remision").val()
 			let posMenos = number.search("-");
-			
+
 			if (posMenos == 0) {
 				$(".js-descuentoPorcentual-remision").val("")
 				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
@@ -931,61 +931,85 @@ Template.remisiones.onCreated(function () {
 					} else {
 						dia = Collections.Dias.findOne({dia:0})
 					}
-					
 					const idEtiqueta = instance.sucursal() .etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
-						siglasFolio = instance.sucursal().siglas,
-						consecutivoFolio = instance.sucursal().consecutivo,
-						numPrendasIndex = instance.remisionAbierta().numPrendas - 1,
-						data = {$set:{
+						numPrendasIndex = instance.remisionAbierta().numPrendas - 1
+					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo
+					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
+						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
+						adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
+						entregadoNuevo = instance.remisionAbierta().entregado
+						folioNuevo = instance.remisionAbierta().folio
+						consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
+						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
+						if (adeudoNuevo == 0) {
+							estadoNuevo = 2
+						} else {
+							estadoNuevo = 1
+						}
+					} else {
+						const siglasFolio = instance.sucursal().siglas,
+							consecutivoFolio = instance.sucursal().consecutivo
+						adeudoNuevo = instance.total()
+						estadoNuevo = 1
+						entregadoNuevo = false
+						folioNuevo = siglasFolio + consecutivoFolio
+						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
+						numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex]
+					}
+					if (adeudoNuevo>=0) {
+						const data = {$set:{
 							total: instance.total(),
-							adeudo: instance.total(),
-							subtotal:instance.subtotal(),
-							cargo:instance.cargo(),
-							descuento:instance.descuentoTotal(),
+							adeudo: adeudoNuevo,
+							subtotal: instance.subtotal(),
+							cargo: instance.cargo(),
+							descuento: instance.descuentoTotal(),
 							fechaEntrega: instance.fechaEntrega(),
 							idEtiqueta: idEtiqueta,
-							numeroConsecutivo: instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex],
-							folio: siglasFolio + consecutivoFolio,
-							entregado: false,
-							estado: 1,
+							numeroConsecutivo: numeroConsecutivoNuevo,
+							folio: folioNuevo,
+							entregado: entregadoNuevo,
+							estado: estadoNuevo,
 							idSucursal: window.localStorage.sucursal,
 							fechaCreacion: moment().format('DD/MM/YYYY'),
-						}},
-						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
+						}}
 						let newConsecutivoArray = etiqueta.numerosConsecutivos
 						newConsecutivoArray[numPrendasIndex] += 1
 						const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
-					Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
-						if (e) {
-							Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
-						} else {
-							Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
-								if (err) {
-									Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
-								} else {
+						Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
+							if (e) {
+								Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
+							} else {
+								Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
+									if (err) {
+										Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
+									} else {
 
-									Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
-										if (error) {
-											Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
-										} else {
-											Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
-											instance.descuento(0)
-											instance.descuentoTotal(0)
-											instance.descuentoContado(0)
-											instance.descuentoPorcentual(0)
-											window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
-											window.localStorage.removeItem("remisionPendiente")
-											instance.remisionCerrada(true)
-											instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
-											instance.catalyzer(2)
-											instance.catalyzer2(2)
-										}
-									})
-								}
-							})
-						}
-					})
+										Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
+											if (error) {
+												Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
+											} else {
+												Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
+												instance.descuento(0)
+												instance.descuentoTotal(0)
+												instance.descuentoContado(0)
+												instance.descuentoPorcentual(0)
+												window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
+												window.localStorage.removeItem("remisionPendiente")
+												instance.remisionCerrada(true)
+												instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
+												instance.catalyzer(2)
+												instance.catalyzer2(2)
+											}
+										})
+									}
+								})
+							}
+						})
+					} else {
+						Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
+						Materialize.toast('Favor de ingresar un total valido y realizar una devolucion antes de volver a editar.', 6500, 'red')
+					}
 				} else {
 					Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
 				}
@@ -1153,6 +1177,27 @@ Template.remisiones.onCreated(function () {
 			win.focus();
 
 		},
+		// EDITAR LA REMISION
+		'click .js-edit-remision' (e) {
+			if (instance.remisionAbierta().facturado===true) {
+				Materialize.toast('La remision ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
+			} else if (instance.remisionAbierta().entregado===true) {
+				Materialize.toast('La remision ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+			} else {
+				// instance.descuento(0)
+				// instance.descuentoTotal(0)
+				// instance.descuentoContado(0)
+				// instance.descuentoPorcentual(0)
+				instance.remisionAbono(0)
+				instance.remisionAdeudo(0)
+				window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
+				window.localStorage.removeItem("remisionAbierta")
+				instance.remisionCerrada(false)
+				instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+				instance.catalyzer(4)
+				instance.catalyzer2(4)
+			}
+		}
 	}
 })
 

@@ -4,6 +4,13 @@
 			<div class="header-titulo">
 				Remisiones
 			</div>
+			{{#if instance.remisionCerrada}}
+				<div class="boton-editar-remision js-edit-remision z-depth-1">
+					<i class='material-icons'>mode_edit</i>
+				</div>
+			{{/if}}
+		</div>
+		<div class="header-right">
 			<div class="header-botones">
 				<div class="header-botones-historial btn js-historial-remisiones">
 					Historial
