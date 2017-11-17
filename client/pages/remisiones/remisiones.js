@@ -105,6 +105,8 @@ Template.remisiones.onCreated(function () {
 				instance.remisionCerrada(true)
 				if (estadoRemision==2) {
 					instance.remisionPagada(true)
+				} else {
+					instance.remisionPagada(false)
 				}
 			}
 			if (entragado==true) {
@@ -670,11 +672,11 @@ Template.remisiones.onCreated(function () {
 							instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
 							instance.piezas(0)
 							instance.idPrendaRemision(false)
-							const data = {$set: {
+							const data2 = {$set: {
 								numPrendas: instance.numPrendas(),
 								fechaEntrega: instance.fechaEntrega(),
 							}}
-							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
+							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data2, function (e, r) {
 								if (e) {
 									Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 								} else {
@@ -740,7 +742,7 @@ Template.remisiones.onCreated(function () {
 						const data = {$set: {
 							numPrendas: instance.numPrendas(),
 							fechaEntrega: instance.fechaEntrega(),
-							total: instance.total(),
+							// total: instance.total(),
 						}}
 						Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
 							if (e) {
@@ -935,20 +937,33 @@ Template.remisiones.onCreated(function () {
 					const idEtiqueta = instance.sucursal() .etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
 						numPrendasIndex = instance.remisionAbierta().numPrendas - 1
-					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo
+					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNuevalet,
+						newConsecutivoArray = etiqueta.numerosConsecutivos
+					// REMISIÓN EN EDICIÓN
 					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
-						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
+						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1),
+							diaU = Collections.Dias.findOne({dia:0}),
+							idDiaU = instance.sucursal() .etiquetas[`${diaU._id}`]
 						adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
 						entregadoNuevo = instance.remisionAbierta().entregado
 						folioNuevo = instance.remisionAbierta().folio
 						consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
 						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
+						if ( idEtiqueta != instance.remisionAbierta().idEtiqueta && (idEtiqueta == idDiaU||instance.remisionAbierta().idEtiqueta == idDiaU) ) {
+							idEtiquetaNueva = idEtiqueta
+							numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex]
+							newConsecutivoArray[numPrendasIndex] += 1
+						} else {
+							idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
+							numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
+						}
 						if (adeudoNuevo == 0) {
 							estadoNuevo = 2
 						} else {
 							estadoNuevo = 1
 						}
 					} else {
+						// REMISIÓN NUEVA
 						const siglasFolio = instance.sucursal().siglas,
 							consecutivoFolio = instance.sucursal().consecutivo
 						adeudoNuevo = instance.total()
@@ -957,6 +972,8 @@ Template.remisiones.onCreated(function () {
 						folioNuevo = siglasFolio + consecutivoFolio
 						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
 						numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex]
+						idEtiquetaNueva = idEtiqueta
+						newConsecutivoArray[numPrendasIndex] += 1
 					}
 					if (adeudoNuevo>=0) {
 						const data = {$set:{
@@ -966,7 +983,7 @@ Template.remisiones.onCreated(function () {
 							cargo: instance.cargo(),
 							descuento: instance.descuentoTotal(),
 							fechaEntrega: instance.fechaEntrega(),
-							idEtiqueta: idEtiqueta,
+							idEtiqueta: idEtiquetaNueva,
 							numeroConsecutivo: numeroConsecutivoNuevo,
 							folio: folioNuevo,
 							entregado: entregadoNuevo,
@@ -974,8 +991,6 @@ Template.remisiones.onCreated(function () {
 							idSucursal: window.localStorage.sucursal,
 							fechaCreacion: moment().format('DD/MM/YYYY'),
 						}}
-						let newConsecutivoArray = etiqueta.numerosConsecutivos
-						newConsecutivoArray[numPrendasIndex] += 1
 						const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
 						Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
 							if (e) {
@@ -1009,7 +1024,7 @@ Template.remisiones.onCreated(function () {
 						})
 					} else {
 						Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
-						Materialize.toast('Favor de ingresar un total valido y realizar una devolucion antes de volver a editar.', 6500, 'red')
+						Materialize.toast('Favor de ingresar un total valido', 6500, 'red')
 					}
 				} else {
 					Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
