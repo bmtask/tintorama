@@ -19,6 +19,18 @@ Template.homeUserSideNav.onCreated(function () {
 		$('.button-collapse').sideNav('hide')
 	})
 })
+Template.homeLayout.onCreated(function () {
+	let instance = this
+	instance.autorun(function () {
+		$(document).keydown(function(e){
+		if (e.altKey)
+		if (e.keyCode==27) {
+			console.log("yoloooooooooo");
+					Meteor.logout()
+		}
+		});
+	})
+})
 
 Template.homeUserSideNav.onRendered(function () {
 	const instance = this
