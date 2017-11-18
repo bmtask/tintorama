@@ -4,6 +4,13 @@
 			<div class="header-titulo">
 				Remisiones
 			</div>
+			{{#if instance.remisionCerrada}}
+				<div class="boton-editar-remision js-edit-remision z-depth-1">
+					<i class='material-icons'>mode_edit</i>
+				</div>
+			{{/if}}
+		</div>
+		<div class="header-right">
 			<div class="header-botones">
 				<div class="header-botones-historial btn js-historial-remisiones">
 					Historial
@@ -105,7 +112,7 @@
 						{{#if instance.remisionCerrada}}
 							<span>{{instance.prendaRemisionCantidadServicio}}</span>
 						{{else}}
-							<input class="main-servicio-input js-cantidad-servicio" type="number" placeholder="Cant.">
+							<input class="main-servicio-input js-cantidad-servicio" type="number" min="0" placeholder="Cant." >
 						{{/if}}
 					</div>
 					<!-- PRECIO -->
@@ -119,7 +126,7 @@
 						{{#if instance.remisionCerrada}}
 							<span>{{instance.prendaRemisionImporte}}</span>
 						{{else}}
-							<input class="main-servicio-input js-remision-importe" type="number" placeholder="$0.00">
+							<input class="main-servicio-input js-remision-importe" type="number" min="0" placeholder="$0.00">
 						{{/if}}
 					</div>
 					<!-- PIEZAS -->
@@ -404,7 +411,7 @@
 				<div class="modal-container">
 		          <div class="modal-input">
 		            <div class="modal-input-label">Cargo</div>
-		            <input class="modal-input js-cargo-remision input-bar " type="number" placeholder="$0.00">
+		            <input class="modal-input js-cargo-remision input-bar " type="number" min="0" placeholder="$0.00">
 		          </div>
 			  	</div>
 				<div class="modal-actions">
@@ -430,7 +437,7 @@
 				<div class="modal-container">
 		          <div class="modal-input">
 		            <div class="modal-input-label">Descuento</div>
-		            <input class="modal-input js-descuento-remision input-bar " type="number" placeholder="$0.00">
+		            <input class="modal-input js-descuento-remision input-bar " type="number" min="0" placeholder="$0.00">
 		          </div>
 			  	</div>
 				<div class="modal-actions">
@@ -457,7 +464,7 @@
 				<div class="modal-container">
 		          <div class="modal-input">
 		            <div class="modal-input-label">Descuento</div>
-		            <input class="modal-input js-descuentoPorcentual-remision input-bar " type="number" placeholder="0%">
+		            <input class="modal-input js-descuentoPorcentual-remision input-bar " type="number" min="0" placeholder="0%">
 		          </div>
 			  	</div>
 				<div class="modal-actions">
@@ -555,7 +562,7 @@
 				<div class="modal-container">
 		          <div class="modal-input">
 		            <div class="modal-input-label">Canitdad</div>
-		            <input class="modal-input js-abono-remision input-bar " type="number" placeholder="$0.00">
+		            <input class="modal-input js-abono-remision input-bar " type="number" min="0" placeholder="$0.00">
 		            <div class="modal-input-label">Tipo de pago</div>
 					<select class="modal-input js-tipoDePago-select">
 						<option value="" disabled selected>Seleccionar tipo de pago</option>

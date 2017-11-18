@@ -105,6 +105,8 @@ Template.remisiones.onCreated(function () {
 				instance.remisionCerrada(true)
 				if (estadoRemision==2) {
 					instance.remisionPagada(true)
+				} else {
+					instance.remisionPagada(false)
 				}
 			}
 			if (entragado==true) {
@@ -165,7 +167,6 @@ Template.remisiones.onCreated(function () {
 					asuetos = 0,
 					i = true
 				do {
-					// console.log('Start----------------------Domingos')
 					let verifierD = false,
 						verifierA = false,
 						diaSem =  moment().day(),
@@ -174,10 +175,7 @@ Template.remisiones.onCreated(function () {
 						sum = diaSem+dueDateDif,
 						newDomingos = Math.floor(sum/7),
 						check = newDomingos - domingos
-					// console.log(moment(dueDate).dayOfYear() + ' - ' + moment().dayOfYear() + ' = ' + dueDateDif)
-					// console.log('sum: ' + diaSem + '+' + dueDateDif + '=' + sum)
-					// console.log('newDomingos: ' + newDomingos)
-					// console.log(newDomingos + ' - ' + domingos + ' = ' + check)
+
 					if (check == 0) {
 						verifierD = true
 					}
@@ -185,8 +183,7 @@ Template.remisiones.onCreated(function () {
 					domingos = newDomingos
 					domingos2 = check
 					dueDate.add(domingos2, 'days')
-					// console.log('due date + domingos: ' + moment(dueDate).format('DD/MM'))
-					// console.log('Stop-----Domingos-----Start-----Asuetos')
+
 					let newAsuetos = 0
 					for (x of instance.asuetos()) {
 						if (moment() <= x.fecha && dueDate >= x.fecha) {
@@ -194,16 +191,14 @@ Template.remisiones.onCreated(function () {
 						}
 					}
 					let check2 = newAsuetos - asuetos
-					// console.log('newAsuetos: ' + newAsuetos)
-					// console.log(newAsuetos + ' - ' + asuetos + ' = ' + check2)
+
 					if (check2 == 0) {
 						verifierA = true
 					}
 					asuetos = newAsuetos
 					asuetos2 = check2
 					dueDate.add(asuetos2, 'days')
-					// console.log('due date + asuetos: ' + moment(dueDate).format('DD/MM'))
-					// console.log('Stop-------------------------Asuetos')
+
 					if (verifierA==true&&verifierD==true) {
 						i = false
 					}
@@ -234,6 +229,9 @@ Template.remisiones.onCreated(function () {
 			return parseFloat(suma.toFixed(2))
 		}
 	})
+	// instace.autorun(function(){
+	//
+	// })
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 		'click .js-nuevo-cliente' (e) {
@@ -247,7 +245,6 @@ Template.remisiones.onCreated(function () {
 		'keyup .js-buscar-cliente' (e) {
 			e.preventDefault()
 			if (e.which === 27) {
-				console.log('kris');
 			$('#buscarClienteModal').closeModal({})
 			}
 		},
@@ -427,6 +424,213 @@ Template.remisiones.onCreated(function () {
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
+			//////// Bloquear el signo positivo, negativo y el punto
+			document.querySelector('.js-cantidad-servicio').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+
+				if (charCode == 43 || charCode ==45 || charCode == 46) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-cantidad-servicio").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-cantidad-servicio").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-remision-importe' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo positvo y negativo
+			document.querySelector('.js-remision-importe').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-remision-importe").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-remision-importe").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-cargo-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-cargo-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-cargo-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-cargo-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-descuento-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-descuento-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-descuento-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-descuento-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-descuentoPorcentual-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-descuentoPorcentual-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-descuentoPorcentual-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-descuentoPorcentual-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-abono-remision' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo negativo y positivo
+			document.querySelector('.js-abono-remision').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+
+				if (charCode == 43 || charCode ==45) {
+					return false
+				}
+			}
+			///////// END
+			let number = $(".js-abono-remision").val()
+			let posMenos = number.search("-");
+			if (posMenos == 0) {
+				$(".js-abono-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'change .js-remision-importe' (e){
+			e.preventDefault()
+			let number = $(".js-remision-importe").val()
+			let posMenos = number.search("-");
+
+			if (posMenos == 0) {
+				$(".js-remision-importe").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-remision-importe").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-remision-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-remision-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-remision-importe").val(parseFloat($(".js-remision-importe").val()).toFixed(2))
+				}
+			}
+		},
+		'change .js-cargo-remision' (e){
+			e.preventDefault()
+			let number = $(".js-cargo-remision").val()
+			let posMenos = number.search("-");
+
+			if (posMenos == 0) {
+				$(".js-cargo-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-cargo-remision").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-cargo-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-cargo-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-cargo-importe").val(parseFloat($(".js-cargo-importe").val()).toFixed(2))
+				}
+			}
+		},
+		'change .js-descuento-remision' (e){
+			e.preventDefault()
+			let number = $(".js-descuento-remision").val()
+			let posMenos = number.search("-");
+
+			if (posMenos == 0) {
+				$(".js-descuento-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-descuento-remision").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-descuento-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-descuento-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-descuento-importe").val(parseFloat($(".js-descuento-importe").val()).toFixed(2))
+				}
+			}
+		},
+		'change .js-descuentoPorcentual-remision' (e){
+			e.preventDefault()
+			let number = $(".js-descuentoPorcentual-remision").val()
+			let posMenos = number.search("-");
+
+			if (posMenos == 0) {
+				$(".js-descuentoPorcentual-remision").val("")
+				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			} else {
+				let importedFix = parseFloat($(".js-descuentoPorcentual-remision").val()).toFixed(2)
+				switch (importedFix) {
+					case "Nan":
+						$(".js-descuentoPorcentual-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					case undefined:
+						$(".js-descuentoPorcentual-importe").val("")
+						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						break;
+					default:
+						$(".js-descuentoPorcentual-importe").val(parseFloat($(".js-descuentoPorcentual-importe").val()).toFixed(2))
+				}
+			}
 		},
 		// SELECCION DE SERVICIO
 		'change .js-servicio-select' (e) {
@@ -468,11 +672,11 @@ Template.remisiones.onCreated(function () {
 							instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
 							instance.piezas(0)
 							instance.idPrendaRemision(false)
-							const data = {$set: {
+							const data2 = {$set: {
 								numPrendas: instance.numPrendas(),
 								fechaEntrega: instance.fechaEntrega(),
 							}}
-							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
+							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data2, function (e, r) {
 								if (e) {
 									Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 								} else {
@@ -538,7 +742,7 @@ Template.remisiones.onCreated(function () {
 						const data = {$set: {
 							numPrendas: instance.numPrendas(),
 							fechaEntrega: instance.fechaEntrega(),
-							total: instance.total(),
+							// total: instance.total(),
 						}}
 						Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
 							if (e) {
@@ -695,6 +899,8 @@ Template.remisiones.onCreated(function () {
 							instance.cargo(0)
 							instance.descuentoTotal(0)
 							instance.descuentoContado(0)
+							instance.remisionAdeudo(0)
+							instance.remisionAbono(0)
 							$('#cancelarRemisionModal').closeModal()
 						}
 					})
@@ -730,58 +936,88 @@ Template.remisiones.onCreated(function () {
 					}
 					const idEtiqueta = instance.sucursal() .etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
-						siglasFolio = instance.sucursal().siglas,
-						consecutivoFolio = instance.sucursal().consecutivo,
-						numPrendasIndex = instance.remisionAbierta().numPrendas - 1,
-						data = {$set:{
+						numPrendasIndex = instance.remisionAbierta().numPrendas - 1
+					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNuevalet,
+						newConsecutivoArray = etiqueta.numerosConsecutivos
+					// REMISIÓN EN EDICIÓN
+					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
+						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
+						adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
+						entregadoNuevo = instance.remisionAbierta().entregado
+						folioNuevo = instance.remisionAbierta().folio
+						consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
+						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
+						idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
+						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
+						if (adeudoNuevo == 0) {
+							estadoNuevo = 2
+						} else {
+							estadoNuevo = 1
+						}
+					} else {
+						// REMISIÓN NUEVA
+						const siglasFolio = instance.sucursal().siglas,
+							consecutivoFolio = instance.sucursal().consecutivo
+						adeudoNuevo = instance.total()
+						estadoNuevo = 1
+						entregadoNuevo = false
+						folioNuevo = siglasFolio + consecutivoFolio
+						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
+						numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex]
+						idEtiquetaNueva = idEtiqueta
+						newConsecutivoArray[numPrendasIndex] += 1
+					}
+					if (adeudoNuevo>=0) {
+						const data = {$set:{
 							total: instance.total(),
-							adeudo: instance.total(),
-							subtotal:instance.subtotal(),
-							cargo:instance.cargo(),
-							descuento:instance.descuentoTotal(),
+							adeudo: adeudoNuevo,
+							subtotal: instance.subtotal(),
+							cargo: instance.cargo(),
+							descuento: instance.descuentoTotal(),
 							fechaEntrega: instance.fechaEntrega(),
-							idEtiqueta: idEtiqueta,
-							numeroConsecutivo: instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex],
-							folio: siglasFolio + consecutivoFolio,
-							entregado: false,
-							estado: 1,
+							idEtiqueta: idEtiquetaNueva,
+							numeroConsecutivo: numeroConsecutivoNuevo,
+							folio: folioNuevo,
+							entregado: entregadoNuevo,
+							estado: estadoNuevo,
 							idSucursal: window.localStorage.sucursal,
 							fechaCreacion: moment().format('DD/MM/YYYY'),
-						}},
-						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
-						let newConsecutivoArray = etiqueta.numerosConsecutivos
-						newConsecutivoArray[numPrendasIndex] += 1
+						}}
 						const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
-					Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
-						if (e) {
-							Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
-						} else {
-							Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
-								if (err) {
-									Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
-								} else {
+						Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
+							if (e) {
+								Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
+							} else {
+								Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
+									if (err) {
+										Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
+									} else {
 
-									Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
-										if (error) {
-											Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
-										} else {
-											Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
-											instance.descuento(0)
-											instance.descuentoTotal(0)
-											instance.descuentoContado(0)
-											instance.descuentoPorcentual(0)
-											window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
-											window.localStorage.removeItem("remisionPendiente")
-											instance.remisionCerrada(true)
-											instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
-											instance.catalyzer(2)
-											instance.catalyzer2(2)
-										}
-									})
-								}
-							})
-						}
-					})
+										Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
+											if (error) {
+												Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
+											} else {
+												Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
+												instance.descuento(0)
+												instance.descuentoTotal(0)
+												instance.descuentoContado(0)
+												instance.descuentoPorcentual(0)
+												window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
+												window.localStorage.removeItem("remisionPendiente")
+												instance.remisionCerrada(true)
+												instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
+												instance.catalyzer(2)
+												instance.catalyzer2(2)
+											}
+										})
+									}
+								})
+							}
+						})
+					} else {
+						Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
+						Materialize.toast('Favor de ingresar un total valido', 6500, 'red')
+					}
 				} else {
 					Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
 				}
@@ -812,10 +1048,14 @@ Template.remisiones.onCreated(function () {
 		},
 		// ABONAR A REMISION
 		'click .js-abonar-remision' (e) {
-			e.preventDefault()
-			$('#abonarRemisionModal').openModal({});
-			$('.js-abono-remision').val(instance.remisionAdeudo())
-			$('.js-abono-remision').focus()
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				$('#abonarRemisionModal').openModal({});
+				$('.js-abono-remision').val(instance.remisionAdeudo())
+				$('.js-abono-remision').focus()
+			} else {
+				Materialize.toast('Solo se puede abonar a esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		'click .js-abono-remision-cancel' (e) {
 			e.preventDefault()
@@ -889,9 +1129,13 @@ Template.remisiones.onCreated(function () {
 		},
 		// FACTURAR REMISION
 		'click .js-facturar-remision' (e) {
-			e.preventDefault()
-			const id = {idRemision: instance.idRemision().idRemision}
-			FlowRouter.go("facturarRemision", id)
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				const id = {idRemision: instance.idRemision().idRemision}
+				FlowRouter.go("facturarRemision", id)
+			} else {
+				Materialize.toast('Solo se puede facturar esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		// GUARDAR REMISION (CERRAR)
 		'click .js-cerrar-remision' (e) {
@@ -921,8 +1165,12 @@ Template.remisiones.onCreated(function () {
 		},
 		// ENTREGAR REMISION
 		'click .js-entregar-remision' (e) {
-			e.preventDefault()
-			$('#entregarRemisionModal').openModal()
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				$('#entregarRemisionModal').openModal()
+			} else {
+				Materialize.toast('Solo se puede entregar esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		'click .js-entregar-remision-cancel' (e) {
 			e.preventDefault()
@@ -942,14 +1190,38 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			FlowRouter.go('pendientesRemisiones')
 		},
+		// IMPRIMIR REMISION
 		'click .resumen-boton-imprimir' (e) {
-			e.preventDefault()
-			let idRemision = instance.idRemision().idRemision
-			var win = window.open("/printTicket/"+idRemision, '_blank');
-			win.focus();
-			// console.log(idRemision);
-
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				let idRemision = instance.idRemision().idRemision
+				var win = window.open("/printTicket/"+idRemision, '_blank');
+				win.focus();
+			} else {
+				Materialize.toast('Solo se puede imprimir esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
+		// EDITAR LA REMISION
+		'click .js-edit-remision' (e) {
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				if (instance.remisionAbierta().facturado===true) {
+					Materialize.toast('La remision ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
+				} else if (instance.remisionAbierta().entregado===true) {
+					Materialize.toast('La remision ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+				} else {
+					instance.remisionAbono(0)
+					instance.remisionAdeudo(0)
+					window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
+					window.localStorage.removeItem("remisionAbierta")
+					instance.remisionCerrada(false)
+					instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+					instance.catalyzer(4)
+					instance.catalyzer2(4)
+				}
+			} else {
+				Materialize.toast('Esta remision solo puede ser editada en la sucursal que se creo.', 4000, 'red')
+			}
+		}
 	}
 })
 

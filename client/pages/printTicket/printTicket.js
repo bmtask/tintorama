@@ -207,7 +207,9 @@ Template.printTicket.onCreated(function () {
 			let subCajero = instance.subscribe("simplePublish","users",{"_id":instance.remision().createdBy})
             if (subCliente.ready() && subCajero.ready()) {
                 if (instance.remision().idCliente)  {
-					instance.dict.set("cliente", Collections.Clientes.findOne(instance.remision().idCliente).nombreComercial)
+					let clienteNombre = Collections.Clientes.findOne(instance.remision().idCliente).nombre
+					let clienteApellido = Collections.Clientes.findOne(instance.remision().idCliente).apellido
+					instance.dict.set("cliente", clienteNombre + " " + clienteApellido)
 					instance.dict.set("telefonoCliente", Collections.Clientes.findOne(instance.remision().idCliente).telefono)
                 }
 				instance.dict.set("cajero", Collections.users.findOne(instance.remision().createdBy).profile.name)

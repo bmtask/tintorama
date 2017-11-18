@@ -1,14 +1,14 @@
 
 <template name="forgotPasswordStyles">
 <style>
-	body{
+	/*body{
 		background-color: #21282E;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-	}
+	}*/
 
-	.pageContain{
+	/*.pageContain{
 		display:flex;
 		justify-content: center;
 		align-items: center;
@@ -21,45 +21,45 @@
 		min-height: 548px;
 		max-width:575px;
 		min-width: 300px
-	}
+	}*/
 
-	.logoDAM{
+	/*.logoDAM{
 		height: 32.2222vmin;
 		max-height: 133.4px;
 		min-height: 102.95px;
 		max-width: 133.4px;
 		min-width: 102.95;
 		margin-bottom: 2.3vh;
+	}*/
+	.welcome {
+		margin-top: 30px;
+		margin-bottom: 40px;
 	}
-
 	.font-title{
 		color: white;
 		font-size: 22px;
-		font-family: "Roboto Condensed",sans-serif;
-		margin-bottom: 4vh;
+		font-family: var(--proyecto-font-title);
 	}
 
 	.forgotPasswordMessage{
 		color: white;
 		font-size: 16px;
-		font-family: "Roboto Condensed",sans-serif;
+		font-family: var(--proyecto-font-title);
 		margin-bottom: 2.3vh;
 	}
 
 	.inputContain{
 		display: flex;
 		flex-direction: row;
-		justify-content: space-between;
-		align-items: center;
+		justify-content: center;
 		width: 65vw;
 		max-width: 269.1px;
 		min-width: 208px;
 		margin-bottom: 4vh;
 	}
 
-	.inputLogin{
+	/*.inputLogin{
 		color: white;
-		font-family: "Roboto Condensed",sans-serif;
 		font-size: 18px !important;
 		font-weight: lighter;
 		border-bottom: 1px solid white !important;
@@ -67,44 +67,48 @@
 		max-width: 230px;
 		min-width: 178px;
 		margin-bottom: 0px !important;
-	}
+	}*/
 
-	.account-icon{
+	/*.account-icon{
 		color:#fff;
 		font-size: 24px;
-	}
+	}*/
 
 	.loginButtonContain{
 		height: 9.375vh;
 		min-height: 53.25px;
 		max-height: 69px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		margin-top: 40px;
 	}
 
-	.loginButtonStyle{
+	/*.loginButtonStyle{
 		width:41.66667vw;
 		max-width: 172.5px;
 		min-width: 133px;
 		height:5.46875vh;
 		min-height: 31px;
 		max-height: 40.25px;
-		font-family: "Roboto Condensed",sans-serif;
+		font-family: var(--proyecto-font-title);
 		font-size: 16px;
 		border-radius: 2px;
 		color: #fff;
-		background-color: #D61F26;
+		background-color: var(--color-main-1);
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		/*margin-top: 1.5625vh;*/
+		margin-top: 1.5625vh;
 		margin-top: 6.6667%;
-		/*margin-bottom: 2.34375vh;*/
-	}
+		margin-bottom: 2.34375vh;
+	}*/
 
 	.sentMailMessage{
 		text-align: center;
 		color: white;
 		font-size: 16px;
-		font-family: "Roboto Condensed",sans-serif;
+		font-family: var(--proyecto-font-title);
 		margin-top: 2vh;
 	}
 
@@ -116,8 +120,27 @@
 		text-align: center;
 		color: white;
 		font-size: 14px;
-		font-family: "Roboto Condensed",sans-serif;
+		font-family: var(--proyecto-font-title);
 		margin-bottom: 3.5vh;
+	}
+	
+	.icon-container {
+		display: flex;
+		align-items: center;
+		flex-direction: row;
+		justify-content: center;
+		color: var(--color-white);
+		margin-bottom: 30px;
+	}
+	
+	.icon-key {
+		font-size: 80px;
+		margin-left: 5px;
+	}
+	
+	.icon-admin {
+		font-size: 80px;
+		margin-right: 5px;
 	}
 
 </style>

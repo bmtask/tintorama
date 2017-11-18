@@ -6,7 +6,7 @@
 			padding-left: 40px;
 			grid-template: 102px 1fr / 1fr 363px;
 			grid-template-areas:
-			"header . "
+			"header header-right "
 			"main resumen"
 		}
 		.btn {
@@ -29,10 +29,31 @@
 			font-size: 45px;
 			text-transform: uppercase;
 		}
+		.boton-editar-remision {
+			height: 45px;
+			width: 45px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			color: white;
+			background-color: #C51492;
+			border-radius: 50%;
+			font-size: 30px;
+		}
+		.boton-editar-remision:hover {
+			cursor: pointer;
+		}
+		.header-right {
+			grid-area: header-right;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
 		.header-botones {
 			display: flex;
+			align-items: center;
 			justify-content: space-between;
-			width: 280px;
+			width: 292px;
 			font-weight: lighter;
 		}
 		.header-botones>div {
@@ -393,6 +414,10 @@
 			border-radius: 2px;
 			color: white;
 		}
+		.boton-contado:hover{
+			cursor: pointer;
+			background-color: var(--color-btn-hover);
+		}
 		.boton-porcentual {
 			display: flex;
 			justify-content: center;
@@ -402,6 +427,10 @@
 			background-color: #333;
 			border-radius: 2px;
 			color: white;
+		}
+		.boton-porcentual:hover{
+			cursor: pointer;
+			background-color: var(--color-btn-hover);
 		}
 		.boton-contado i{
 			font-size: 16px;
@@ -553,5 +582,15 @@
 		.resumen-boton-entregar-disable:hover {
 			background-color: gray;
 		}
+		/*ocultar botones del input number */
+		input[type='number'] {
+		    -moz-appearance:textfield;
+		}
+
+		input::-webkit-outer-spin-button,
+		input::-webkit-inner-spin-button {
+		    -webkit-appearance: none;
+		}
+		/*End*/
 	</style>
 </template>
