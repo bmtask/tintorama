@@ -941,22 +941,14 @@ Template.remisiones.onCreated(function () {
 						newConsecutivoArray = etiqueta.numerosConsecutivos
 					// REMISIÓN EN EDICIÓN
 					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
-						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1),
-							diaU = Collections.Dias.findOne({dia:0}),
-							idDiaU = instance.sucursal() .etiquetas[`${diaU._id}`]
+						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
 						adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
 						entregadoNuevo = instance.remisionAbierta().entregado
 						folioNuevo = instance.remisionAbierta().folio
 						consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
 						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
-						if ( idEtiqueta != instance.remisionAbierta().idEtiqueta && (idEtiqueta == idDiaU||instance.remisionAbierta().idEtiqueta == idDiaU) ) {
-							idEtiquetaNueva = idEtiqueta
-							numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex]
-							newConsecutivoArray[numPrendasIndex] += 1
-						} else {
-							idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
-							numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
-						}
+						idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
+						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
 						if (adeudoNuevo == 0) {
 							estadoNuevo = 2
 						} else {
@@ -1056,10 +1048,14 @@ Template.remisiones.onCreated(function () {
 		},
 		// ABONAR A REMISION
 		'click .js-abonar-remision' (e) {
-			e.preventDefault()
-			$('#abonarRemisionModal').openModal({});
-			$('.js-abono-remision').val(instance.remisionAdeudo())
-			$('.js-abono-remision').focus()
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				$('#abonarRemisionModal').openModal({});
+				$('.js-abono-remision').val(instance.remisionAdeudo())
+				$('.js-abono-remision').focus()
+			} else {
+				Materialize.toast('Solo se puede abonar a esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		'click .js-abono-remision-cancel' (e) {
 			e.preventDefault()
@@ -1133,9 +1129,13 @@ Template.remisiones.onCreated(function () {
 		},
 		// FACTURAR REMISION
 		'click .js-facturar-remision' (e) {
-			e.preventDefault()
-			const id = {idRemision: instance.idRemision().idRemision}
-			FlowRouter.go("facturarRemision", id)
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				const id = {idRemision: instance.idRemision().idRemision}
+				FlowRouter.go("facturarRemision", id)
+			} else {
+				Materialize.toast('Solo se puede facturar esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		// GUARDAR REMISION (CERRAR)
 		'click .js-cerrar-remision' (e) {
@@ -1165,8 +1165,12 @@ Template.remisiones.onCreated(function () {
 		},
 		// ENTREGAR REMISION
 		'click .js-entregar-remision' (e) {
-			e.preventDefault()
-			$('#entregarRemisionModal').openModal()
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				$('#entregarRemisionModal').openModal()
+			} else {
+				Materialize.toast('Solo se puede entregar esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		'click .js-entregar-remision-cancel' (e) {
 			e.preventDefault()
@@ -1186,32 +1190,36 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			FlowRouter.go('pendientesRemisiones')
 		},
+		// IMPRIMIR REMISION
 		'click .resumen-boton-imprimir' (e) {
-			e.preventDefault()
-			let idRemision = instance.idRemision().idRemision
-			var win = window.open("/printTicket/"+idRemision, '_blank');
-			win.focus();
-
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				e.preventDefault()
+				let idRemision = instance.idRemision().idRemision
+				var win = window.open("/printTicket/"+idRemision, '_blank');
+				win.focus();
+			} else {
+				Materialize.toast('Solo se puede imprimir esta remision en la sucursal que se creo', 4000, 'red')
+			}
 		},
 		// EDITAR LA REMISION
 		'click .js-edit-remision' (e) {
-			if (instance.remisionAbierta().facturado===true) {
-				Materialize.toast('La remision ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
-			} else if (instance.remisionAbierta().entregado===true) {
-				Materialize.toast('La remision ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				if (instance.remisionAbierta().facturado===true) {
+					Materialize.toast('La remision ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
+				} else if (instance.remisionAbierta().entregado===true) {
+					Materialize.toast('La remision ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+				} else {
+					instance.remisionAbono(0)
+					instance.remisionAdeudo(0)
+					window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
+					window.localStorage.removeItem("remisionAbierta")
+					instance.remisionCerrada(false)
+					instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+					instance.catalyzer(4)
+					instance.catalyzer2(4)
+				}
 			} else {
-				// instance.descuento(0)
-				// instance.descuentoTotal(0)
-				// instance.descuentoContado(0)
-				// instance.descuentoPorcentual(0)
-				instance.remisionAbono(0)
-				instance.remisionAdeudo(0)
-				window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
-				window.localStorage.removeItem("remisionAbierta")
-				instance.remisionCerrada(false)
-				instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
-				instance.catalyzer(4)
-				instance.catalyzer2(4)
+				Materialize.toast('Esta remision solo puede ser editada en la sucursal que se creo.', 4000, 'red')
 			}
 		}
 	}
