@@ -59,7 +59,8 @@ Meteor.startup(function() {
 		    contrasena : "123456",
 		    consecutivo : 32,
 		    siglas : "MCV",
-		    maxRenglones : 5
+			maxRenglones : 5,
+			logo : "tintorama"
 		}
 		idSuc = Collections.Sucursales.insert(data);
 	}
