@@ -3,7 +3,7 @@ import MaterialDateTimePicker from 'material-datetime-picker';
 
 Template.remisiones.onCreated(function () {
 	const instance = this
-	instance.date = moment().format('DD/MM/YYYY')
+	instance.date = moment().format('MM/DD/YYYY')
 	instance.operador = new ReactiveField(Meteor.user().profile.name + ' ' + Meteor.user().profile.apellido)
 	instance.servicioSucursal = new ReactiveField()
 	instance.idCliente = new ReactiveField()
@@ -51,6 +51,7 @@ Template.remisiones.onCreated(function () {
 	instance.remisionAbono = new ReactiveField(0)
 	instance.remisionPagada = new ReactiveField(false)
 	instance.remisionEntregada = new ReactiveField(false)
+	instance.editLock = new ReactiveField(true)
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
@@ -139,6 +140,17 @@ Template.remisiones.onCreated(function () {
 			})
 			instance.serviciosSelect(listaServicios)
 		}
+
+		if (window.localStorage.remisionAbierta) {
+		let fechaCreacion = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).createdAt,
+				today = new Date();
+
+				if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+					instance.editLock(false)
+				} else {
+					instance.editLock(true)
+				}
+			 }
 	})
 	instance.autorun(function () {
 		instance.precioNumeral = function () {
@@ -204,7 +216,7 @@ Template.remisiones.onCreated(function () {
 					}
 				} while (i)
 				instance.fechaEntregaDB(dueDate)
-				return moment(dueDate).format('DD/MM/YYYY')
+				return moment(dueDate).format('YYYY-MM-DD')
 			}
 		}
 	})
@@ -363,7 +375,7 @@ Template.remisiones.onCreated(function () {
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			Meteor.call( 'createRemision', data, function (error,result) {
 				if (error) {
-					Materialize.toast('Hubo un error al inicializar la remision', 3000, 'red')
+					Materialize.toast('Hubo un error al inicializar la remisión', 3000, 'red')
 				} else {
 					window.localStorage.remisionPendiente = result
 					instance.idRemision({idRemision:result})
@@ -393,7 +405,7 @@ Template.remisiones.onCreated(function () {
 					instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
 					$('#buscarPrendaModal').openModal({});
 				} else {
-					Materialize.toast('Las siglas no coinciden con alguna categoria existente.', 3000, 'red')
+					Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
 				}
 			}
 		},
@@ -549,11 +561,11 @@ Template.remisiones.onCreated(function () {
 				switch (importedFix) {
 					case "Nan":
 						$(".js-remision-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					case undefined:
 						$(".js-remision-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					default:
 						$(".js-remision-importe").val(parseFloat($(".js-remision-importe").val()).toFixed(2))
@@ -573,11 +585,11 @@ Template.remisiones.onCreated(function () {
 				switch (importedFix) {
 					case "Nan":
 						$(".js-cargo-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					case undefined:
 						$(".js-cargo-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					default:
 						$(".js-cargo-importe").val(parseFloat($(".js-cargo-importe").val()).toFixed(2))
@@ -597,11 +609,11 @@ Template.remisiones.onCreated(function () {
 				switch (importedFix) {
 					case "Nan":
 						$(".js-descuento-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					case undefined:
 						$(".js-descuento-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					default:
 						$(".js-descuento-importe").val(parseFloat($(".js-descuento-importe").val()).toFixed(2))
@@ -621,11 +633,11 @@ Template.remisiones.onCreated(function () {
 				switch (importedFix) {
 					case "Nan":
 						$(".js-descuentoPorcentual-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					case undefined:
 						$(".js-descuentoPorcentual-importe").val("")
-						Materialize.toast('Favor de escribir un numero en importe', 3000, 'red')
+						Materialize.toast('Favor de escribir un número en importe', 3000, 'red')
 						break;
 					default:
 						$(".js-descuentoPorcentual-importe").val(parseFloat($(".js-descuentoPorcentual-importe").val()).toFixed(2))
@@ -678,7 +690,7 @@ Template.remisiones.onCreated(function () {
 							}}
 							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data2, function (e, r) {
 								if (e) {
-									Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+									Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
 								} else {
 									const a = instance.catalyzer2()
 									instance.catalyzer2(a+1)
@@ -688,7 +700,7 @@ Template.remisiones.onCreated(function () {
 					})
 				} else {
 					if (instance.numPrendas()>=instance.sucursal().maxRenglones){
-						Materialize.toast('Ha alcanzado el maximo de prendas permitidas por remision', 3000, 'red')
+						Materialize.toast('Ha alcanzado el máximo de prendas permitidas por remisión', 3000, 'red')
 					} else {
 						Meteor.call( 'createPrendaRemision', data, function (error, result) {
 							if (error) {
@@ -879,11 +891,11 @@ Template.remisiones.onCreated(function () {
 			const idRem = instance.remisionAbierta()._id
 			Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
 				if (e) {
-					Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
+					Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
 				} else {
 					Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
 						if (err) {
-							Materialize.toast('Hubo un error al eliminar la remision', 3000, 'red')
+							Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
 						} else {
 							if (window.localStorage.remisionPendiente) {
 								window.localStorage.removeItem("remisionPendiente")
@@ -1016,7 +1028,7 @@ Template.remisiones.onCreated(function () {
 						})
 					} else {
 						Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
-						Materialize.toast('Favor de ingresar un total valido', 6500, 'red')
+						Materialize.toast('Favor de ingresar un total válido', 6500, 'red')
 					}
 				} else {
 					Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
@@ -1054,7 +1066,7 @@ Template.remisiones.onCreated(function () {
 				$('.js-abono-remision').val(instance.remisionAdeudo())
 				$('.js-abono-remision').focus()
 			} else {
-				Materialize.toast('Solo se puede abonar a esta remision en la sucursal que se creo', 4000, 'red')
+				Materialize.toast('Solo se puede abonar a esta remisión en la sucursal que se creó', 4000, 'red')
 			}
 		},
 		'click .js-abono-remision-cancel' (e) {
@@ -1112,9 +1124,9 @@ Template.remisiones.onCreated(function () {
 							if (err) {
 								Meteor.call('deletePago', {_id: r}, function (error, result) {
 									if (error) {
-										Materialize.toast('La remision no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										Materialize.toast('La remisión no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
 									} else {
-										Materialize.toast('Hubo un error al actualizar la remision', 3000, 'red')
+										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
 									}
 								})
 							} else {
@@ -1134,7 +1146,7 @@ Template.remisiones.onCreated(function () {
 				const id = {idRemision: instance.idRemision().idRemision}
 				FlowRouter.go("facturarRemision", id)
 			} else {
-				Materialize.toast('Solo se puede facturar esta remision en la sucursal que se creo', 4000, 'red')
+				Materialize.toast('Solo se puede facturar esta remisión en la sucursal que se creó', 4000, 'red')
 			}
 		},
 		// GUARDAR REMISION (CERRAR)
@@ -1169,7 +1181,7 @@ Template.remisiones.onCreated(function () {
 				e.preventDefault()
 				$('#entregarRemisionModal').openModal()
 			} else {
-				Materialize.toast('Solo se puede entregar esta remision en la sucursal que se creo', 4000, 'red')
+				Materialize.toast('Solo se puede entregar esta remisión en la sucursal que se creó', 4000, 'red')
 			}
 		},
 		'click .js-entregar-remision-cancel' (e) {
@@ -1198,30 +1210,66 @@ Template.remisiones.onCreated(function () {
 				var win = window.open("/printTicket/"+idRemision, '_blank');
 				win.focus();
 			} else {
-				Materialize.toast('Solo se puede imprimir esta remision en la sucursal que se creo', 4000, 'red')
+				Materialize.toast('Solo se puede imprimir esta remisión en la sucursal que se creó', 4000, 'red')
 			}
 		},
 		// EDITAR LA REMISION
 		'click .js-edit-remision' (e) {
-			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
-				if (instance.remisionAbierta().facturado===true) {
-					Materialize.toast('La remision ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
-				} else if (instance.remisionAbierta().entregado===true) {
-					Materialize.toast('La remision ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+			e.preventDefault()
+			if (instance.editLock() == true) {
+				$('#editarRemisionModal').openModal()
+			} else {
+				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+					if (instance.remisionAbierta().facturado===true) {
+						Materialize.toast('La remisión ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
+					} else if (instance.remisionAbierta().entregado===true) {
+						Materialize.toast('La remisión ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+					} else {
+						instance.remisionAbono(0)
+						instance.remisionAdeudo(0)
+						window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
+						window.localStorage.removeItem("remisionAbierta")
+						instance.remisionCerrada(false)
+						instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+						instance.catalyzer(4)
+						instance.catalyzer2(4)
+					}
 				} else {
-					instance.remisionAbono(0)
-					instance.remisionAdeudo(0)
-					window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
-					window.localStorage.removeItem("remisionAbierta")
-					instance.remisionCerrada(false)
-					instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
-					instance.catalyzer(4)
-					instance.catalyzer2(4)
+					Materialize.toast('Esta remisión solo puede ser editada en la sucursal que se creó.', 4000, 'red')
+				}
+			}
+		},
+		'click .js-editar-remision-cancel' (e) {
+			e.preventDefault()
+			$('#editarRemisionModal').closeModal({})
+		},
+		'click .js-editar-remision-accept' (e) {
+			e.preventDefault()
+			console.log(document.getElementById("editPassword").value);
+			if (document.getElementById("editPassword").value == 'modrem') {
+				$('#editarRemisionModal').closeModal({})
+				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+					if (instance.remisionAbierta().facturado===true) {
+						Materialize.toast('La remisión ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
+					} else if (instance.remisionAbierta().entregado===true) {
+						Materialize.toast('La remisión ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+					} else {
+						instance.remisionAbono(0)
+						instance.remisionAdeudo(0)
+						window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
+						window.localStorage.removeItem("remisionAbierta")
+						instance.remisionCerrada(false)
+						instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+						instance.catalyzer(4)
+						instance.catalyzer2(4)
+					}
+				} else {
+					Materialize.toast('Esta remisión solo puede ser editada en la sucursal que se creó.', 4000, 'red')
 				}
 			} else {
-				Materialize.toast('Esta remision solo puede ser editada en la sucursal que se creo.', 4000, 'red')
+				Materialize.toast('Contraseña incorrecta.', 4000, 'red')
 			}
-		}
+		},
 	}
 })
 
