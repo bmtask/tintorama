@@ -62,7 +62,7 @@
 							<span>{{instance.fechaEntrega}}</span>
 						{{else}}
 							<!-- <div class="datetimepicker-holder"></div> -->
-							<input class="datepicker main-servicio-input js-fechaEntrega-remision"  id="fechaDeEntrega" type="text">
+							<input type="date" class="main-servicio-input js-fechaEntrega-remision" value="{{instance.fechaEntrega}}">
 						{{/if}}
 					</div>
 					<!-- PROCESO -->
@@ -343,9 +343,11 @@
 							Entregar
 						</div>
 					{{else}}
+						{{#if instance.remisionPagada}}
 						<div class="btn resumen-boton-entregar js-entregar-remision">
 							Entregar
 						</div>
+						{{/if}}
 					{{/if}}
 				</div>
 			{{/if}}
@@ -361,6 +363,7 @@
 	{{>modalCancelarRemision parent=instance}}
 	{{>modalAbonarRemision parent=instance}}
 	{{>modalEntregarRemision parent=instance}}
+	{{>modalEditarRemision parent=instance}}
 </template>
 
 <template name="modalBuscarClienteRemisiones">
@@ -532,12 +535,12 @@
 	{{>modalStyles}}
 	<div id="cancelarRemisionModal" class="modal">
 		<div class="modal-header">
-			<span>CANCELAR REMISION</span>
+			<span>CANCELAR REMISIÓN</span>
 		</div>
 		<form class="js-cancelar-remision-form">
 			<div class="modal-form">
 				<div class="modal-container">
-					<span>Desea cancelar definitivamente esta remision?</span>
+					<span>Desea cancelar definitivamente esta remisión?</span>
 				</div>
 				<div class="modal-actions">
 					<div class="modal-cancel js-cancelar-remision-cancel waves-effect waves-proyecto">
@@ -601,6 +604,33 @@
 					</div>
 					<div class="modal-confirm js-entregar-remision-accept waves-effect waves-proyecto">
 						SÍ
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+
+<template name="modalEditarRemision">
+	{{>modalStyles}}
+	<div id="editarRemisionModal" class="modal">
+		<div class="modal-header">
+			Editar Remisión
+		</div>
+		<form class="js-abonar-remision-form">
+			<div class="modal-form">
+				<div class="modal-container">
+		          <div class="modal-input">
+		            <div class="modal-input-label">Contraseña</div>
+		            <input class="modal-input input-bar" type="password" id="editPassword" placeholder="Ingresar Contraseña">
+		          </div>
+			  	</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-editar-remision-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-editar-remision-accept waves-effect waves-proyecto">
+						ACEPTAR
 					</div>
 				</div>
 			</div>

@@ -11,11 +11,15 @@ $(document).keydown(function(e){
 });
 
 Template.homeLayout.onCreated(function () {
-	const instance = this
-	instance.idSucursal = new ReactiveField()
-	instance.sucursalSeleccionada = new ReactiveField()
+	let instance = this
+	// instance.catalyzer = new ReactiveField(0)
+	instance.autorun(function () {
+		// instance.catalyzer()
+		sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
 
-
+		if (sucursalesSub.ready()) {
+		}
+	})
 })
 
 Template.homeLayout.events({
@@ -23,12 +27,13 @@ Template.homeLayout.events({
 		e.preventDefault()
 		$('#switchSucursal').closeModal();
 	},
-	'click .js-seleccionar-sucursal' (e) {
+	'click .js-seleccionar-sucursal' (e, instance) {
 		e.preventDefault()
 		const context = findOwnContext(e.target),
 		idS = context.data.self._id
 		window.localStorage.removeItem("sucursal")
 		window.localStorage.sucursal = idS
+		// instance.catalyzer(1)
 		$('#switchSucursal').closeModal();
 	}
 })
@@ -48,9 +53,16 @@ Template.backNav.events({
 
 Template.homeUserSideNav.onCreated(function () {
 	let instance = this
+	instance.nombreSucursal = new ReactiveVar()
 	instance.autorun(function () {
 		FlowRouter.watchPathChange()
 		$('.button-collapse').sideNav('hide')
+		sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
+
+		if (sucursalesSub.ready()) {
+			let nombre = Collections.Sucursales.findOne({_id:window.localStorage.sucursal}).nombre
+			instance.nombreSucursal.set(nombre)
+		}
 	})
 })
 
