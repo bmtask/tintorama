@@ -6,7 +6,7 @@ $(document).keydown(function(e){
 			Meteor.logout()
 		}
 		else if (e.keyCode==48 && Meteor.user().roles[0] == "admin") {
-			if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta == "" ) {
+			if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta == undefined ) {
 				$('#switchSucursal').openModal();
 			}else {
 				Materialize.toast('Favor de cerrar la remisión antes de cambiar de sucursal', 3000, 'red')
