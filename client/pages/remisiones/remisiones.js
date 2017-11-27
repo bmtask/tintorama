@@ -140,17 +140,6 @@ Template.remisiones.onCreated(function () {
 			})
 			instance.serviciosSelect(listaServicios)
 		}
-
-		if (window.localStorage.remisionAbierta) {
-		let fechaCreacion = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).createdAt,
-				today = new Date();
-
-				if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
-					instance.editLock(false)
-				} else {
-					instance.editLock(true)
-				}
-			 }
 	})
 	instance.autorun(function () {
 		instance.precioNumeral = function () {
@@ -241,9 +230,19 @@ Template.remisiones.onCreated(function () {
 			return parseFloat(suma.toFixed(2))
 		}
 	})
-	// instace.autorun(function(){
-	//
-	// })
+	instance.autorun(function () {
+    instance.prueba = function () {
+    if (window.localStorage.remisionAbierta) {
+    let fechaCreacion = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).createdAt,
+        today = new Date();
+    if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+        instance.editLock(false)
+        } else {
+            instance.editLock(true)
+        }
+       }
+      }
+    })
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 		'click .js-nuevo-cliente' (e) {
