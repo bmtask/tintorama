@@ -1,6 +1,7 @@
 import {Collections} from "/lib/collections/schema.js"
 import MaterialDateTimePicker from 'material-datetime-picker';
 
+
 Template.remisiones.onCreated(function () {
 	const instance = this
 	instance.date = moment().format('MM/DD/YYYY')
@@ -125,8 +126,9 @@ Template.remisiones.onCreated(function () {
 			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', {idSucursal:window.localStorage.sucursal, bloqueado:false}),
 			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', {_id:window.localStorage.sucursal}),
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
-			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {})
-		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() ) {
+			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
+			pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
+		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready() ) {
 			instance.servicios(Collections.Servicios.find().fetch())
 			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
@@ -231,17 +233,33 @@ Template.remisiones.onCreated(function () {
 		}
 	})
 	instance.autorun(function () {
-    instance.prueba = function () {
-    if (window.localStorage.remisionAbierta) {
-    let fechaCreacion = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).createdAt,
-        today = new Date();
-    if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
-        instance.editLock(false)
-        } else {
-            instance.editLock(true)
-        }
-       }
-      }
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+		if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
+		let fechaCreacion = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).createdAt,
+				today = new Date();
+		if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+				instance.editLock(false)
+				} else {
+						instance.editLock(true)
+				}
+			}
+    })
+	instance.autorun(function () {
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+		if (remisionesSub.ready()) {
+		$(document).keydown(function(e){
+			if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+				let entregado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).entregado,
+						facturado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).facturado
+				if (entregado==false && facturado==undefined) {
+					if (e.altKey)
+						if (e.keyCode==68) {
+							$('#devolucionModal').openModal();
+						}
+					}
+				}
+			});
+		 }
     })
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
@@ -1101,7 +1119,7 @@ Template.remisiones.onCreated(function () {
 							if (err) {
 								Meteor.call('deletePago', {_id: r}, function (error, result) {
 									if (error) {
-										Materialize.toast('La remisión no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
 									} else {
 										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
 									}
@@ -1123,7 +1141,7 @@ Template.remisiones.onCreated(function () {
 							if (err) {
 								Meteor.call('deletePago', {_id: r}, function (error, result) {
 									if (error) {
-										Materialize.toast('La remisión no se actualizo pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
 									} else {
 										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
 									}
@@ -1244,7 +1262,6 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-editar-remision-accept' (e) {
 			e.preventDefault()
-			console.log(document.getElementById("editPassword").value);
 			if (document.getElementById("editPassword").value == 'modrem') {
 				$('#editarRemisionModal').closeModal({})
 				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
@@ -1266,6 +1283,47 @@ Template.remisiones.onCreated(function () {
 					Materialize.toast('Esta remisión solo puede ser editada en la sucursal que se creó.', 4000, 'red')
 				}
 			} else {
+				Materialize.toast('Contraseña incorrecta.', 4000, 'red')
+			}
+		},
+    // DEVOLUCION
+		'click .js-devolucion-cancel' (e) {
+			e.preventDefault()
+			$('#devolucionModal').closeModal({})
+		},
+		'click .js-devolucion-accept' (e) {
+			e.preventDefault()
+			if (document.getElementById("devolucionPassword").value == 'DEVREM') {
+				let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch(),
+						ids = pagosRemision.map( (x) => {
+							return x._id
+						})
+						console.log(pagosRemision);
+						console.log(ids);
+						let devolucion = pagosRemision.map( (x) => {
+							return x.cantidad
+						}),
+						cantDev = devolucion.reduce(function(a, b){ return a + b; });
+						data = {_id: {$in: ids }}
+
+				const abono = cantDev,
+							nuevaDeuda = instance.remisionAbierta().adeudo + abono
+
+							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 1}}, function (err, res) {
+							  if (err) {
+									Materialize.toast('No se pudo actualizar la remisión', 5000, 'red')
+							  } else {
+									Meteor.call('deletePago', data, function (error, result) {
+										if (error) {
+											Materialize.toast('La remisión se actualizó pero el pago no fue eliminado, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										} else {
+											Materialize.toast('Devolución exitosa', 3000, 'green')
+											 $('#devolucionModal').closeModal({})
+										}
+									})
+							  }
+							})
+						} else {
 				Materialize.toast('Contraseña incorrecta.', 4000, 'red')
 			}
 		},
