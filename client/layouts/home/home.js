@@ -1,5 +1,48 @@
 import { Collections } from "/lib/collections/schema"
 
+$(document).keydown(function(e){
+	if (e.altKey)
+		if (e.keyCode==49) {
+			Meteor.logout()
+		}
+		else if (e.keyCode==48 && Meteor.user().roles[0] == "admin") {
+			if (window.localStorage.remisionPendiente == undefined && (window.localStorage.remisionAbierta == undefined || window.localStorage.remisionAbierta == "") ) {
+						$('#switchSucursal').openModal();
+			}else {
+				Materialize.toast('Favor de cerrar la remisión antes de cambiar de sucursal', 3000, 'red')
+			}
+		}
+});
+
+Template.homeLayout.onCreated(function () {
+	let instance = this
+	// instance.catalyzer = new ReactiveField(0)
+	instance.autorun(function () {
+		// instance.catalyzer()
+		sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
+
+		if (sucursalesSub.ready()) {
+		}
+	})
+})
+
+Template.homeLayout.events({
+	'click .js-buscar-sucursal-cancel' (e, temp) {
+		e.preventDefault()
+		$('#switchSucursal').closeModal();
+	},
+	'click .js-seleccionar-sucursal' (e, instance) {
+		e.preventDefault()
+		const context = findOwnContext(e.target),
+		idS = context.data.self._id
+		window.localStorage.removeItem("sucursal")
+		window.localStorage.sucursal = idS
+		// instance.catalyzer(1)
+		$('#switchSucursal').closeModal();
+	}
+})
+
+
 Template.homeUser.onRendered(function () {
 	const instance = this
 	Blaze.renderWithData(Template.navStyles, instance, document.querySelector('.styles-parent-node'))
@@ -14,21 +57,16 @@ Template.backNav.events({
 
 Template.homeUserSideNav.onCreated(function () {
 	let instance = this
+	instance.nombreSucursal = new ReactiveVar()
 	instance.autorun(function () {
 		FlowRouter.watchPathChange()
 		$('.button-collapse').sideNav('hide')
-	})
-})
-Template.homeLayout.onCreated(function () {
-	let instance = this
-	instance.autorun(function () {
-		$(document).keydown(function(e){
-		if (e.altKey)
-		if (e.keyCode==27) {
-			console.log("yoloooooooooo");
-					Meteor.logout()
+		sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
+
+		if (sucursalesSub.ready()) {
+			let nombre = Collections.Sucursales.findOne({_id:window.localStorage.sucursal}).nombre
+			instance.nombreSucursal.set(nombre)
 		}
-		});
 	})
 })
 

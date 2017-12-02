@@ -48,6 +48,7 @@ function cleanProductos (instance) {
 
 Template.printTicket.onCreated(function () {
     let instance = this
+	instance.logo = new ReactiveField()
     instance.idPedido = new ReactiveVar (FlowRouter.getParam("id"))
     instance.pedido = new ReactiveVar ()
     instance.productosPedido = new ReactiveVar ()
@@ -65,7 +66,7 @@ Template.printTicket.onCreated(function () {
     // let subProductosPedido = instance.subscribe("productoExistenciasPedido", instance.idPedido.get())
     // let subPago = instance.subscribe("pagosPedido", instance.idPedido.get())
     // let subConceptos = instance.subscribe('tipoDePagosAll');
-	
+
 
     // instance.autorun(function () {
     //     if (subPedido.ready() && subProductosPedido.ready() && subPago.ready() && subConceptos.ready()) {
@@ -174,7 +175,7 @@ Template.printTicket.onCreated(function () {
 	// 		}
     //     }
     // })
-	
+
 	//Nuevas Subscriptions
 	let subRemision = instance.subscribe("simplePublish","Remisiones",{"_id":instance.idRemision()})
 	let subConceptos = instance.subscribe("simplePublish","TiposDePago",{})
@@ -186,7 +187,7 @@ Template.printTicket.onCreated(function () {
 	//Nuevo autorun
 	instance.autorun(function(){
 		if (subRemision.ready() && subProductosRemision.ready() && subPago.ready() && subConceptos.ready() && subPrendas.ready() && subTiposDePago.ready() && subServicios.ready()) {
-			
+
 			instance.remision(Collections.Remisiones.findOne())
 			instance.productosPedido.set(Collections.PrendasRemision.find().fetch())
 			let sumPagos = 0
@@ -198,9 +199,9 @@ Template.printTicket.onCreated(function () {
 				}
 			})
 			instance.pagos.set(pagos);
-			
+
 			instance.dict.set("folio", instance.remision().folio)
-			
+
             // Suscripcion para traer a los usuarios relacionados a la venta
 			//No hace falta subscribirse a users para buscar al cajero
             let subCliente = instance.subscribe('simplePublish',"Clientes",{"_id":instance.remision().idCliente})
@@ -214,30 +215,35 @@ Template.printTicket.onCreated(function () {
                 }
 				instance.dict.set("cajero", Collections.users.findOne(instance.remision().createdBy).profile.name)
             }
-			
+
 			instance.productos.set(Collections.Prendas.find().fetch())
 			let subSucursal = instance.subscribe("simplePublish", "Sucursales", {"_id":instance.remision().idSucursal})
 			if (subSucursal.ready()) {
 				instance.sucursal.set(Collections.Sucursales.findOne())
 				instance.dict.set("sucursal", instance.sucursal.get().nombre)
 				instance.dict.set("direccion", instance.sucursal.get().direccion)
+				if (instance.sucursal.get().logo == "tintorama") {
+					instance.logo('/logos/tintoramaLogo.png')
+				} else {
+					instance.logo('/logos/LaundryBox.png')
+				}
 				// instance.dict.set("infoTicket", instance.sucursal.get().infoTicket)
 			}
 			cleanProductos(instance)
-			
+
 			instance.dict.set("total", instance.remision().total)
 			instance.dict.set("cargo", instance.remision().cargo)
 			instance.dict.set("pagoPendiente", instance.remision().adeudo)
 			instance.dict.set("fecha", instance.remision().fechaEntrega)
-			
+
 			let fechaCreacion = moment(instance.remision().createdAt)
 			instance.dict.set("fechaCreacion", fechaCreacion.format("DD/MM/YYYY") + " " + fechaCreacion.format("HH:mm"))
-			
+
 			//////Funciones de impresion automatica y con teclado///////////////////
 			document.onkeypress = function(evt) {
 				evt = evt || window.event;
 				var charCode = evt.keyCode || evt.which;
-				
+
 				//window.print();window.close();
 				if (charCode == 13) {
 					let script = "<script>let pageContent = document.querySelector('.page-content');pageContent.style.cssText = 'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';$('.ds-imprimir-btn').hide();$('.agr-nav-fixed').hide();setTimeout(function(){ window.print();window.close(); }, 100);</script>";
@@ -257,7 +263,7 @@ Template.printTicket.onCreated(function () {
 				}
 			};
 			//Impresion automatica al entrar a la pagina//
-			
+
 			// setTimeout(function(){
 			// 	let script = "<script>let pageContent = document.querySelector('.page-content');pageContent.style.cssText = 'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';$('.ds-imprimir-btn').hide();$('.agr-nav-fixed').hide();setTimeout(function(){ window.print();window.close(); }, 100);</script>";
 			// 	let navHTML = "<div class='container-fixed js-top-nav'><nav class='agr-nav'><div class='nav-wrapper'><div class='agr-brand-logo'><img class='agr-logo'src='/logos/divinataBlack.jpg'alt='Logo'/></div></div></nav></div>";
@@ -274,8 +280,8 @@ Template.printTicket.onCreated(function () {
 			// 	);
 			// }, 2000);
 			////////////////////////////////////////////////////////////////////////
-					
-			
+
+
 		}
 	})
 
@@ -326,14 +332,14 @@ Template.printTicket.onCreated(function () {
 Template.printTicket.events({
     "click .js-imprimir" (e, instance) {
         e.preventDefault()
-        
+
 		let script = "<script>let pageContent = document.querySelector('.page-content');pageContent.style.cssText = 'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';$('.ds-imprimir-btn').hide();$('.agr-nav-fixed').hide();setTimeout(function(){ window.print();window.close(); }, 100);</script>";
 		// let navHTML = "<div class='container-fixed js-top-nav'><nav class='agr-nav'><div class='nav-wrapper'><div class='agr-brand-logo'><img class='agr-logo'src='/logos/divinataBlack.jpg'alt='Logo'/></div></div></nav></div>";
-		
+
 		var yourDOCTYPE = "<!DOCTYPE html...";
 		var printPreview = window.open('about:blank', 'print_preview');
 		var printDocument = printPreview.document;
-		
+
 		printDocument.open();
 		printDocument.write(yourDOCTYPE+
 			"<html>"+
@@ -341,7 +347,7 @@ Template.printTicket.events({
 			document.documentElement.innerHTML+script+
 			"</html>"
 		);
-	
+
     },
-	
+
 })

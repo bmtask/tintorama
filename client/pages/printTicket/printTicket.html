@@ -1,6 +1,9 @@
 <template name="printTicket">
 <div class="open-side-order-content">
     <div class="current-side-order-container">
+		<div class='container-fixed'>
+			<img class='' src={{instance.logo}} alt='Logo'/>
+		</div>
 		<div class="sucursalContainer">
 			<div class="sucursal-label">SUCURSAL {{ instance.dict.get "sucursal" }}</div>
 			<div class="sucursal-address">{{ instance.dict.get "direccion" }}</div>
@@ -20,7 +23,7 @@
 			{{/if}}
             <!--<img class="agr-logo" src="/logos/divinataWhite.png" alt="Logo">-->
         </div>
-        
+
         <!-- <div class="current-side-order-cashier">
 			<div class="">
 			</div>
