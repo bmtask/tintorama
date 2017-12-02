@@ -1,0 +1,1 @@
+FROM bmtask/meteord:onbuild
