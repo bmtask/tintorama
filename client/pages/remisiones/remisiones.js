@@ -247,14 +247,27 @@ Template.remisiones.onCreated(function () {
 	instance.autorun(function () {
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (remisionesSub.ready()) {
-		$(document).keydown(function(e){
-			if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
-				let entregado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).entregado,
-						facturado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).facturado
-				if (entregado==false && facturado==undefined) {
-					if (e.altKey)
-						if (e.keyCode==68) {
-							$('#devolucionModal').openModal();
+			$(document).keydown(function(e){
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+					let entregado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).entregado,
+							facturado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).facturado,
+							pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch()
+							pagosCortados = pagosRemision.map( (x) => {
+								if (x.corteDeCaja==true) {
+									return x
+								}
+							})
+					if (entregado==false && facturado==undefined && pagosRemision.length>=1 && pagosCortados[0]==undefined) {
+						if (e.altKey) {
+							if (e.keyCode==68) {
+								$('#devolucionModal').openModal();
+							}
+						}
+					} else if (pagosCortados.length>=1) {
+						if (e.altKey) {
+							if (e.keyCode==68) {
+								Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+							}
 						}
 					}
 				}
@@ -992,9 +1005,13 @@ Template.remisiones.onCreated(function () {
 						entregadoNuevo = false
 						folioNuevo = siglasFolio + consecutivoFolio
 						consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
-						numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + etiqueta.numerosConsecutivos[numPrendasIndex]
+						numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + numeral(etiqueta.numerosConsecutivos[numPrendasIndex]).format('000')
 						idEtiquetaNueva = idEtiqueta
-						newConsecutivoArray[numPrendasIndex] += 1
+						if (newConsecutivoArray[numPrendasIndex]>=999) {
+							newConsecutivoArray[numPrendasIndex] = 1
+						} else {
+							newConsecutivoArray[numPrendasIndex] += 1
+						}
 					}
 					if (adeudoNuevo>=0) {
 						const data = {$set:{
@@ -1298,8 +1315,6 @@ Template.remisiones.onCreated(function () {
 						ids = pagosRemision.map( (x) => {
 							return x._id
 						})
-						console.log(pagosRemision);
-						console.log(ids);
 						let devolucion = pagosRemision.map( (x) => {
 							return x.cantidad
 						}),
@@ -1318,7 +1333,7 @@ Template.remisiones.onCreated(function () {
 											Materialize.toast('La remisión se actualizó pero el pago no fue eliminado, favor de contactar al gerente para elminar el pago', 5000, 'red')
 										} else {
 											Materialize.toast('Devolución exitosa', 3000, 'green')
-											 $('#devolucionModal').closeModal({})
+											 $('#devolucionModal').closeModal({complete() {document.getElementById("devolucionPassword").value=''}})
 										}
 									})
 							  }
