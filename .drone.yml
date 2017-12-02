@@ -5,4 +5,4 @@ pipeline:
     tags: 1.1
     secrets: [ docker_username, docker_password ]
 
-branches: master
+branches: master 
