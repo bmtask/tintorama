@@ -365,6 +365,7 @@
 	{{>modalEntregarRemision parent=instance}}
 	{{>modalEditarRemision parent=instance}}
 	{{>modalDevolucion parent=instance}}
+	{{>modalReimpresion parent=instance}}
 </template>
 
 <template name="modalBuscarClienteRemisiones">
@@ -658,6 +659,33 @@
 						NO
 					</div>
 					<div class="modal-confirm js-devolucion-accept waves-effect waves-proyecto">
+						SÍ
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+
+<template name="modalReimpresion">
+	{{>modalStyles}}
+	<div id="reimpresionModal" class="modal">
+		<div class="modal-header">
+			<span>Reimpresión</span>
+		</div>
+		<form class="js-reimpresion-form">
+			<div class="modal-form">
+				<div class="modal-container">
+					<div class="modal-input">
+						<div class="modal-input-label">Contraseña</div>
+						<input class="modal-input input-bar" type="password" id="reimpresionPassword" placeholder="Ingresar Contraseña">
+					</div>
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-reimpresion-cancel waves-effect waves-proyecto">
+						NO
+					</div>
+					<div class="modal-confirm js-reimpresion-accept waves-effect waves-proyecto">
 						SÍ
 					</div>
 				</div>
