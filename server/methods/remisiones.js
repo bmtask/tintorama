@@ -48,4 +48,40 @@ Meteor.methods({
 		check(data, Schemas.Sucursal)
 		return Collections.Sucursales.update(id, data)
 	},
+	'verifyPassword' (id, data, concepto) {
+		check(data, String)
+		check(id, Object)
+		check(concepto, String)
+		switch (concepto) {
+			case 'devolucion':
+			if (data=="DEVREM") {
+				return true
+			} else {
+				throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+			}
+				break;
+			case 'cancelar':
+				if (data=="canrem") {
+					return true
+				} else {
+					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+				}
+					break;
+			case 'reimpresion':
+				if (data=="Matris") {
+					return true
+				} else {
+					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+				}
+					break;
+			case 'edicion':
+				if (data=="modrem") {
+						return true
+					} else {
+						throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+					}
+						break;
+			default:
+		}
+	},
 });
