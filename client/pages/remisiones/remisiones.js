@@ -920,6 +920,8 @@ Template.remisiones.onCreated(function () {
 				else {
 					$('#cancelarRemisionModal').openModal()
 				}
+			} else {
+				Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
 			}
 		},
 		'click .js-cancelar-remision-cancel' (e) {
@@ -1001,6 +1003,7 @@ Template.remisiones.onCreated(function () {
 					const idEtiqueta = instance.sucursal().etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
 						numPrendasIndex = instance.remisionAbierta().numPrendas - 1
+						if (idEtiqueta != undefined) {
 					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
 						newConsecutivoArray = etiqueta.numerosConsecutivos
 					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
@@ -1085,6 +1088,11 @@ Template.remisiones.onCreated(function () {
 						Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
 						Materialize.toast('Favor de ingresar un total válido', 6500, 'red')
 					}
+
+				}else {
+					Materialize.toast('Favor de asignar una etiqueta al día de hoy.', 4000, 'red')
+				}
+
 				} else {
 					Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
 				}
