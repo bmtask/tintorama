@@ -918,36 +918,47 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cancelar-remision-accept' (e) {
 			e.preventDefault()
-			const idRem = instance.remisionAbierta()._id
-			Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
-				if (e) {
-					Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
-				} else {
-					Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
-						if (err) {
-							Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
-						} else {
-							if (window.localStorage.remisionPendiente) {
-								window.localStorage.removeItem("remisionPendiente")
-							} else if (window.localStorage.remisionAbierta) {
-								window.localStorage.removeItem("remisionAbierta")
-								instance.remisionCerrada(false)
+			const idRem = instance.remisionAbierta()._id,
+						abono = cantDev,
+						password = document.querySelector("#devolucionPassword").value,
+						id = {_id: instance.idRemision().idRemision},
+						concepto = 'cancelar'
+
+			Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
+						if (res) {
+					Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
+					if (e) {
+						Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
+					} else {
+						Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
+							if (err) {
+								Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
+							} else {
+								if (window.localStorage.remisionPendiente) {
+									window.localStorage.removeItem("remisionPendiente")
+								} else if (window.localStorage.remisionAbierta) {
+									window.localStorage.removeItem("remisionAbierta")
+									instance.remisionCerrada(false)
+								}
+								instance.idRemision(false)
+								instance.remisionAbierta(false)
+								instance.idCliente(false)
+								instance.numPrendas(0)
+								instance.descuento(0)
+								instance.cargo(0)
+								instance.descuentoTotal(0)
+								instance.descuentoContado(0)
+								instance.remisionAdeudo(0)
+								instance.remisionAbono(0)
+								$('#cancelarRemisionModal').closeModal()
 							}
-							instance.idRemision(false)
-							instance.remisionAbierta(false)
-							instance.idCliente(false)
-							instance.numPrendas(0)
-							instance.descuento(0)
-							instance.cargo(0)
-							instance.descuentoTotal(0)
-							instance.descuentoContado(0)
-							instance.remisionAdeudo(0)
-							instance.remisionAbono(0)
-							$('#cancelarRemisionModal').closeModal()
-						}
-					})
-				}
-			})
+						})
+					}
+				})
+			} else {
+			Materialize.toast('Contraseña incorrecta.', 5000, 'red')
+			}
+		})
 		},
 		// TERMINAR LA REMISION
 		'click .js-terminar-remision' (e) {
@@ -1263,16 +1274,17 @@ Template.remisiones.onCreated(function () {
 		'click .js-reimpresion-accept' (e) {
 			e.preventDefault()
 			const pass = document.querySelector("#reimpresionPassword").value,
-				id = {_id: instance.idRemision().idRemision}
-			// Meteor.call("passReimpresion", id, pass, function (e, r) {
-			// 	if (e) {
-			// 		Materialize.toast(e.reason, 3000, 'red')
-			// 	} else {
+				id = {_id: instance.idRemision().idRemision},
+				concepto = 'reimpresion'
+			Meteor.call("verifyPassword", id, pass, concepto, function (e, r) {
+				if (e) {
+					Materialize.toast(e.reason, 3000, 'red')
+				} else {
 					let idRemision = instance.idRemision().idRemision
 					var win = window.open("/printTicket/"+idRemision, '_blank');
 					win.focus();
-			// }
-			// })
+				}
+			})
 		},
 		// EDITAR LA REMISION
 		'click .js-edit-remision' (e) {
@@ -1306,38 +1318,45 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-editar-remision-accept' (e) {
 			e.preventDefault()
-			if (document.getElementById("editPassword").value == 'modrem') {
-				$('#editarRemisionModal').closeModal({})
-				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
-					if (instance.remisionAbierta().facturado===true) {
-						Materialize.toast('La remisión ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
-					} else if (instance.remisionAbierta().entregado===true) {
-						Materialize.toast('La remisión ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
-					} else {
-						instance.remisionAbono(0)
-						instance.remisionAdeudo(0)
-						window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
-						window.localStorage.removeItem("remisionAbierta")
-						instance.remisionCerrada(false)
-						instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
-						instance.catalyzer(4)
-						instance.catalyzer2(4)
-					}
-				} else {
-					Materialize.toast('Esta remisión solo puede ser editada en la sucursal que se creó.', 4000, 'red')
-				}
-			} else {
-				Materialize.toast('Contraseña incorrecta.', 4000, 'red')
-			}
+			const password = document.querySelector("#editPassword").value,
+						id = {_id: instance.idRemision().idRemision},
+						concepto = 'devolucion'
+
+			Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
+						if (res) {
+							$('#editarRemisionModal').closeModal({})
+							if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+								if (instance.remisionAbierta().facturado===true) {
+									Materialize.toast('La remisión ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
+								} else if (instance.remisionAbierta().entregado===true) {
+									Materialize.toast('La remisión ya se encuentra entregada, ya no es posible editarla', 3000, 'red')
+								} else {
+									instance.remisionAbono(0)
+									instance.remisionAdeudo(0)
+									window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
+									window.localStorage.removeItem("remisionAbierta")
+									instance.remisionCerrada(false)
+									instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
+									instance.catalyzer(4)
+									instance.catalyzer2(4)
+								}
+							} else {
+								Materialize.toast('Esta remisión solo puede ser editada en la sucursal que se creó.', 4000, 'red')
+							}
+						} else {
+							Materialize.toast('Contraseña incorrecta.', 5000, 'red')
+						}
+					})
+
 		},
     	// DEVOLUCION
 		'click .js-devolucion-cancel' (e) {
 			e.preventDefault()
 			$('#devolucionModal').closeModal({})
+			document.querySelector('.js-devolucion-password').value = ''
 		},
 		'click .js-devolucion-accept' (e) {
 			e.preventDefault()
-			if (document.getElementById("devolucionPassword").value == 'DEVREM') {
 				let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch(),
 						ids = pagosRemision.map( (x) => {
 							return x._id
@@ -1347,27 +1366,32 @@ Template.remisiones.onCreated(function () {
 						}),
 						cantDev = devolucion.reduce(function(a, b){ return a + b; });
 						data = {_id: {$in: ids }}
-
 				const abono = cantDev,
+							password = document.querySelector("#devolucionPassword").value,
+							id = {_id: instance.idRemision().idRemision},
+							concepto = 'devolucion',
 							nuevaDeuda = instance.remisionAbierta().adeudo + abono
 
-							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 1}}, function (err, res) {
-							  if (err) {
-									Materialize.toast('No se pudo actualizar la remisión', 5000, 'red')
+							Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
+							  if (res) {
+									Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 1}}, function (err, res) {
+									  if (err) {
+									    Materialize.toast('No se pudo actualizar la remisión', 5000, 'red')
+									  } else {
+									    Meteor.call('deletePago', data, function (error, result) {
+									      if (error) {
+									        Materialize.toast('La remisión se actualizó pero el pago no fue eliminado, favor de contactar al gerente para elminar el pago', 5000, 'red')
+									      } else {
+									        Materialize.toast('Devolución exitosa', 3000, 'green')
+									         $('#devolucionModal').closeModal({complete() {document.getElementById("devolucionPassword").value=''}})
+									      }
+									    })
+									    }
+									  })
 							  } else {
-									Meteor.call('deletePago', data, function (error, result) {
-										if (error) {
-											Materialize.toast('La remisión se actualizó pero el pago no fue eliminado, favor de contactar al gerente para elminar el pago', 5000, 'red')
-										} else {
-											Materialize.toast('Devolución exitosa', 3000, 'green')
-											 $('#devolucionModal').closeModal({complete() {document.getElementById("devolucionPassword").value=''}})
-										}
-									})
+									Materialize.toast('Contraseña incorrecta.', 5000, 'red')
 							  }
 							})
-						} else {
-				Materialize.toast('Contraseña incorrecta.', 4000, 'red')
-			}
 		},
 	}
 })
