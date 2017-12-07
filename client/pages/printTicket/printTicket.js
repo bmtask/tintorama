@@ -332,21 +332,26 @@ Template.printTicket.onCreated(function () {
 Template.printTicket.events({
     "click .js-imprimir" (e, instance) {
         e.preventDefault()
+		Meteor.call('updateRemision', {_id: FlowRouter.getParam('id')}, {$set:{impreso: true}}, function (error, result) {
+			if (error) {
+				Materialize.toast('Hubo un error al imprimir', 3000, 'red')
+			} else {
+				let script = "<script>let pageContent = document.querySelector('.page-content');pageContent.style.cssText = 'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';$('.ds-imprimir-btn').hide();$('.agr-nav-fixed').hide();setTimeout(function(){ window.print();window.close(); }, 100);</script>";
+				// let navHTML = "<div class='container-fixed js-top-nav'><nav class='agr-nav'><div class='nav-wrapper'><div class='agr-brand-logo'><img class='agr-logo'src='/logos/divinataBlack.jpg'alt='Logo'/></div></div></nav></div>";
 
-		let script = "<script>let pageContent = document.querySelector('.page-content');pageContent.style.cssText = 'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';$('.ds-imprimir-btn').hide();$('.agr-nav-fixed').hide();setTimeout(function(){ window.print();window.close(); }, 100);</script>";
-		// let navHTML = "<div class='container-fixed js-top-nav'><nav class='agr-nav'><div class='nav-wrapper'><div class='agr-brand-logo'><img class='agr-logo'src='/logos/divinataBlack.jpg'alt='Logo'/></div></div></nav></div>";
+				var yourDOCTYPE = "<!DOCTYPE html...";
+				var printPreview = window.open('about:blank', 'print_preview');
+				var printDocument = printPreview.document;
 
-		var yourDOCTYPE = "<!DOCTYPE html...";
-		var printPreview = window.open('about:blank', 'print_preview');
-		var printDocument = printPreview.document;
-
-		printDocument.open();
-		printDocument.write(yourDOCTYPE+
-			"<html>"+
-			// document.documentElement.innerHTML+navHTML+script+
-			document.documentElement.innerHTML+script+
-			"</html>"
-		);
+				printDocument.open();
+				printDocument.write(yourDOCTYPE+
+					"<html>"+
+					// document.documentElement.innerHTML+navHTML+script+
+					document.documentElement.innerHTML+script+
+					"</html>"
+				);
+			}
+		})
 
     },
 

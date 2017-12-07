@@ -987,13 +987,14 @@ Template.remisiones.onCreated(function () {
 					} else {
 						dia = Collections.Dias.findOne({dia:0})
 					}
-					const idEtiqueta = instance.sucursal() .etiquetas[`${dia._id}`],
+					const idEtiqueta = instance.sucursal().etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
 						numPrendasIndex = instance.remisionAbierta().numPrendas - 1
-					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNuevalet,
+					console.log(idEtiqueta)
+					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
 						newConsecutivoArray = etiqueta.numerosConsecutivos
-					// REMISIÓN EN EDICIÓN
 					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
+						// REMISIÓN EN EDICIÓN
 						const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
 						adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
 						entregadoNuevo = instance.remisionAbierta().entregado
@@ -1001,7 +1002,6 @@ Template.remisiones.onCreated(function () {
 						consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
 						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
 						idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
-						numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
 						if (adeudoNuevo == 0) {
 							estadoNuevo = 2
 						} else {
@@ -1235,8 +1235,13 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-entregar-remision-accept' (e) {
 			e.preventDefault()
-			Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {entregado: true}})
-			$('#entregarRemisionModal').closeModal({})
+			Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {entregado: true}}, function (e, r) {
+				if (e) {
+					Materialize.toast('Hubo un error al querer actualizar la remision', 3000, 'red')
+				} else {
+					$('#entregarRemisionModal').closeModal({})
+				}
+			})
 		},
 		// REROUTING (PENDIENTES E HISTORIAL)
 		'click .js-historial-remisiones' (e) {
@@ -1344,7 +1349,7 @@ Template.remisiones.onCreated(function () {
 					})
 
 		},
-    // DEVOLUCION
+    	// DEVOLUCION
 		'click .js-devolucion-cancel' (e) {
 			e.preventDefault()
 			$('#devolucionModal').closeModal({})
