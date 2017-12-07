@@ -910,17 +910,27 @@ Template.remisiones.onCreated(function () {
 		// CANCELAR LA REMISION
 		'click .js-cancelar-remision' (e) {
 			e.preventDefault()
-			$('#cancelarRemisionModal').openModal()
+			let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch().length
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				if (instance.remisionAbierta().entregado===true) {
+					Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+				} else if (pagosRemision != 0) {
+					Materialize.toast('La remisión tiene pago(s) efectuados, ya no es posible cancelarla', 3000, 'red')
+				}
+				else {
+					$('#cancelarRemisionModal').openModal()
+				}
+			}
 		},
 		'click .js-cancelar-remision-cancel' (e) {
 			e.preventDefault()
 			$('#cancelarRemisionModal').closeModal()
+			document.querySelector('.js-cancelar-password').value = ''
 		},
 		'click .js-cancelar-remision-accept' (e) {
 			e.preventDefault()
 			const idRem = instance.remisionAbierta()._id,
-						abono = cantDev,
-						password = document.querySelector("#devolucionPassword").value,
+						password = document.querySelector("#cancelarPassword").value,
 						id = {_id: instance.idRemision().idRemision},
 						concepto = 'cancelar'
 
@@ -951,6 +961,7 @@ Template.remisiones.onCreated(function () {
 								instance.remisionAdeudo(0)
 								instance.remisionAbono(0)
 								$('#cancelarRemisionModal').closeModal()
+								document.querySelector('.js-cancelar-password').value = ''
 							}
 						})
 					}
@@ -990,7 +1001,6 @@ Template.remisiones.onCreated(function () {
 					const idEtiqueta = instance.sucursal().etiquetas[`${dia._id}`],
 						etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
 						numPrendasIndex = instance.remisionAbierta().numPrendas - 1
-					console.log(idEtiqueta)
 					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
 						newConsecutivoArray = etiqueta.numerosConsecutivos
 					if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
@@ -1270,6 +1280,7 @@ Template.remisiones.onCreated(function () {
 		'click .js-reimpresion-cancel' (e) {
 			e.preventDefault()
 			$('#reimpresionModal').closeModal({})
+			document.querySelector('.js-reimpresion-password').value = ''
 		},
 		'click .js-reimpresion-accept' (e) {
 			e.preventDefault()
@@ -1315,16 +1326,18 @@ Template.remisiones.onCreated(function () {
 		'click .js-editar-remision-cancel' (e) {
 			e.preventDefault()
 			$('#editarRemisionModal').closeModal({})
+			document.querySelector('.js-editar-password').value = ''
 		},
 		'click .js-editar-remision-accept' (e) {
 			e.preventDefault()
 			const password = document.querySelector("#editPassword").value,
 						id = {_id: instance.idRemision().idRemision},
-						concepto = 'devolucion'
+						concepto = 'edicion'
 
 			Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
 						if (res) {
 							$('#editarRemisionModal').closeModal({})
+							// document.querySelector('.js-editar-password').value = ''
 							if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
 								if (instance.remisionAbierta().facturado===true) {
 									Materialize.toast('La remisión ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
