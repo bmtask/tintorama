@@ -132,7 +132,7 @@ Template.remisiones.onCreated(function () {
 			instance.servicios(Collections.Servicios.find().fetch())
 			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-			instance.sucursal(Collections.Sucursales.findOne())
+			instance.sucursal(Collections.Sucursales.findOne({_id:window.localStorage.sucursal}))
 			instance.tiposDePago(Collections.TiposDePago.find().fetch())
 			instance.asuetos(Collections.Asuetos.find().fetch())
 			let listaServicios = instance.servicioSucursal().map( (x) => {
@@ -412,6 +412,7 @@ Template.remisiones.onCreated(function () {
 					instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
 					instance.catalyzer(1)
 					$('#pendientesClienteModal').closeModal()
+					$('.js-select-grupo').focus()
 				}
 			})
 		},
@@ -458,6 +459,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			$('#buscarPrendaModal').closeModal({})
+			$('.js-cantidad-servicio').focus()
 		},
 		// DEFINICION DE CANTIDAD DE PRENDAS
 		'keyup .js-cantidad-servicio' (e) {
@@ -473,6 +475,9 @@ Template.remisiones.onCreated(function () {
 
 				if (charCode == 43 || charCode ==45 || charCode == 46) {
 					return false
+				}
+				if (charCode == 13) {
+					$('.js-remision-importe').focus()
 				}
 			}
 			///////// END
@@ -493,6 +498,9 @@ Template.remisiones.onCreated(function () {
 				if (charCode == 43 || charCode ==45) {
 					return false
 				}
+				if (charCode == 13) {
+					$('.js-remision-notas').focus()
+				}
 			}
 			///////// END
 			let number = $(".js-remision-importe").val()
@@ -500,6 +508,17 @@ Template.remisiones.onCreated(function () {
 			if (posMenos == 0) {
 				$(".js-remision-importe").val("")
 				Materialize.toast('Favor de no utilizar los signos - o +', 3000, 'red')
+			}
+		},
+		'keyup .js-remision-notas' (e) {
+			e.preventDefault()
+			//////// Bloquear el signo positvo y negativo
+			document.querySelector('.js-remision-notas').onkeypress = function(evt) {
+				evt = evt || window.event;
+				var charCode = evt.keyCode || evt.which;
+				if (charCode == 13 ) {
+					$('.js-remision-notas').blur();
+				}
 			}
 		},
 		'keyup .js-cargo-remision' (e) {
