@@ -542,10 +542,14 @@
 		<form class="js-cancelar-remision-form">
 			<div class="modal-form">
 				<div class="modal-container">
+					{{#if parent.cancelarLock}}
+					<span>¿Desea cancelar definitivamente esta remisión?</span>
+					{{else}}
 					<div class="modal-input">
 						<div class="modal-input-label">Contraseña</div>
 						<input class="modal-input input-bar js-cancelar-password" type="password" id="cancelarPassword" placeholder="Ingresar Contraseña">
 					</div>
+					{{/if}}
 				</div>
 				<div class="modal-actions">
 					<div class="modal-cancel js-cancelar-remision-cancel waves-effect waves-proyecto">
