@@ -262,6 +262,8 @@ Template.remisiones.onCreated(function () {
 
 		if (remisionesSub.ready()) {
 			$(document).keydown(function(e){
+
+        // HOT KEY DEVOLUCION
 				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
 					let entregado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).entregado,
 							facturado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).facturado,
@@ -297,6 +299,51 @@ Template.remisiones.onCreated(function () {
 			});
 		 }
     })
+	instance.autorun(function (c) {
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+
+		if (remisionesSub.ready()) {
+			$(document).keydown(function(e){
+				// HOT KEY CANCELAR
+				if (e.altKey) {
+				  if (e.keyCode==67) {
+				    let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch().length
+
+				      if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+				        let estadoP = Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}).estado
+
+				        if (estadoP == 0) {
+				            instance.cancelarLock(true)
+				          }
+				          $('#cancelarRemisionModal').openModal()
+				      }
+
+				      if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+				        let estadoA = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).estado,
+								remAbierta = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta})
+
+				        if (estadoA == 0) {
+				            instance.cancelarLock(true)
+				          }
+				          if (remAbierta.idSucursal==window.localStorage.sucursal) {
+				            if (remAbierta.entregado===true) {
+				              Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+				            } else if (pagosRemision != 0) {
+				              Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+				            }
+				            else {
+				              $('#cancelarRemisionModal').openModal()
+				            }
+				          } else {
+										console.log('kris');
+				            Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
+				          }
+				      }
+				  }
+				}
+			});
+		 }
+	})
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 		'click .js-nuevo-cliente' (e) {
