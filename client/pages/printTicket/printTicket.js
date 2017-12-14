@@ -219,7 +219,7 @@ Template.printTicket.onCreated(function () {
 			instance.productos.set(Collections.Prendas.find().fetch())
 			let subSucursal = instance.subscribe("simplePublish", "Sucursales", {"_id":instance.remision().idSucursal})
 			if (subSucursal.ready()) {
-				instance.sucursal.set(Collections.Sucursales.findOne())
+				instance.sucursal.set(Collections.Sucursales.findOne({_id: instance.remision().idSucursal}))
 				instance.dict.set("sucursal", instance.sucursal.get().nombre)
 				instance.dict.set("direccion", instance.sucursal.get().direccion)
 				if (instance.sucursal.get().logo == "tintorama") {
