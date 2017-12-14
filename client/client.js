@@ -5,9 +5,9 @@ Meteor.startup(function () {
 	import { roleMap } from "/lib/router/router"
 	autoNumeric = require('/node_modules/autonumeric/dist/autoNumeric.min')
 	asColorPicker = require('jquery-asColorPicker')
-	
+
 	dtKeyTable(window, $)
-	
+
 	Template.registerHelper("getPageURI", () => {
 		return encodeURIComponent(FlowRouter.url(FlowRouter.current().path))
 	})
@@ -211,7 +211,7 @@ Meteor.startup(function () {
 		clear: 'Borrar',
 		close: 'Cerrar',
 		firstDay: 0,
-		format: 'dd mmm!, yyyy',
+		format: 'yyyy mmm!, dd',
 		formatSubmit: 'yyyy/mm/dd',
 		hiddenName: true,
 		selectMonths: true,
@@ -295,7 +295,7 @@ Meteor.startup(function () {
 		}
 		return view.templateInstance()
 	}
-	
+
 	isAdmin = () => (Meteor.user().roles.indexOf('admin') !== -1) ? true : false
 	isRole = role => (Meteor.user().roles.indexOf(role) !== -1) ? true : false
 
@@ -307,11 +307,11 @@ Meteor.startup(function () {
 			}
 		}
 	}
-	
+
 	isVisible = e => {
 		return !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length)
 	}
-	
+
 	checkOverflow = el => {
 		let curOverflow = el.style.overflow
 		if (!curOverflow || curOverflow === "visible")
@@ -320,7 +320,7 @@ Meteor.startup(function () {
 		el.style.overflow = curOverflow
 		return isOverflowing
 	}
-	
+
 	isElementInViewport = el => {
 		//special bonus for those using jQuery
 		if (typeof jQuery === "function" && el instanceof jQuery) {
