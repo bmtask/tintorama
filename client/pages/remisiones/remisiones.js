@@ -53,6 +53,7 @@ Template.remisiones.onCreated(function () {
 	instance.remisionPagada = new ReactiveField(false)
 	instance.remisionEntregada = new ReactiveField(false)
 	instance.editLock = new ReactiveField(true)
+	instance.cancelarLock = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
@@ -255,6 +256,8 @@ Template.remisiones.onCreated(function () {
 				if (remAbierta==window.localStorage.sucursal) {
 					let entregado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).entregado,
 							facturado = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).facturado,
+							adeudo = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).adeudo,
+							total = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).total,
 							pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch()
 							pagosCortados = pagosRemision.map( (x) => {
 								if (x.corteDeCaja==true) {
@@ -324,7 +327,6 @@ Template.remisiones.onCreated(function () {
 				              $('#cancelarRemisionModal').openModal()
 				            }
 				          } else {
-										console.log('kris');
 				            Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
 				          }
 				      }
@@ -333,148 +335,148 @@ Template.remisiones.onCreated(function () {
 			});
 		 }
 	})
-	// instance.autorun(function () {
-	// 	let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {}),
-	// 	 		prendasRemSub = instance.subscribe('simplePublish', 'PrendasRemision', {})
-  //
-	// 	if (remisionesSub.ready() && prendasRemSub.ready()) {
-	// 		$(document).keydown(function(e){
-	// 		  // HOT KEY ACEPTAR
-	// 		  if (e.altKey) {
-	// 		    if (e.keyCode==65) {
-  //
-	// 		        if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-	// 		        instance.remisionAbierta(Collections.Remisiones.findOne({_id: instance.idRemision().idRemision}))
-	// 		        const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
-	// 						console.log(prendasRemision);
-	// 		        if (prendasRemision.length==0) {
-	// 		        // if (prendasRemision.length < 0) {
-	// 		          Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
-	// 		        } else {
-	// 		          let trues = 0,
-	// 		            falses = 0
-	// 		          for (let x of prendasRemision) {
-	// 		            const servicio = Collections.Servicios.findOne({_id:x.idServicio})
-	// 		            if(servicio.etiquetaRoja) {
-	// 		              trues += 1
-	// 		            } else {
-	// 		              falses += 1
-	// 		            }
-	// 		          }
-	// 		          if (trues==prendasRemision.length||falses==prendasRemision.length) {
-	// 		            let dia = {}
-	// 		            if (trues==0) {
-	// 		              const hoy = new Date(),
-	// 		                day = hoy.getDay()
-	// 		              dia = Collections.Dias.findOne({dia:day})
-	// 		            } else {
-	// 		              dia = Collections.Dias.findOne({dia:0})
-	// 		            }
-	// 		            const idEtiqueta = instance.sucursal().etiquetas[`${dia._id}`],
-	// 		              etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
-	// 		              numPrendasIndex = instance.remisionAbierta().numPrendas - 1
-	// 		              if (idEtiqueta != undefined) {
-	// 		            let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
-	// 		              newConsecutivoArray = etiqueta.numerosConsecutivos
-	// 		            if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
-	// 		              // REMISIÓN EN EDICIÓN
-	// 		              const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
-	// 		              adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
-	// 		              entregadoNuevo = instance.remisionAbierta().entregado
-	// 		              folioNuevo = instance.remisionAbierta().folio
-	// 		              consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
-	// 		              numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
-	// 		              idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
-	// 		              if (adeudoNuevo == 0) {
-	// 		                estadoNuevo = 2
-	// 		              } else {
-	// 		                estadoNuevo = 1
-	// 		              }
-	// 		            } else {
-	// 		              // REMISIÓN NUEVA
-	// 		              const siglasFolio = instance.sucursal().siglas,
-	// 		                consecutivoFolio = instance.sucursal().consecutivo
-	// 		              adeudoNuevo = instance.total()
-	// 		              estadoNuevo = 1
-	// 		              entregadoNuevo = false
-	// 		              folioNuevo = siglasFolio + consecutivoFolio
-	// 		              consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
-	// 		              numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + numeral(etiqueta.numerosConsecutivos[numPrendasIndex]).format('000')
-	// 		              idEtiquetaNueva = idEtiqueta
-	// 		              if (newConsecutivoArray[numPrendasIndex]>=999) {
-	// 		                newConsecutivoArray[numPrendasIndex] = 1
-	// 		              } else {
-	// 		                newConsecutivoArray[numPrendasIndex] += 1
-	// 		              }
-	// 		            }
-	// 		            if (adeudoNuevo>=0) {
-	// 		              const data = {$set:{
-	// 		                total: instance.total(),
-	// 		                adeudo: adeudoNuevo,
-	// 		                subtotal: instance.subtotal(),
-	// 		                cargo: instance.cargo(),
-	// 		                descuento: instance.descuentoTotal(),
-	// 		                fechaEntrega: instance.fechaEntrega(),
-	// 		                idEtiqueta: idEtiquetaNueva,
-	// 		                numeroConsecutivo: numeroConsecutivoNuevo,
-	// 		                folio: folioNuevo,
-	// 		                entregado: entregadoNuevo,
-	// 		                estado: estadoNuevo,
-	// 		                idSucursal: window.localStorage.sucursal,
-	// 		                fechaCreacion: moment().format('DD/MM/YYYY'),
-	// 		              }}
-	// 		              const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
-	// 		              Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
-	// 		                if (e) {
-	// 		                  Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
-	// 		                } else {
-	// 		                  Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
-	// 		                    if (err) {
-	// 		                      Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
-	// 		                    } else {
-  //
-	// 		                      Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
-	// 		                        if (error) {
-	// 		                          Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
-	// 		                        } else {
-	// 		                          Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
-	// 		                          instance.descuento(0)
-	// 		                          instance.descuentoTotal(0)
-	// 		                          instance.descuentoContado(0)
-	// 		                          instance.descuentoPorcentual(0)
-	// 		                          window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
-	// 		                          window.localStorage.removeItem("remisionPendiente")
-	// 		                          instance.remisionCerrada(true)
-	// 		                          instance.cancelarLock(false)
-	// 		                          instance.editLock(false)
-	// 		                          instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
-	// 		                          instance.catalyzer(2)
-	// 		                          instance.catalyzer2(2)
-	// 		                        }
-	// 		                      })
-	// 		                    }
-	// 		                  })
-	// 		                }
-	// 		              })
-	// 		            } else {
-	// 		              Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
-	// 		              Materialize.toast('Favor de ingresar un total válido', 6500, 'red')
-	// 		            }
-  //
-	// 		          }else {
-	// 		            Materialize.toast('Favor de asignar una etiqueta al día de hoy.', 4000, 'red')
-	// 		          }
-  //
-	// 		          } else {
-	// 		            Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
-	// 		          }
-	// 		        }
-	// 		      }
-	// 		    }
-	// 		  }
-	// 		});
-	// 	 }
-	// })
+	instance.autorun(function () {
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {}),
+		 		prendasRemSub = instance.subscribe('simplePublish', 'PrendasRemision', {})
+
+		if (remisionesSub.ready() && prendasRemSub.ready()) {
+			$(document).keydown(function(e){
+			  // HOT KEY ACEPTAR
+			  if (e.altKey) {
+			    if (e.keyCode==65) {
+
+			        if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+			        instance.remisionAbierta(Collections.Remisiones.findOne({_id: instance.idRemision().idRemision}))
+			        const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
+							console.log(prendasRemision);
+			        if (prendasRemision.length==0) {
+			        // if (prendasRemision.length < 0) {
+			          Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
+			        } else {
+			          let trues = 0,
+			            falses = 0
+			          for (let x of prendasRemision) {
+			            const servicio = Collections.Servicios.findOne({_id:x.idServicio})
+			            if(servicio.etiquetaRoja) {
+			              trues += 1
+			            } else {
+			              falses += 1
+			            }
+			          }
+			          if (trues==prendasRemision.length||falses==prendasRemision.length) {
+			            let dia = {}
+			            if (trues==0) {
+			              const hoy = new Date(),
+			                day = hoy.getDay()
+			              dia = Collections.Dias.findOne({dia:day})
+			            } else {
+			              dia = Collections.Dias.findOne({dia:0})
+			            }
+			            const idEtiqueta = instance.sucursal().etiquetas[`${dia._id}`],
+			              etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
+			              numPrendasIndex = instance.remisionAbierta().numPrendas - 1
+			              if (idEtiqueta != undefined) {
+			            let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
+			              newConsecutivoArray = etiqueta.numerosConsecutivos
+			            if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
+			              // REMISIÓN EN EDICIÓN
+			              const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
+			              adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
+			              entregadoNuevo = instance.remisionAbierta().entregado
+			              folioNuevo = instance.remisionAbierta().folio
+			              consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
+			              numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
+			              idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
+			              if (adeudoNuevo == 0) {
+			                estadoNuevo = 2
+			              } else {
+			                estadoNuevo = 1
+			              }
+			            } else {
+			              // REMISIÓN NUEVA
+			              const siglasFolio = instance.sucursal().siglas,
+			                consecutivoFolio = instance.sucursal().consecutivo
+			              adeudoNuevo = instance.total()
+			              estadoNuevo = 1
+			              entregadoNuevo = false
+			              folioNuevo = siglasFolio + consecutivoFolio
+			              consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
+			              numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + numeral(etiqueta.numerosConsecutivos[numPrendasIndex]).format('000')
+			              idEtiquetaNueva = idEtiqueta
+			              if (newConsecutivoArray[numPrendasIndex]>=999) {
+			                newConsecutivoArray[numPrendasIndex] = 1
+			              } else {
+			                newConsecutivoArray[numPrendasIndex] += 1
+			              }
+			            }
+			            if (adeudoNuevo>=0) {
+			              const data = {$set:{
+			                total: instance.total(),
+			                adeudo: adeudoNuevo,
+			                subtotal: instance.subtotal(),
+			                cargo: instance.cargo(),
+			                descuento: instance.descuentoTotal(),
+			                fechaEntrega: instance.fechaEntrega(),
+			                idEtiqueta: idEtiquetaNueva,
+			                numeroConsecutivo: numeroConsecutivoNuevo,
+			                folio: folioNuevo,
+			                entregado: entregadoNuevo,
+			                estado: estadoNuevo,
+			                idSucursal: window.localStorage.sucursal,
+			                fechaCreacion: moment().format('DD/MM/YYYY'),
+			              }}
+			              const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
+			              Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
+			                if (e) {
+			                  Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
+			                } else {
+			                  Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
+			                    if (err) {
+			                      Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
+			                    } else {
+
+			                      Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
+			                        if (error) {
+			                          Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
+			                        } else {
+			                          Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
+			                          instance.descuento(0)
+			                          instance.descuentoTotal(0)
+			                          instance.descuentoContado(0)
+			                          instance.descuentoPorcentual(0)
+			                          window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
+			                          window.localStorage.removeItem("remisionPendiente")
+			                          instance.remisionCerrada(true)
+			                          instance.cancelarLock(false)
+			                          instance.editLock(false)
+			                          instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
+			                          instance.catalyzer(2)
+			                          instance.catalyzer2(2)
+			                        }
+			                      })
+			                    }
+			                  })
+			                }
+			              })
+			            } else {
+			              Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
+			              Materialize.toast('Favor de ingresar un total válido', 6500, 'red')
+			            }
+
+			          }else {
+			            Materialize.toast('Favor de asignar una etiqueta al día de hoy.', 4000, 'red')
+			          }
+
+			          } else {
+			            Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
+			          }
+			        }
+			      }
+			    }
+			  }
+			});
+		 }
+	})
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 		'click .js-nuevo-cliente' (e) {
@@ -1130,68 +1132,122 @@ Template.remisiones.onCreated(function () {
 		// CANCELAR LA REMISION
 		'click .js-cancelar-remision' (e) {
 			e.preventDefault()
-			let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch().length
-			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
-				if (instance.remisionAbierta().entregado===true) {
-					Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
-				} else if (pagosRemision != 0) {
-					Materialize.toast('La remisión tiene pago(s) efectuados, ya no es posible cancelarla', 3000, 'red')
+				let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch().length
+
+					if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+						let estadoP = Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}).estado
+
+						if (estadoP == 0) {
+								instance.cancelarLock(true)
+							}
+					}
+
+					if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+						let estadoA = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).estado
+
+						if (estadoA == 0) {
+								instance.cancelarLock(true)
+							}
+					}
+
+
+				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+					if (instance.remisionAbierta().entregado===true) {
+						Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+					} else if (pagosRemision != 0) {
+						Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+					}
+					else {
+						$('#cancelarRemisionModal').openModal()
+					}
+				} else {
+					Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
 				}
-				else {
-					$('#cancelarRemisionModal').openModal()
-				}
-			} else {
-				Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
-			}
 		},
 		'click .js-cancelar-remision-cancel' (e) {
 			e.preventDefault()
 			$('#cancelarRemisionModal').closeModal()
+			if (instance.cancelarLock == false) {
 			document.querySelector('.js-cancelar-password').value = ''
+			}
 		},
 		'click .js-cancelar-remision-accept' (e) {
 			e.preventDefault()
-			const idRem = instance.remisionAbierta()._id,
-						password = document.querySelector("#cancelarPassword").value,
-						id = {_id: instance.idRemision().idRemision},
-						concepto = 'cancelar'
 
-			Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
-						if (res) {
-					Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
-					} else {
-						Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
-							if (err) {
+				if (instance.cancelarLock() == false) {
+					let password = document.querySelector("#cancelarPassword").value,
+							idRem = instance.remisionAbierta()._id,
+							id = {_id: instance.idRemision().idRemision},
+							concepto = 'cancelar'
+
+					Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
+								if (res) {
+							Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
+							if (e) {
 								Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
 							} else {
-								if (window.localStorage.remisionPendiente) {
-									window.localStorage.removeItem("remisionPendiente")
-								} else if (window.localStorage.remisionAbierta) {
-									window.localStorage.removeItem("remisionAbierta")
-									instance.remisionCerrada(false)
-								}
-								instance.idRemision(false)
-								instance.remisionAbierta(false)
-								instance.idCliente(false)
-								instance.numPrendas(0)
-								instance.descuento(0)
-								instance.cargo(0)
-								instance.descuentoTotal(0)
-								instance.descuentoContado(0)
-								instance.remisionAdeudo(0)
-								instance.remisionAbono(0)
-								$('#cancelarRemisionModal').closeModal()
-								document.querySelector('.js-cancelar-password').value = ''
+								Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
+									if (err) {
+										Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
+									} else {
+										if (window.localStorage.remisionPendiente) {
+											window.localStorage.removeItem("remisionPendiente")
+										} else if (window.localStorage.remisionAbierta) {
+											window.localStorage.removeItem("remisionAbierta")
+											instance.remisionCerrada(false)
+										}
+										instance.idRemision(false)
+										instance.remisionAbierta(false)
+										instance.idCliente(false)
+										instance.numPrendas(0)
+										instance.descuento(0)
+										instance.cargo(0)
+										instance.descuentoTotal(0)
+										instance.descuentoContado(0)
+										instance.remisionAdeudo(0)
+										instance.remisionAbono(0)
+										$('#cancelarRemisionModal').closeModal()
+										document.querySelector('.js-cancelar-password').value = ''
+									}
+								})
 							}
 						})
+					} else {
+					Materialize.toast('Contraseña incorrecta.', 5000, 'red')
 					}
 				})
 			} else {
-			Materialize.toast('Contraseña incorrecta.', 5000, 'red')
+				let idRem = instance.remisionAbierta()._id
+				Meteor.call('deletePrendaRemision', {idRemision:idRem}, function (e, r) {
+				if (e) {
+					Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
+				} else {
+					Meteor.call('deleteRemision', {_id:idRem}, function (err, res) {
+						if (err) {
+							Materialize.toast('Hubo un error al eliminar la remisión', 3000, 'red')
+						} else {
+							if (window.localStorage.remisionPendiente) {
+								window.localStorage.removeItem("remisionPendiente")
+							} else if (window.localStorage.remisionAbierta) {
+								window.localStorage.removeItem("remisionAbierta")
+								instance.remisionCerrada(false)
+							}
+							instance.idRemision(false)
+							instance.remisionAbierta(false)
+							instance.idCliente(false)
+							instance.numPrendas(0)
+							instance.descuento(0)
+							instance.cargo(0)
+							instance.descuentoTotal(0)
+							instance.descuentoContado(0)
+							instance.remisionAdeudo(0)
+							instance.remisionAbono(0)
+							$('#cancelarRemisionModal').closeModal()
+						}
+					})
+				}
+			})
 			}
-		})
 		},
 		// TERMINAR LA REMISION
 		'click .js-terminar-remision' (e) {
