@@ -1,6 +1,38 @@
 import {Collections} from "/lib/collections/schema.js"
 import MaterialDateTimePicker from 'material-datetime-picker';
 
+$(document).keydown(function(e){
+
+	// HOT KEY TERMINAR
+	if (e.altKey) {
+		if (e.keyCode==84) {
+				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+			$(".js-terminar-remision").click();
+			}
+		}
+	}
+
+	// HOTKEY BAJAR PRENDA
+	if (e.altKey) {
+		if (e.keyCode==66) {
+				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+			$(".js-prendaRemision-bajar").click();
+			document.getElementById("botonBajar").classList.remove('btnBajar');
+			$('.js-select-grupo').focus()
+			}
+		}
+	}
+
+	// HOTKEY IMPRIMIR
+	if (e.altKey) {
+		if (e.keyCode==73) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+			$(".resumen-boton-imprimir").click();
+			}
+		}
+	}
+
+});
 
 Template.remisiones.onCreated(function () {
 	const instance = this
@@ -292,191 +324,97 @@ Template.remisiones.onCreated(function () {
 		 }
     })
 	instance.autorun(function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
-
-		if (remisionesSub.ready()) {
 			$(document).keydown(function(e){
 				// HOT KEY CANCELAR
 				if (e.altKey) {
 				  if (e.keyCode==67) {
-				    let pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch().length
-
-				      if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-				        let estadoP = Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}).estado
-
-				        if (estadoP == 0) {
-				            instance.cancelarLock(true)
-				          }
-				          $('#cancelarRemisionModal').openModal()
-				      }
-
-				      if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-				        let estadoA = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).estado,
-								remAbierta = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta})
-
-				        if (estadoA == 0) {
-				            instance.cancelarLock(true)
-				          }
-				          if (remAbierta.idSucursal==window.localStorage.sucursal) {
-				            if (remAbierta.entregado===true) {
-				              Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
-				            } else if (pagosRemision != 0) {
-				              Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
-				            }
-				            else {
-				              $('#cancelarRemisionModal').openModal()
-				            }
-				          } else {
-				            Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
-				          }
-				      }
+						$(".js-cancelar-remision").click();
 				  }
 				}
-			});
-		 }
-	})
-	instance.autorun(function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {}),
-		 		prendasRemSub = instance.subscribe('simplePublish', 'PrendasRemision', {})
-
-		if (remisionesSub.ready() && prendasRemSub.ready()) {
-			$(document).keydown(function(e){
-			  // HOT KEY ACEPTAR
+        // HOTKEY ABONAR
 			  if (e.altKey) {
 			    if (e.keyCode==65) {
-
-			        if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-			        instance.remisionAbierta(Collections.Remisiones.findOne({_id: instance.idRemision().idRemision}))
-			        const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
-							console.log(prendasRemision);
-			        if (prendasRemision.length==0) {
-			        // if (prendasRemision.length < 0) {
-			          Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
-			        } else {
-			          let trues = 0,
-			            falses = 0
-			          for (let x of prendasRemision) {
-			            const servicio = Collections.Servicios.findOne({_id:x.idServicio})
-			            if(servicio.etiquetaRoja) {
-			              trues += 1
-			            } else {
-			              falses += 1
-			            }
-			          }
-			          if (trues==prendasRemision.length||falses==prendasRemision.length) {
-			            let dia = {}
-			            if (trues==0) {
-			              const hoy = new Date(),
-			                day = hoy.getDay()
-			              dia = Collections.Dias.findOne({dia:day})
-			            } else {
-			              dia = Collections.Dias.findOne({dia:0})
-			            }
-			            const idEtiqueta = instance.sucursal().etiquetas[`${dia._id}`],
-			              etiqueta = Collections.Etiquetas.findOne({_id:idEtiqueta}),
-			              numPrendasIndex = instance.remisionAbierta().numPrendas - 1
-			              if (idEtiqueta != undefined) {
-			            let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
-			              newConsecutivoArray = etiqueta.numerosConsecutivos
-			            if (instance.remisionAbierta().estado===1||instance.remisionAbierta().estado===2) {
-			              // REMISIÓN EN EDICIÓN
-			              const adeudoViejo = instance.remisionAbierta().adeudo*(0-1)
-			              adeudoNuevo = instance.total() - adeudoViejo - instance.remisionAbierta().total
-			              entregadoNuevo = instance.remisionAbierta().entregado
-			              folioNuevo = instance.remisionAbierta().folio
-			              consecutivoSucursal = {$set: {consecutivo: instance.sucursal().consecutivo}}
-			              numeroConsecutivoNuevo = instance.remisionAbierta().numeroConsecutivo
-			              idEtiquetaNueva = instance.remisionAbierta().idEtiqueta
-			              if (adeudoNuevo == 0) {
-			                estadoNuevo = 2
-			              } else {
-			                estadoNuevo = 1
-			              }
-			            } else {
-			              // REMISIÓN NUEVA
-			              const siglasFolio = instance.sucursal().siglas,
-			                consecutivoFolio = instance.sucursal().consecutivo
-			              adeudoNuevo = instance.total()
-			              estadoNuevo = 1
-			              entregadoNuevo = false
-			              folioNuevo = siglasFolio + consecutivoFolio
-			              consecutivoSucursal = {$set: {consecutivo: consecutivoFolio + 1}}
-			              numeroConsecutivoNuevo = instance.remisionAbierta().numPrendas + "-" + numeral(etiqueta.numerosConsecutivos[numPrendasIndex]).format('000')
-			              idEtiquetaNueva = idEtiqueta
-			              if (newConsecutivoArray[numPrendasIndex]>=999) {
-			                newConsecutivoArray[numPrendasIndex] = 1
-			              } else {
-			                newConsecutivoArray[numPrendasIndex] += 1
-			              }
-			            }
-			            if (adeudoNuevo>=0) {
-			              const data = {$set:{
-			                total: instance.total(),
-			                adeudo: adeudoNuevo,
-			                subtotal: instance.subtotal(),
-			                cargo: instance.cargo(),
-			                descuento: instance.descuentoTotal(),
-			                fechaEntrega: instance.fechaEntrega(),
-			                idEtiqueta: idEtiquetaNueva,
-			                numeroConsecutivo: numeroConsecutivoNuevo,
-			                folio: folioNuevo,
-			                entregado: entregadoNuevo,
-			                estado: estadoNuevo,
-			                idSucursal: window.localStorage.sucursal,
-			                fechaCreacion: moment().format('DD/MM/YYYY'),
-			              }}
-			              const consecutivoEtiqueta = {$set: {numerosConsecutivos: newConsecutivoArray}}
-			              Meteor.call ('updateEtiqueta', {_id: idEtiqueta}, consecutivoEtiqueta, function (e, r) {
-			                if (e) {
-			                  Materialize.toast('Hubo un error actualizando consecutivo de etiqueta', 4000, 'red')
-			                } else {
-			                  Meteor.call('updateSucursal', {_id: instance.sucursal()._id}, consecutivoSucursal, function (err, res) {
-			                    if (err) {
-			                      Materialize.toast('Hubo un error actualizando consecutivo de sucursal', 4000, 'red')
-			                    } else {
-
-			                      Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, data, function (error, result) {
-			                        if (error) {
-			                          Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
-			                        } else {
-			                          Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
-			                          instance.descuento(0)
-			                          instance.descuentoTotal(0)
-			                          instance.descuentoContado(0)
-			                          instance.descuentoPorcentual(0)
-			                          window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
-			                          window.localStorage.removeItem("remisionPendiente")
-			                          instance.remisionCerrada(true)
-			                          instance.cancelarLock(false)
-			                          instance.editLock(false)
-			                          instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
-			                          instance.catalyzer(2)
-			                          instance.catalyzer2(2)
-			                        }
-			                      })
-			                    }
-			                  })
-			                }
-			              })
-			            } else {
-			              Materialize.toast('El nuevo total es menor a la cantidad abonada.', 6500, 'red')
-			              Materialize.toast('Favor de ingresar un total válido', 6500, 'red')
-			            }
-
-			          }else {
-			            Materialize.toast('Favor de asignar una etiqueta al día de hoy.', 4000, 'red')
-			          }
-
-			          } else {
-			            Materialize.toast('Realizar remisión separada para servicios urgentes', 4000, 'red')
-			          }
-			        }
+			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+			      $(".js-abonar-remision").click();
 			      }
 			    }
 			  }
+        // HOTKEY EDITAR
+			  if (e.altKey) {
+			    if (e.keyCode==77) {
+			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+			      $(".js-edit-remision").click();
+			      }
+			    }
+			  }
+        // HOTKEY FACTURAR
+			  if (e.altKey) {
+			    if (e.keyCode==70) {
+			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+			      $(".js-facturar-remision").click();
+			      }
+			    }
+			  }
+        // HOTKEY ENTREGAR
+			  if (e.altKey) {
+			    if (e.keyCode==69) {
+			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+			      $(".js-entregar-remision").click();
+			      }
+			    }
+			  }
+        // HOTKEY GUARDAR
+			  if (e.altKey) {
+			    if (e.keyCode==71) {
+			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+			      $(".js-cerrar-remision").click();
+			      }
+			    }
+			  }
+
+				if ($('#buscarClienteModal').is(':visible')) {
+					if (e.keyCode==27) {
+						$('#buscarClienteModal').closeModal({})
+					}
+				}
+				if ($('#pendientesClienteModal').is(':visible')) {
+					if (e.keyCode==27) {
+						instance.idCliente(false)
+						$('#pendientesClienteModal').closeModal(instance.dismissFalse);
+						$('#buscarClienteModal').openModal(instance.dismissFalse);
+					}
+					// else if (e.keyCode==13) {
+					// 	const data = {
+					// 			idCliente: instance.idCliente()._id,
+					// 			numPrendas: 0,
+					// 			fechaEntrega: instance.fechaEntrega(),
+					// 			total: 0,
+					// 			adeudo: 0,
+					// 			estado: 0,
+					// 			subtotal: 0,
+					// 			cargo: 0,
+					// 			descuento: 0,
+					// 			idSucursal: window.localStorage.sucursal,
+					// 		}
+					// 	// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+					// 	Meteor.call( 'createRemision', data, function (error,result) {
+					// 		if (error) {
+					// 			Materialize.toast('Hubo un error al inicializar la remisión', 3000, 'red')
+					// 		} else {
+					// 			window.localStorage.remisionPendiente = result
+					// 			instance.idRemision({idRemision:result})
+					// 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
+					// 			instance.catalyzer(1)
+					// 			$('#pendientesClienteModal').closeModal()
+					// 			e.preventDefault()
+					// 			$('.js-select-grupo').focus()
+					// 		}
+					// 	})
+					// }
+				}
 			});
-		 }
 	})
+
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
 		'click .js-nuevo-cliente' (e) {
@@ -527,6 +465,7 @@ Template.remisiones.onCreated(function () {
 			instance.notaCliente(instance.clienteSeleccionado().nota)
 			instance.catalyzer(1)
 			$('#notasClienteModal').openModal(instance.dismissFalse)
+			$('.js-notas-cliente-editar').focus()
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			// Meteor.call( 'createRemision', data, function (error,result) {
 			// 	if (error) {
@@ -563,8 +502,8 @@ Template.remisiones.onCreated(function () {
 			$('#buscarClienteModal').openModal(instance.dismissFalse);
 		},
 		'keyup #notasClienteModal' (e) {
-			e.preventDefault()
 			$('.js-notas-cliente-editar').focus()
+			e.preventDefault()
 			if (e.which === 13) {
 				const idCliente = instance.idCliente(),
 					nuevaNota = document.querySelector('.js-notas-cliente-editar').value,
@@ -721,6 +660,7 @@ Template.remisiones.onCreated(function () {
 				var charCode = evt.keyCode || evt.which;
 				if (charCode == 13 ) {
 					$('.js-remision-notas').blur();
+					document.getElementById("botonBajar").classList.add('btnBajar');
 				}
 			}
 		},
@@ -1254,7 +1194,6 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id: instance.idRemision().idRemision}))
 			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
-			console.log(prendasRemision);
 
 			if (prendasRemision.length==0) {
 				Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
@@ -1625,7 +1564,7 @@ Template.remisiones.onCreated(function () {
 			Meteor.call('verifyPassword', id, password, concepto, function (err, res) {
 						if (res) {
 							$('#editarRemisionModal').closeModal({})
-							// document.querySelector('.js-editar-password').value = ''
+							document.querySelector('.js-editar-password').value = ''
 							if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
 								if (instance.remisionAbierta().facturado===true) {
 									Materialize.toast('La remisión ya se encuentra facturada, ya no es posible editarla', 3000, 'red')
