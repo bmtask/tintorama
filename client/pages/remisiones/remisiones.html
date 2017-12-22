@@ -146,7 +146,7 @@
 					{{#if instance.remisionCerrada}}
 					{{else}}
 						<div class="botonB">
-							<div class="boton-bajar z-depth-1 js-prendaRemision-bajar">
+							<div class="boton-bajar z-depth-1 js-prendaRemision-bajar" id="botonBajar">
 								<i class="fa fa-arrow-down"></i>
 							</div>
 						</div>
@@ -542,17 +542,21 @@
 		<form class="js-cancelar-remision-form">
 			<div class="modal-form">
 				<div class="modal-container">
+					{{#if parent.cancelarLock}}
+					<span>¿Desea cancelar definitivamente esta remisión?</span>
+					{{else}}
 					<div class="modal-input">
 						<div class="modal-input-label">Contraseña</div>
 						<input class="modal-input input-bar js-cancelar-password" type="password" id="cancelarPassword" placeholder="Ingresar Contraseña">
 					</div>
+					{{/if}}
 				</div>
 				<div class="modal-actions">
 					<div class="modal-cancel js-cancelar-remision-cancel waves-effect waves-proyecto">
-						NO
+						CANCELAR
 					</div>
 					<div class="modal-confirm js-cancelar-remision-accept waves-effect waves-proyecto">
-						SÍ
+						ACEPTAR
 					</div>
 				</div>
 			</div>
@@ -605,10 +609,10 @@
 				</div>
 				<div class="modal-actions">
 					<div class="modal-cancel js-entregar-remision-cancel waves-effect waves-proyecto">
-						NO
+						CANCELAR
 					</div>
 					<div class="modal-confirm js-entregar-remision-accept waves-effect waves-proyecto">
-						SÍ
+						ACEPTAR
 					</div>
 				</div>
 			</div>
@@ -659,10 +663,10 @@
 				</div>
 				<div class="modal-actions">
 					<div class="modal-cancel js-devolucion-cancel waves-effect waves-proyecto">
-						NO
+						CANCELAR
 					</div>
 					<div class="modal-confirm js-devolucion-accept waves-effect waves-proyecto">
-						SÍ
+						ACEPTAR
 					</div>
 				</div>
 			</div>
@@ -686,10 +690,10 @@
 				</div>
 				<div class="modal-actions">
 					<div class="modal-cancel js-reimpresion-cancel waves-effect waves-proyecto">
-						NO
+						CANCELAR
 					</div>
 					<div class="modal-confirm js-reimpresion-accept waves-effect waves-proyecto">
-						SÍ
+						ACEPTAR
 					</div>
 				</div>
 			</div>
