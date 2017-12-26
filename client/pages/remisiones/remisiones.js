@@ -592,17 +592,19 @@ Template.remisiones.onCreated(function () {
 		'keyup .js-select-grupo' (e) {
 			e.preventDefault()
 			const siglasCat = $('.js-select-grupo').val().toUpperCase()
-			if (e.which === 13) {
-				const cat = Collections.Categorias.findOne({sigla:siglasCat})
-				if (cat) {
-					instance.idCat({
-						idCategoria	: cat._id,
-						idSucursal	: window.localStorage.sucursal
-					})
-					instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
-					$('#buscarPrendaModal').openModal({});
-				} else {
-					Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
+			if(siglasCat.length != 0){
+				if (e.which === 13) {
+					const cat = Collections.Categorias.findOne({sigla:siglasCat})
+					if (cat) {
+						instance.idCat({
+							idCategoria	: cat._id,
+							idSucursal	: window.localStorage.sucursal
+						})
+						instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
+						$('#buscarPrendaModal').openModal({});
+					} else {
+						Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
+					}
 				}
 			}
 		},
