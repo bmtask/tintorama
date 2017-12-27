@@ -380,17 +380,25 @@ Template.remisiones.onCreated(function () {
 					}
 				}
 				if ($('#pendientesClienteModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-pendientes-cliente-accept").click();
+					if (e.altKey){
+						e.preventDefault()
+						if (e.keyCode==13) {
+							$(".js-pendientes-cliente-accept").click();
+						}
 					}
 					else if (e.keyCode==27) {
 						$(".js-pendientes-cliente-cancel").click();
 					}
 				}
 				if ($('#abonarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-abono-remision-accept").click();
-					}else if (e.keyCode==27) {
+					if (e.altKey){
+						e.preventDefault()
+						if (e.keyCode==13) {
+							e.preventDefault()
+							$(".js-abono-remision-accept").click();
+						}
+					}
+					else if (e.keyCode==27) {
 						$(".js-abono-remision-cancel").click();
 					}
 				}
@@ -528,19 +536,23 @@ Template.remisiones.onCreated(function () {
 		'keyup #notasClienteModal' (e) {
 			$('.js-notas-cliente-editar').focus()
 			e.preventDefault()
-			if (e.which === 13) {
-				const idCliente = instance.idCliente(),
-					nuevaNota = document.querySelector('.js-notas-cliente-editar').value,
-					data = {$set: {nota: nuevaNota}}
-				Meteor.call('updateNotaCliente', idCliente, data, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al actualizar los comentarios del cliente', 3000, 'red')
-					} else {
-						$('#notasClienteModal').closeModal()
-						$('#pendientesClienteModal').openModal(instance.dismissFalse)
-					}
-				})
-			}else if (e.which === 27) {
+			if (e.altKey){
+				$('.js-notas-cliente-editar').blur()
+				if (e.which === 13) {
+					const idCliente = instance.idCliente(),
+						nuevaNota = document.querySelector('.js-notas-cliente-editar').value,
+						data = {$set: {nota: nuevaNota}}
+					Meteor.call('updateNotaCliente', idCliente, data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error al actualizar los comentarios del cliente', 3000, 'red')
+						} else {
+							$('#notasClienteModal').closeModal()
+							$('#pendientesClienteModal').openModal(instance.dismissFalse)
+						}
+					})
+				}
+			}
+			else if (e.which === 27) {
 				instance.idCliente(false)
 				$('#notasClienteModal').closeModal(instance.dismissFalse);
 				$('#buscarClienteModal').openModal(instance.dismissFalse);
@@ -606,6 +618,8 @@ Template.remisiones.onCreated(function () {
 						Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
 					}
 				}
+			} else{
+
 			}
 		},
 		'click .js-buscar-prenda-cancel' (e) {
@@ -1375,6 +1389,16 @@ Template.remisiones.onCreated(function () {
 			} else {
 				Materialize.toast('Solo se puede abonar a esta remisión en la sucursal que se creó', 4000, 'red')
 			}
+		},
+		'keyup .js-abono-remision'(e){
+			e.preventDefault()
+			if(e.keyCode == 13){
+				e.preventDefault()
+				$('.js-tipoDePago-select').focus()
+			}
+		},
+		'submit .js-abonar-remision-form'(e){
+			e.preventDefault()
 		},
 		'click .js-abono-remision-cancel' (e) {
 			e.preventDefault()
