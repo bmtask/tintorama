@@ -38,6 +38,10 @@ Template.homeLayout.events({
 		window.localStorage.removeItem("sucursal")
 		window.localStorage.sucursal = idS
 		// instance.catalyzer(1)
+		if (idS == window.localStorage.sucursal) {
+			Materialize.toast('Cambio de Sucursal Exitoso', 1500, 'green')
+			window.location.reload();
+		}
 		$('#switchSucursal').closeModal();
 	}
 })
