@@ -300,6 +300,8 @@ Template.remisiones.onCreated(function () {
 						if (e.altKey) {
 							if (e.keyCode==68) {
 								$('#devolucionModal').openModal();
+								$('#devolucionPassword').focus();
+								e.preventDefault()
 							}
 						}
 					} else if (pagosCortados.length>=1) {
@@ -373,6 +375,22 @@ Template.remisiones.onCreated(function () {
 			  }
 
         // 	HOTKEYS MODALES
+
+				if($('#devolucionModal').is(':visible')){
+					if(e.keyCode == 13){
+						e.preventDefault()
+					}
+					if (e.altKey){
+						e.preventDefault()
+						if (e.keyCode==13) {
+							$(".js-devolucion-accept").click();
+
+						}
+					}else if(e.keyCode == 27){
+						$('#devolucionModal').closeModal({})
+						document.querySelector('.js-devolucion-password').value = ''
+					}
+				}
 
 				if ($('#buscarClienteModal').is(':visible')) {
 					if (e.keyCode==27) {
