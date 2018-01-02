@@ -318,8 +318,11 @@ Template.remisiones.onCreated(function () {
 							}
 						}
 					}
-				} else {
-					Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+				} else if(e.altKey) {
+					e.preventDefault()
+					if(e.keyCode == 68) {
+						Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+					}
 				}
 				}
 			});
