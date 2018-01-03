@@ -89,6 +89,31 @@ Template.remisiones.onCreated(function () {
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
+	Session.set('toastRemSucursal', false)
+	instance.autorun(function(){
+		 if (Session.get('toastRemSucursal')) {
+		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+			Session.set('toastRemSucursal', false)
+		 }
+		 if (Session.get('toastRemPagos')) {
+			 Materialize.toast('No existen pagos todavía.', 3000, 'red')
+			 Session.set('toastRemPagos',false)
+		 }
+		 if (Session.get('entregadoNoCanel')) {
+		 	Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+			Session.set('entregadoNoCanel', false)
+		 }
+		 if (Session.get('pagadoNoCanel')) {
+		 	Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+			Session.set('pagadoNoCanel', false)
+		 }
+		 if (Session.get('noSucNoCancel')) {
+		 	Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
+			Session.set('noSucNoCancel', false)
+		 }
+
+
+	});
 	instance.autorun(function () {
 		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
@@ -314,14 +339,16 @@ Template.remisiones.onCreated(function () {
 					else if (adeudo==total) {
 						if (e.altKey) {
 							if (e.keyCode==68) {
-								Materialize.toast('No existen pagos todavía.', 3000, 'red')
+								// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+								Session.set('toastRemPagos',true)
 							}
 						}
 					}
 				} else if(e.altKey) {
 					e.preventDefault()
 					if(e.keyCode == 68) {
-						Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+						// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+						Session.set('toastRemSucursal',true)
 					}
 				}
 				}
@@ -1154,15 +1181,18 @@ Template.remisiones.onCreated(function () {
 
 				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
 					if (instance.remisionAbierta().entregado===true) {
-						Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+						// Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+						Session.set("entregadoNoCanel", true)
 					} else if (pagosRemision != 0) {
-						Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+						// Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+						Session.set("pagadoNoCanel", true)
 					}
 					else {
 						$('#cancelarRemisionModal').openModal()
 					}
 				} else {
-					Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
+					Session.set("noSucNoCancel", true)
+					// Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
 				}
 		},
 		'click .js-cancelar-remision-cancel' (e) {
