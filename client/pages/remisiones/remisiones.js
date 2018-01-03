@@ -1445,7 +1445,16 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			if(e.keyCode == 13){
 				e.preventDefault()
-				$('.js-tipoDePago-select').focus()
+				let preAbono = document.querySelector('.js-abono-remision').value
+				if(preAbono > 0){
+					$('.js-tipoDePago-select').focus()
+				} else if(preAbono == 0){
+					Materialize.toast('El abono no puede ser 0.', 4000, 'red')
+					$('.js-abono-remision').focus()
+				} else if(preAbono < 0) {
+					Materialize.toast('El abono no puede ser negativo.', 4000, 'red')
+					$('.js-abono-remision').focus()
+				}
 			}
 		},
 		'submit .js-abonar-remision-form'(e){
