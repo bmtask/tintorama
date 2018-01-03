@@ -1472,66 +1472,75 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-abono-remision-accept' (e) {
 			e.preventDefault()
-			const abono = parseFloat(document.querySelector('.js-abono-remision').value),
-				nuevaDeuda = instance.remisionAbierta().adeudo - abono,
-				data = {
-					idTipoDePago: document.querySelector('.js-tipoDePago-select').value,
-					cantidad	: abono,
-					corteDeCaja	: false,
-					fecha: instance.date,
-					idRemision: instance.remisionAbierta()._id,
-					idSucursal: window.localStorage.sucursal,
-				}
-			if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
-				if (nuevaDeuda<0) {
-					Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+			let preAbono = document.querySelector('.js-abono-remision').value
+			if(preAbono > 0){
+				const abono = parseFloat(document.querySelector('.js-abono-remision').value),
+					nuevaDeuda = instance.remisionAbierta().adeudo - abono,
+					data = {
+						idTipoDePago: document.querySelector('.js-tipoDePago-select').value,
+						cantidad	: abono,
+						corteDeCaja	: false,
+						fecha: instance.date,
+						idRemision: instance.remisionAbierta()._id,
+						idSucursal: window.localStorage.sucursal,
+					}
+				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
+					if (nuevaDeuda<0) {
+						Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+					} else {
+						Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+					}
+				} else if (nuevaDeuda==0) {
+					Meteor.call('createPago', data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+						} else {
+							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
+								if (err) {
+									Meteor.call('deletePago', {_id: r}, function (error, result) {
+										if (error) {
+											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										} else {
+											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+										}
+									})
+								} else {
+									document.querySelector('.js-abono-remision').value = ''
+									document.querySelector('.js-tipoDePago-select').value = ''
+									$('#abonarRemisionModal').closeModal({})
+								}
+							})
+						}
+					})
 				} else {
-					Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+					Meteor.call('createPago', data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+						} else {
+							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
+								if (err) {
+									Meteor.call('deletePago', {_id: r}, function (error, result) {
+										if (error) {
+											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										} else {
+											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+										}
+									})
+								} else {
+									document.querySelector('.js-abono-remision').value = ''
+									document.querySelector('.js-tipoDePago-select').value = ''
+									$('#abonarRemisionModal').closeModal({})
+								}
+							})
+						}
+					})
 				}
-			} else if (nuevaDeuda==0) {
-				Meteor.call('createPago', data, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
-					} else {
-						Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
-							if (err) {
-								Meteor.call('deletePago', {_id: r}, function (error, result) {
-									if (error) {
-										Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
-									} else {
-										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
-									}
-								})
-							} else {
-								document.querySelector('.js-abono-remision').value = ''
-								document.querySelector('.js-tipoDePago-select').value = ''
-								$('#abonarRemisionModal').closeModal({})
-							}
-						})
-					}
-				})
-			} else {
-				Meteor.call('createPago', data, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
-					} else {
-						Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
-							if (err) {
-								Meteor.call('deletePago', {_id: r}, function (error, result) {
-									if (error) {
-										Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
-									} else {
-										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
-									}
-								})
-							} else {
-								document.querySelector('.js-abono-remision').value = ''
-								document.querySelector('.js-tipoDePago-select').value = ''
-								$('#abonarRemisionModal').closeModal({})
-							}
-						})
-					}
-				})
+			} else if(preAbono == 0){
+				Materialize.toast('El abono no puede ser 0.', 4000, 'red')
+				$('.js-abono-remision').focus()
+			} else if(preAbono < 0) {
+				Materialize.toast('El abono no puede ser negativo.', 4000, 'red')
+				$('.js-abono-remision').focus()
 			}
 		},
 		// FACTURAR REMISION
