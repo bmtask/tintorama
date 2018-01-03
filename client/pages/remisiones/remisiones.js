@@ -90,6 +90,10 @@ Template.remisiones.onCreated(function () {
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
 	Session.set('toastRemSucursal', false)
+	Session.set('toastRemPagos',false)
+	Session.set('entregadoNoCanel', false)
+	Session.set('pagadoNoCanel', false)
+	Session.set('noSucNoCancel', false)
 	instance.autorun(function(){
 		 if (Session.get('toastRemSucursal')) {
 		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
