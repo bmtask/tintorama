@@ -90,4 +90,78 @@ Meteor.methods({
 		__.assignIn(updateDoc.$set, doc.other)
 		return Meteor.users.update({ _id: newUser }, updateDoc)
 	},
+	createNewUserAdrian (doc) {
+		check(doc, Schemas[doc.schema])
+		let usersAll = Meteor.users.find().fetch()
+		userArray = usersAll.map(function(user){
+			return user.username
+		})
+		if (userArray.indexOf(doc.username) == -1) {
+			//El nombre de usuario no esta en la collection
+			let newUser = Accounts.createUser({
+					username		: doc.username,
+					password	: doc.password,
+					profile		: doc.profile,
+					idSucursal : doc.idSucursal,
+				}),
+				updateDoc = {
+					$set: {
+						bloqueado			: false,
+						roles				: [doc.setRole],
+						idSucursal : doc.idSucursal,
+						"emails.0.verified"	: true,
+					},
+				}
+					__.assignIn(updateDoc.$set, doc.other)
+					return Meteor.users.update({ _id: newUser }, updateDoc)
+		} else {
+			throw new Meteor.Error('usuario-en-uso',"Nombre de usuario en uso");
+		}
+	},
+	autoFormUpdateAdrian (doc, _id) {
+		let usersAll = Meteor.users.find().fetch()
+		userArray = usersAll.map(function(user){
+			return user.username
+		})
+		indexUsername = userArray.indexOf(doc.$set.username)
+		previousName = Meteor.users.findOne(_id).username;
+		if (doc.$set.username == previousName) {
+			//no hay probelma con hacer update
+			check(_id, String)
+			check(doc, Object)
+			let collection = doc.$set.collection,
+				schema = doc.$set.schema
+			delete doc.$set.collection
+			delete doc.$set.schema
+			check(doc, Schemas[schema])
+			if (doc.$set.other) {
+				__.assignIn(doc.$set, doc.$set.other)
+				delete doc.$set.other
+			}
+			if (Collections[collection].update({ _id }, doc)) {
+				return _id
+			}
+		} else {
+			//el username no es igual al anterior
+			if (indexUsername == -1) {
+				//el username es nuevo, no hay problema con hacer update
+				check(_id, String)
+				check(doc, Object)
+				let collection = doc.$set.collection,
+					schema = doc.$set.schema
+				delete doc.$set.collection
+				delete doc.$set.schema
+				check(doc, Schemas[schema])
+				if (doc.$set.other) {
+					__.assignIn(doc.$set, doc.$set.other)
+					delete doc.$set.other
+				}
+				if (Collections[collection].update({ _id }, doc)) {
+					return _id
+				}
+			} else {
+				throw new Meteor.Error('usuario-en-uso',"Nombre de usuario en uso");
+			}
+		}
+	},
 })

@@ -89,6 +89,35 @@ Template.remisiones.onCreated(function () {
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
+	Session.set('toastRemSucursal', false)
+	Session.set('toastRemPagos',false)
+	Session.set('entregadoNoCanel', false)
+	Session.set('pagadoNoCanel', false)
+	Session.set('noSucNoCancel', false)
+	instance.autorun(function(){
+		 if (Session.get('toastRemSucursal')) {
+		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+			Session.set('toastRemSucursal', false)
+		 }
+		 if (Session.get('toastRemPagos')) {
+			 Materialize.toast('No existen pagos todavía.', 3000, 'red')
+			 Session.set('toastRemPagos',false)
+		 }
+		 if (Session.get('entregadoNoCanel')) {
+		 	Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+			Session.set('entregadoNoCanel', false)
+		 }
+		 if (Session.get('pagadoNoCanel')) {
+		 	Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+			Session.set('pagadoNoCanel', false)
+		 }
+		 if (Session.get('noSucNoCancel')) {
+		 	Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
+			Session.set('noSucNoCancel', false)
+		 }
+
+
+	});
 	instance.autorun(function () {
 		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
@@ -300,6 +329,8 @@ Template.remisiones.onCreated(function () {
 						if (e.altKey) {
 							if (e.keyCode==68) {
 								$('#devolucionModal').openModal();
+								$('#devolucionPassword').focus();
+								e.preventDefault()
 							}
 						}
 					} else if (pagosCortados.length>=1) {
@@ -312,12 +343,17 @@ Template.remisiones.onCreated(function () {
 					else if (adeudo==total) {
 						if (e.altKey) {
 							if (e.keyCode==68) {
-								Materialize.toast('No existen pagos todavía.', 3000, 'red')
+								// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+								Session.set('toastRemPagos',true)
 							}
 						}
 					}
-				} else {
-					Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+				} else if(e.altKey) {
+					e.preventDefault()
+					if(e.keyCode == 68) {
+						// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+						Session.set('toastRemSucursal',true)
+					}
 				}
 				}
 			});
@@ -372,46 +408,100 @@ Template.remisiones.onCreated(function () {
 			    }
 			  }
 
+        // 	HOTKEYS MODALES
+
+				if($('#devolucionModal').is(':visible')){
+					if(e.keyCode == 13){
+						e.preventDefault()
+					}
+					if (e.altKey){
+						e.preventDefault()
+						if (e.keyCode==13) {
+							$(".js-devolucion-accept").click();
+
+						}
+					}else if(e.keyCode == 27){
+						$('#devolucionModal').closeModal({})
+						document.querySelector('.js-devolucion-password').value = ''
+					}
+				}
+
 				if ($('#buscarClienteModal').is(':visible')) {
 					if (e.keyCode==27) {
 						$('#buscarClienteModal').closeModal({})
 					}
 				}
 				if ($('#pendientesClienteModal').is(':visible')) {
-					if (e.keyCode==27) {
-						instance.idCliente(false)
-						$('#pendientesClienteModal').closeModal(instance.dismissFalse);
-						$('#buscarClienteModal').openModal(instance.dismissFalse);
+					if (e.altKey){
+						e.preventDefault()
+						if (e.keyCode==13) {
+							$(".js-pendientes-cliente-accept").click();
+						}
 					}
-					// else if (e.keyCode==13) {
-					// 	const data = {
-					// 			idCliente: instance.idCliente()._id,
-					// 			numPrendas: 0,
-					// 			fechaEntrega: instance.fechaEntrega(),
-					// 			total: 0,
-					// 			adeudo: 0,
-					// 			estado: 0,
-					// 			subtotal: 0,
-					// 			cargo: 0,
-					// 			descuento: 0,
-					// 			idSucursal: window.localStorage.sucursal,
-					// 		}
-					// 	// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-					// 	Meteor.call( 'createRemision', data, function (error,result) {
-					// 		if (error) {
-					// 			Materialize.toast('Hubo un error al inicializar la remisión', 3000, 'red')
-					// 		} else {
-					// 			window.localStorage.remisionPendiente = result
-					// 			instance.idRemision({idRemision:result})
-					// 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
-					// 			instance.catalyzer(1)
-					// 			$('#pendientesClienteModal').closeModal()
-					// 			e.preventDefault()
-					// 			$('.js-select-grupo').focus()
-					// 		}
-					// 	})
-					// }
+					else if (e.keyCode==27) {
+						$(".js-pendientes-cliente-cancel").click();
+					}
 				}
+				if ($('#abonarRemisionModal').is(':visible')) {
+					if (e.altKey){
+						e.preventDefault()
+						if (e.keyCode==13) {
+							e.preventDefault()
+							$(".js-abono-remision-accept").click();
+						}
+					}
+					else if (e.keyCode==27) {
+						$(".js-abono-remision-cancel").click();
+					}
+				}
+				if ($('#entregarRemisionModal').is(':visible')) {
+					if (e.keyCode==13) {
+						$(".js-entregar-remision-accept").click();
+					}else if (e.keyCode==27) {
+						$(".js-entregar-remision-cancel").click();
+					}
+				}
+				if ($('#editarRemisionModal').is(':visible')) {
+					if (e.keyCode==13) {
+						$(".js-editar-remision-accept").click();
+					}else if (e.keyCode==27) {
+						$(".js-editar-remision-cancel").click();
+					}
+				}
+				if ($('#reimpresionModal').is(':visible')) {
+					if (e.keyCode==13) {
+						$(".js-reimpresion-accept").click();
+					}else if (e.keyCode==27) {
+						$(".js-reimpresion-cancel").click();
+					}
+				}
+				if ($('#cancelarRemisionModal').is(':visible')) {
+					if (e.keyCode==13) {
+						e.preventDefault()
+						$(".js-cancelar-remision-accept").click();
+					}else if (e.keyCode==27) {
+						$(".js-cancelar-remision-cancel").click();
+					}
+				}
+
+				if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
+					if (e.keyCode==37) {
+						e.preventDefault()
+						document.getElementById("btnBuscar").classList.add('btnBajar');
+						document.getElementById("btnNuevo").classList.remove('btnBajar');
+					}else if (e.keyCode==39) {
+						document.getElementById("btnBuscar").classList.remove('btnBajar');
+						document.getElementById("btnNuevo").classList.add('btnBajar');
+					}
+				}
+
+				if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+					$(".js-buscar-cliente").click();
+				}
+				if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+					FlowRouter.go('clientes')
+				}
+
 			});
 	})
 
@@ -424,12 +514,6 @@ Template.remisiones.onCreated(function () {
 		'click .js-buscar-cliente' (e) {
 			e.preventDefault()
 			 $('#buscarClienteModal').openModal(instance.dismissFalse);
-		},
-		'keyup .js-buscar-cliente' (e) {
-			e.preventDefault()
-			if (e.which === 27) {
-			$('#buscarClienteModal').closeModal({})
-			}
 		},
 		'click .js-buscar-cliente-cancel' (e) {
 			e.preventDefault()
@@ -504,19 +588,23 @@ Template.remisiones.onCreated(function () {
 		'keyup #notasClienteModal' (e) {
 			$('.js-notas-cliente-editar').focus()
 			e.preventDefault()
-			if (e.which === 13) {
-				const idCliente = instance.idCliente(),
-					nuevaNota = document.querySelector('.js-notas-cliente-editar').value,
-					data = {$set: {nota: nuevaNota}}
-				Meteor.call('updateNotaCliente', idCliente, data, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al actualizar los comentarios del cliente', 3000, 'red')
-					} else {
-						$('#notasClienteModal').closeModal()
-						$('#pendientesClienteModal').openModal(instance.dismissFalse)
-					}
-				})
-			}else if (e.which === 27) {
+			if (e.altKey){
+				$('.js-notas-cliente-editar').blur()
+				if (e.which === 13) {
+					const idCliente = instance.idCliente(),
+						nuevaNota = document.querySelector('.js-notas-cliente-editar').value,
+						data = {$set: {nota: nuevaNota}}
+					Meteor.call('updateNotaCliente', idCliente, data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error al actualizar los comentarios del cliente', 3000, 'red')
+						} else {
+							$('#notasClienteModal').closeModal()
+							$('#pendientesClienteModal').openModal(instance.dismissFalse)
+						}
+					})
+				}
+			}
+			else if (e.which === 27) {
 				instance.idCliente(false)
 				$('#notasClienteModal').closeModal(instance.dismissFalse);
 				$('#buscarClienteModal').openModal(instance.dismissFalse);
@@ -554,9 +642,9 @@ Template.remisiones.onCreated(function () {
 					instance.remisionAbierta(Collections.Remisiones.findOne({_id:result}))
 					instance.catalyzer(1)
 					$('#pendientesClienteModal').closeModal()
-					$('.js-select-grupo').focus()
 				}
 			})
+			$('.js-select-grupo').focus()
 		},
 		'click .js-pendientes-cliente-cancel' (e){
 			e.preventDefault()
@@ -568,18 +656,22 @@ Template.remisiones.onCreated(function () {
 		'keyup .js-select-grupo' (e) {
 			e.preventDefault()
 			const siglasCat = $('.js-select-grupo').val().toUpperCase()
-			if (e.which === 13) {
-				const cat = Collections.Categorias.findOne({sigla:siglasCat})
-				if (cat) {
-					instance.idCat({
-						idCategoria	: cat._id,
-						idSucursal	: window.localStorage.sucursal
-					})
-					instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
-					$('#buscarPrendaModal').openModal({});
-				} else {
-					Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
+			if(siglasCat.length != 0){
+				if (e.which === 13) {
+					const cat = Collections.Categorias.findOne({sigla:siglasCat})
+					if (cat) {
+						instance.idCat({
+							idCategoria	: cat._id,
+							idSucursal	: window.localStorage.sucursal
+						})
+						instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
+						$('#buscarPrendaModal').openModal({});
+					} else {
+						Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
+					}
 				}
+			} else{
+
 			}
 		},
 		'click .js-buscar-prenda-cancel' (e) {
@@ -1093,15 +1185,18 @@ Template.remisiones.onCreated(function () {
 
 				if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
 					if (instance.remisionAbierta().entregado===true) {
-						Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+						// Materialize.toast('La remisión ya se encuentra entragada, ya no es posible cancelarla', 3000, 'red')
+						Session.set("entregadoNoCanel", true)
 					} else if (pagosRemision != 0) {
-						Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+						// Materialize.toast('La remisión tiene pago(s), ya no es posible cancelarla', 3000, 'red')
+						Session.set("pagadoNoCanel", true)
 					}
 					else {
 						$('#cancelarRemisionModal').openModal()
 					}
 				} else {
-					Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
+					Session.set("noSucNoCancel", true)
+					// Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
 				}
 		},
 		'click .js-cancelar-remision-cancel' (e) {
@@ -1113,7 +1208,6 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-cancelar-remision-accept' (e) {
 			e.preventDefault()
-
 				if (instance.cancelarLock() == false) {
 					let password = document.querySelector("#cancelarPassword").value,
 							idRem = instance.remisionAbierta()._id,
@@ -1351,6 +1445,25 @@ Template.remisiones.onCreated(function () {
 				Materialize.toast('Solo se puede abonar a esta remisión en la sucursal que se creó', 4000, 'red')
 			}
 		},
+		'keyup .js-abono-remision'(e){
+			e.preventDefault()
+			if(e.keyCode == 13){
+				e.preventDefault()
+				let preAbono = document.querySelector('.js-abono-remision').value
+				if(preAbono > 0){
+					$('.js-tipoDePago-select').focus()
+				} else if(preAbono == 0){
+					Materialize.toast('El abono no puede ser 0.', 4000, 'red')
+					$('.js-abono-remision').focus()
+				} else if(preAbono < 0) {
+					Materialize.toast('El abono no puede ser negativo.', 4000, 'red')
+					$('.js-abono-remision').focus()
+				}
+			}
+		},
+		'submit .js-abonar-remision-form'(e){
+			e.preventDefault()
+		},
 		'click .js-abono-remision-cancel' (e) {
 			e.preventDefault()
 			document.querySelector('.js-abono-remision').value = ''
@@ -1359,66 +1472,75 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-abono-remision-accept' (e) {
 			e.preventDefault()
-			const abono = parseFloat(document.querySelector('.js-abono-remision').value),
-				nuevaDeuda = instance.remisionAbierta().adeudo - abono,
-				data = {
-					idTipoDePago: document.querySelector('.js-tipoDePago-select').value,
-					cantidad	: abono,
-					corteDeCaja	: false,
-					fecha: instance.date,
-					idRemision: instance.remisionAbierta()._id,
-					idSucursal: window.localStorage.sucursal,
-				}
-			if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
-				if (nuevaDeuda<0) {
-					Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+			let preAbono = document.querySelector('.js-abono-remision').value
+			if(preAbono > 0){
+				const abono = parseFloat(document.querySelector('.js-abono-remision').value),
+					nuevaDeuda = instance.remisionAbierta().adeudo - abono,
+					data = {
+						idTipoDePago: document.querySelector('.js-tipoDePago-select').value,
+						cantidad	: abono,
+						corteDeCaja	: false,
+						fecha: instance.date,
+						idRemision: instance.remisionAbierta()._id,
+						idSucursal: window.localStorage.sucursal,
+					}
+				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
+					if (nuevaDeuda<0) {
+						Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+					} else {
+						Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+					}
+				} else if (nuevaDeuda==0) {
+					Meteor.call('createPago', data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+						} else {
+							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
+								if (err) {
+									Meteor.call('deletePago', {_id: r}, function (error, result) {
+										if (error) {
+											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										} else {
+											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+										}
+									})
+								} else {
+									document.querySelector('.js-abono-remision').value = ''
+									document.querySelector('.js-tipoDePago-select').value = ''
+									$('#abonarRemisionModal').closeModal({})
+								}
+							})
+						}
+					})
 				} else {
-					Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+					Meteor.call('createPago', data, function (e, r) {
+						if (e) {
+							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+						} else {
+							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
+								if (err) {
+									Meteor.call('deletePago', {_id: r}, function (error, result) {
+										if (error) {
+											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+										} else {
+											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+										}
+									})
+								} else {
+									document.querySelector('.js-abono-remision').value = ''
+									document.querySelector('.js-tipoDePago-select').value = ''
+									$('#abonarRemisionModal').closeModal({})
+								}
+							})
+						}
+					})
 				}
-			} else if (nuevaDeuda==0) {
-				Meteor.call('createPago', data, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
-					} else {
-						Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
-							if (err) {
-								Meteor.call('deletePago', {_id: r}, function (error, result) {
-									if (error) {
-										Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
-									} else {
-										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
-									}
-								})
-							} else {
-								document.querySelector('.js-abono-remision').value = ''
-								document.querySelector('.js-tipoDePago-select').value = ''
-								$('#abonarRemisionModal').closeModal({})
-							}
-						})
-					}
-				})
-			} else {
-				Meteor.call('createPago', data, function (e, r) {
-					if (e) {
-						Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
-					} else {
-						Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
-							if (err) {
-								Meteor.call('deletePago', {_id: r}, function (error, result) {
-									if (error) {
-										Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
-									} else {
-										Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
-									}
-								})
-							} else {
-								document.querySelector('.js-abono-remision').value = ''
-								document.querySelector('.js-tipoDePago-select').value = ''
-								$('#abonarRemisionModal').closeModal({})
-							}
-						})
-					}
-				})
+			} else if(preAbono == 0){
+				Materialize.toast('El abono no puede ser 0.', 4000, 'red')
+				$('.js-abono-remision').focus()
+			} else if(preAbono < 0) {
+				Materialize.toast('El abono no puede ser negativo.', 4000, 'red')
+				$('.js-abono-remision').focus()
 			}
 		},
 		// FACTURAR REMISION
