@@ -88,6 +88,7 @@ Template.remisiones.onCreated(function () {
 	instance.cancelarLock = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
+	instance.subscriptionReady = new ReactiveField(false)
 	instance.dismissFalse = {dismissible: false}
 	Session.set('toastRemSucursal', false)
 	Session.set('toastRemPagos',false)
@@ -114,6 +115,10 @@ Template.remisiones.onCreated(function () {
 		 if (Session.get('noSucNoCancel')) {
 		 	Materialize.toast('Esta remisión solo puede ser cancelada en la sucursal que se creó.', 4000, 'red')
 			Session.set('noSucNoCancel', false)
+		 }
+		 if (Session.get('corteCajaNoCancel')) {
+		 	Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+			Session.set('corteCajaNoCancel', false)
 		 }
 
 
@@ -191,6 +196,7 @@ Template.remisiones.onCreated(function () {
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
 			pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
 		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready() ) {
+			instance.subscriptionReady(true)
 			instance.servicios(Collections.Servicios.find().fetch())
 			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
@@ -336,7 +342,8 @@ Template.remisiones.onCreated(function () {
 					} else if (pagosCortados.length>=1) {
 						if (e.altKey) {
 							if (e.keyCode==68) {
-								Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+								// Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+								Session.set('corteCajaNoCancel',true)
 							}
 						}
 					}
