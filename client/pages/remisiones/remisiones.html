@@ -1,8 +1,8 @@
 <template name="remisiones">
 	<div class="container">
-		{{#unless instance.subscriptionReady}}
+		<!-- {{#unless instance.subscriptionReady}}
 			{{>spinner}}
-		{{else}}
+		{{else}} -->
 			<div class="header font-title">
 				<div class="header-titulo">
 					Remisiones
@@ -355,7 +355,7 @@
 				</div>
 				{{/if}}
 			</div>
-		{{/unless}}
+		<!-- {{/unless}} -->
 	</div>	<!-- END CONTAINER -->
 	{{>modalBuscarClienteRemisiones parent=instance}}
 	{{>modalBuscarPrendaRemisiones parent=instance}}
