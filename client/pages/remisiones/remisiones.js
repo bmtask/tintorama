@@ -326,12 +326,13 @@ Template.remisiones.onCreated(function () {
 							adeudo = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).adeudo,
 							total = Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}).total,
 							pagosRemision = Collections.Pagos.find({idRemision:window.localStorage.remisionAbierta}).fetch()
-							pagosCortados = pagosRemision.map( (x) => {
-								if (x.corteDeCaja==true) {
-									return x
-								}
-							})
-					if (entregado==false && facturado==undefined && pagosRemision.length>=1 && pagosCortados[0]==undefined) {
+							// pagosCortados = pagosRemision.map( (x) => {
+							// 	if (x.corteDeCaja==true) {
+							// 		return x
+							// 	}
+							// })
+					let pagoConCorte = Collections.Pagos.findOne({idRemision:window.localStorage.remisionAbierta, corteDeCaja: true})
+					if (entregado==false && facturado==undefined && pagosRemision.length>=1 && pagoConCorte == undefined) {
 						if (e.altKey) {
 							if (e.keyCode==68) {
 								$('#devolucionModal').openModal();
@@ -339,11 +340,11 @@ Template.remisiones.onCreated(function () {
 								e.preventDefault()
 							}
 						}
-					} else if (pagosCortados.length>=1) {
+					} else if (pagoConCorte != undefined) {
 						if (e.altKey) {
 							if (e.keyCode==68) {
-								// Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
-								Session.set('corteCajaNoCancel',true)
+							//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+							Session.set('corteCajaNoCancel',true)
 							}
 						}
 					}
