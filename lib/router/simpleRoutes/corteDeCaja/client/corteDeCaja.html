@@ -1,20 +1,24 @@
 <template name="corteDeCaja">
 	<div class="custom-container">
-		<div class="titulo">
-			Corte de Caja
-		</div>
-		<div class="tabla-pagos">
-			{{> tabularTable table='Pago' tabularOptions=instance.tablePago id="tablePago" selector=(concatObject (instance.pagosSinCorte)) }}
-		</div>
-		<div class="botones-y-total">
-			<div class="total-pagos z-depth-1">
-				<div class="total-title-div"><span>TOTAL</span></div>
-				<div class="total-value-div"><span>{{instance.totalPagos}}</span></div>
+		{{#unless instance.subscriptionsReady}}
+			{{> spinner}}
+		{{else}}
+			<div class="titulo">
+				Corte de Caja
 			</div>
-			<div class="boton-cortar z-depth-1 js-realizar-corte">
-				<span>Realizar Corte de Caja</span>
+			<div class="tabla-pagos">
+				{{> tabularTable table='Pago' tabularOptions=instance.tablePago id="tablePago" selector=(concatObject (instance.pagosSinCorte)) }}
 			</div>
-		</div>
+			<div class="botones-y-total">
+				<div class="total-pagos z-depth-1">
+					<div class="total-title-div"><span>TOTAL</span></div>
+					<div class="total-value-div"><span>{{instance.totalPagos}}</span></div>
+				</div>
+				<div class="boton-cortar z-depth-1 js-realizar-corte">
+					<span>Realizar Corte de Caja</span>
+				</div>
+			</div>
+		{{/unless}}
 	</div>
 	{{>modalRealizarCorte parent=instance}}
 </template>
