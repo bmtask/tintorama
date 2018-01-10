@@ -89,6 +89,9 @@ Template.remisiones.onCreated(function () {
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.subscriptionReady = new ReactiveField(false)
+	// !!!!!!!!!! //
+	instance.piezasTotales = new ReactiveField(0)
+	instance.piezasTentativo = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
 	Session.set('toastRemSucursal', false)
 	Session.set('toastRemPagos',false)
@@ -140,6 +143,13 @@ Template.remisiones.onCreated(function () {
 			})
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 			instance.numPrendas(instance.remisionAbierta().numPrendas)
+			let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+			let contadorPiezas = 0
+			for (let rem of Call) {
+				contadorPiezas += rem.piezas
+			}
+			instance.piezasTotales(contadorPiezas)
+			//console.log(instance.PiezasTotales());
 		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
 			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
@@ -152,6 +162,13 @@ Template.remisiones.onCreated(function () {
 						{estado: 1}
 					]
 			})
+			let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionAbierta}).fetch()
+			let contadorPiezas = 0
+			for (let rem of Call) {
+				contadorPiezas += rem.piezas
+			}
+			instance.piezasTotales(contadorPiezas)
+			//console.log(instance.piezasTotales())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 			instance.numPrendas(instance.remisionAbierta().numPrendas)
 			instance.etiquetaActual(Collections.Etiquetas.findOne({_id: instance.remisionAbierta().idEtiqueta}))
@@ -163,6 +180,7 @@ Template.remisiones.onCreated(function () {
 			instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
 			instance.categoria({ nombre: "Seleccionar Grupo" })
 			instance.piezas(0)
+			instance.piezasTotales()
 			instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
 			instance.descuentoContado(instance.remisionAbierta().descuento)
 			instance.cargo(instance.remisionAbierta().cargo)
@@ -698,6 +716,7 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-cantidad-servicio').value = 1
 			instance.cantidadServicio(1)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
+			// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			$('#buscarPrendaModal').closeModal({})
@@ -968,6 +987,14 @@ Template.remisiones.onCreated(function () {
 						if (error) {
 							Materialize.toast('Hubo un error al actualizar el servicio', 3000, 'red')
 						} else {
+							// instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
+							// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
+							let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+							let contadorPiezas = 0
+							for (let rem of Call) {
+								contadorPiezas += rem.piezas
+							}
+							instance.piezasTotales(contadorPiezas)
 							document.querySelector('.js-select-grupo').value = ''
 							document.querySelector('.js-cantidad-servicio').value = ''
 							document.querySelector('.js-remision-importe').value = ''
@@ -984,6 +1011,12 @@ Template.remisiones.onCreated(function () {
 								if (e) {
 									Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
 								} else {
+									let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+									let contadorPiezas = 0
+									for (let rem of Call) {
+										contadorPiezas += rem.piezas
+									}
+									instance.piezasTotales(contadorPiezas)
 									const a = instance.catalyzer2()
 									instance.catalyzer2(a+1)
 								}
@@ -998,6 +1031,12 @@ Template.remisiones.onCreated(function () {
 							if (error) {
 								Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
 							} else {
+								let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+								let contadorPiezas = 0
+								for (let rem of Call) {
+									contadorPiezas += rem.piezas
+								}
+								instance.piezasTotales(contadorPiezas)
 								document.querySelector('.js-select-grupo').value = ''
 								document.querySelector('.js-cantidad-servicio').value = ''
 								document.querySelector('.js-remision-importe').value = ''
@@ -1017,6 +1056,12 @@ Template.remisiones.onCreated(function () {
 										if (e) {
 											Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 										} else {
+											let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+											let contadorPiezas = 0
+											for (let rem of Call) {
+												contadorPiezas += rem.piezas
+											}
+											instance.piezasTotales(contadorPiezas)
 											const a = instance.catalyzer2()
 											instance.catalyzer2(a+1)
 										}
@@ -1041,6 +1086,12 @@ Template.remisiones.onCreated(function () {
 					if (e) {
 						Materialize.toast('Hubo un error al eliminar la prenda', 3000, 'red')
 					} else {
+						let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+						let contadorPiezas = 0
+						for (let rem of Call) {
+							contadorPiezas += rem.piezas
+						}
+						instance.piezasTotales(contadorPiezas)
 						const numPrendas = instance.numPrendas()-1
 						instance.numPrendas(numPrendas)
 						const data = {$set: {
@@ -1574,6 +1625,8 @@ Template.remisiones.onCreated(function () {
 			instance.cantidadServicio(1)
 			instance.numPrendas(0)
 			instance.piezas(0)
+			instance.piezasTotales(0)
+			instance.piezasTentativo(0)
 			instance.servicioSucursalSelect({porcentajeCobro:1})
 			instance.cargo(0)
 			instance.descuento(0)
