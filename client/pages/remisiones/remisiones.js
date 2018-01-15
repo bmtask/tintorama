@@ -98,6 +98,9 @@ Template.remisiones.onCreated(function () {
 	Session.set('entregadoNoCanel', false)
 	Session.set('pagadoNoCanel', false)
 	Session.set('noSucNoCancel', false)
+	Session.set('corteCajaNoCancel', false)
+	Session.set('pagoDemas', false)
+	Session.set('elegirTipoPago', false)
 	instance.autorun(function(){
 		 if (Session.get('toastRemSucursal')) {
 		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
@@ -122,6 +125,14 @@ Template.remisiones.onCreated(function () {
 		 if (Session.get('corteCajaNoCancel')) {
 		 	Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
 			Session.set('corteCajaNoCancel', false)
+		 }
+		 if (Session.get('pagoDemas')) {
+		 	Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+			Session.set('pagoDemas', false)
+		 }
+		 if (Session.get('elegirTipoPago')) {
+		 	Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+			Session.set('elegirTipoPago', false)
 		 }
 
 
@@ -1547,9 +1558,11 @@ Template.remisiones.onCreated(function () {
 					}
 				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
 					if (nuevaDeuda<0) {
-						Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
+						Session.set('pagoDemas', true)
+						// Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
 					} else {
-						Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
+						Session.set('elegirTipoPago', true)
+						// Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
 					}
 				} else if (nuevaDeuda==0) {
 					Meteor.call('createPago', data, function (e, r) {
