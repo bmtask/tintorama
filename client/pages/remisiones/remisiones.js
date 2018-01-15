@@ -95,6 +95,7 @@ Template.remisiones.onCreated(function () {
 	Session.set('entregadoNoCanel', false)
 	Session.set('pagadoNoCanel', false)
 	Session.set('noSucNoCancel', false)
+	Session.set('corteCajaNoCancel', false)
 	instance.autorun(function(){
 		 if (Session.get('toastRemSucursal')) {
 		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
@@ -673,6 +674,12 @@ Template.remisiones.onCreated(function () {
 						})
 						instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
 						$('#buscarPrendaModal').openModal({});
+						let elemento = document.getElementById('tablebuscarPrendas')
+						// elemento.scrollIntoView()
+						document.getElementById('tablebuscarPrendas').focus()
+
+						console.log(document.getElementById('tablebuscarPrendas').firstChild.innerHTML);
+
 					} else {
 						Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
 					}
