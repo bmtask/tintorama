@@ -224,7 +224,7 @@ Template.remisiones.onCreated(function () {
 		instance.fechaEntrega = function () {
 			if (window.localStorage.remisionAbierta) {
 				return instance.remisionAbierta().fechaEntrega
-			} else {
+			} else if (window.localStorage.remisionPendiente) {
 				const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 				let diaMax = 0,
 				dueDate = moment()
@@ -276,6 +276,8 @@ Template.remisiones.onCreated(function () {
 				} while (i)
 				instance.fechaEntregaDB(dueDate)
 				return moment(dueDate).format('YYYY-MM-DD')
+			} else {
+				return moment().format('YYYY-MM-DD')
 			}
 		}
 	})
@@ -521,7 +523,7 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-buscar-cliente' (e) {
 			e.preventDefault()
-			 $('#buscarClienteModal').openModal(instance.dismissFalse);
+			$('#buscarClienteModal').openModal(instance.dismissFalse);
 		},
 		'click .js-buscar-cliente-cancel' (e) {
 			e.preventDefault()
@@ -1785,4 +1787,15 @@ Template.remisiones.onRendered(function () {
 	// 	digitGroupSeparator:',',
 	// 	currencySymbol : '$'
 	// });
+})
+
+Template.modalBuscarClienteRemisiones.onRendered(function () {
+	const instance = this
+	$('#tablebuscarClientes').DataTable().cell( 'tr:eq(0)' ).focus();
+})
+
+Template.modalBuscarClienteRemisiones.events({
+	'keydown #tablebuscarClientes ' (e, instance) {
+		e.preventDefault()
+	},
 })
