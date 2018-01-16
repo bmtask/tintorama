@@ -1,6 +1,6 @@
 import { Collections } from "/lib/collections/schema"
 
-$(document).keydown(function(e){
+$(document).keyup(function(e){
 	if (e.altKey)
 		if (e.keyCode==49) {
 			Meteor.logout()
