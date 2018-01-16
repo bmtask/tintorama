@@ -387,151 +387,151 @@ Template.remisiones.onCreated(function () {
 			});
 		 }
     })
-	instance.autorun(function () {
-			$(document).keydown(function(e){
-				// HOT KEY CANCELAR
-				if (e.altKey) {
-				  if (e.keyCode==67) {
-						$(".js-cancelar-remision").click();
-				  }
+	instance.hotkeys = function (e) {
+		// HOT KEY CANCELAR
+		if (e.altKey) {
+			if (e.keyCode==67) {
+				$(".js-cancelar-remision").click();
+			}
+		}
+		// HOTKEY ABONAR
+		if (e.altKey) {
+			if (e.keyCode==65) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-abonar-remision").click();
 				}
-        // HOTKEY ABONAR
-			  if (e.altKey) {
-			    if (e.keyCode==65) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-abonar-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY EDITAR
-			  if (e.altKey) {
-			    if (e.keyCode==77) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-edit-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY FACTURAR
-			  if (e.altKey) {
-			    if (e.keyCode==70) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-facturar-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY ENTREGAR
-			  if (e.altKey) {
-			    if (e.keyCode==69) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-entregar-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY GUARDAR
-			  if (e.altKey) {
-			    if (e.keyCode==71) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-cerrar-remision").click();
-			      }
-			    }
-			  }
+			}
+		}
+		// HOTKEY EDITAR
+		if (e.altKey) {
+			if (e.keyCode==77) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-edit-remision").click();
+				}
+			}
+		}
+		// HOTKEY FACTURAR
+		if (e.altKey) {
+			if (e.keyCode==70) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-facturar-remision").click();
+				}
+			}
+		}
+		// HOTKEY ENTREGAR
+		if (e.altKey) {
+			if (e.keyCode==69) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-entregar-remision").click();
+				}
+			}
+		}
+		// HOTKEY GUARDAR
+		if (e.altKey) {
+			if (e.keyCode==71) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-cerrar-remision").click();
+				}
+			}
+		}
 
-        // 	HOTKEYS MODALES
+		// 	HOTKEYS MODALES
 
-				if($('#devolucionModal').is(':visible')){
-					if(e.keyCode == 13){
-						e.preventDefault()
-					}
-					if (e.altKey){
-						e.preventDefault()
-						if (e.keyCode==13) {
-							$(".js-devolucion-accept").click();
+		if($('#devolucionModal').is(':visible')){
+			if(e.keyCode == 13){
+				e.preventDefault()
+			}
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					$(".js-devolucion-accept").click();
 
-						}
-					}else if(e.keyCode == 27){
-						$('#devolucionModal').closeModal({})
-						document.querySelector('.js-devolucion-password').value = ''
-					}
 				}
+			}else if(e.keyCode == 27){
+				$('#devolucionModal').closeModal({})
+				document.querySelector('.js-devolucion-password').value = ''
+			}
+		}
 
-				if ($('#buscarClienteModal').is(':visible')) {
-					if (e.keyCode==27) {
-						$('#buscarClienteModal').closeModal({})
-					}
+		if ($('#buscarClienteModal').is(':visible')) {
+			if (e.keyCode==27) {
+				$('#buscarClienteModal').closeModal({})
+			}
+		}
+		if ($('#pendientesClienteModal').is(':visible')) {
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					$(".js-pendientes-cliente-accept").click();
 				}
-				if ($('#pendientesClienteModal').is(':visible')) {
-					if (e.altKey){
-						e.preventDefault()
-						if (e.keyCode==13) {
-							$(".js-pendientes-cliente-accept").click();
-						}
-					}
-					else if (e.keyCode==27) {
-						$(".js-pendientes-cliente-cancel").click();
-					}
+			}
+			else if (e.keyCode==27) {
+				$(".js-pendientes-cliente-cancel").click();
+			}
+		}
+		if ($('#abonarRemisionModal').is(':visible')) {
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					e.preventDefault()
+					$(".js-abono-remision-accept").click();
 				}
-				if ($('#abonarRemisionModal').is(':visible')) {
-					if (e.altKey){
-						e.preventDefault()
-						if (e.keyCode==13) {
-							e.preventDefault()
-							$(".js-abono-remision-accept").click();
-						}
-					}
-					else if (e.keyCode==27) {
-						$(".js-abono-remision-cancel").click();
-					}
-				}
-				if ($('#entregarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-entregar-remision-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-entregar-remision-cancel").click();
-					}
-				}
-				if ($('#editarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-editar-remision-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-editar-remision-cancel").click();
-					}
-				}
-				if ($('#reimpresionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-reimpresion-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-reimpresion-cancel").click();
-					}
-				}
-				if ($('#cancelarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						e.preventDefault()
-						$(".js-cancelar-remision-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-cancelar-remision-cancel").click();
-					}
-				}
+			}
+			else if (e.keyCode==27) {
+				$(".js-abono-remision-cancel").click();
+			}
+		}
+		if ($('#entregarRemisionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				$(".js-entregar-remision-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-entregar-remision-cancel").click();
+			}
+		}
+		if ($('#editarRemisionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				$(".js-editar-remision-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-editar-remision-cancel").click();
+			}
+		}
+		if ($('#reimpresionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				$(".js-reimpresion-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-reimpresion-cancel").click();
+			}
+		}
+		if ($('#cancelarRemisionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				e.preventDefault()
+				$(".js-cancelar-remision-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-cancelar-remision-cancel").click();
+			}
+		}
 
-				if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
-					if (e.keyCode==37) {
-						e.preventDefault()
-						document.getElementById("btnBuscar").classList.add('btnBajar');
-						document.getElementById("btnNuevo").classList.remove('btnBajar');
-					}else if (e.keyCode==39) {
-						document.getElementById("btnBuscar").classList.remove('btnBajar');
-						document.getElementById("btnNuevo").classList.add('btnBajar');
-					}
-				}
+		if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
+			if (e.keyCode==37) {
+				e.preventDefault()
+				document.getElementById("btnBuscar").classList.add('btnBajar');
+				document.getElementById("btnNuevo").classList.remove('btnBajar');
+			}else if (e.keyCode==39) {
+				document.getElementById("btnBuscar").classList.remove('btnBajar');
+				document.getElementById("btnNuevo").classList.add('btnBajar');
+			}
+		}
 
-				if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
-					$(".js-buscar-cliente").click();
-				}
-				if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
-					FlowRouter.go('clientes')
-				}
-
-			});
-	})
+		if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+			$(".js-buscar-cliente").click();
+		}
+		if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+			FlowRouter.go('clientes')
+		}
+	}
+	$(document).on('keydown', (e) => {
+		instance.hotkeys(e)
+    });
 
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
@@ -1819,6 +1819,10 @@ Template.remisiones.onCreated(function () {
 							})
 		},
 	}
+})
+
+Template.remisiones.onDestroyed(function () {
+    $(document).off('keydown')
 })
 
 Template.remisiones.onRendered(function () {
