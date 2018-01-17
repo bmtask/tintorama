@@ -1,7 +1,6 @@
 import {Collections} from "/lib/collections/schema.js"
 import MaterialDateTimePicker from 'material-datetime-picker';
 
-
 Template.remisiones.onCreated(function () {
 	const instance = this
 	instance.date = moment().format('YYYY/MM/DD')
