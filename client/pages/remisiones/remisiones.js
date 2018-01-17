@@ -1,38 +1,6 @@
 import {Collections} from "/lib/collections/schema.js"
 import MaterialDateTimePicker from 'material-datetime-picker';
 
-$(document).keydown(function(e){
-
-	// HOT KEY TERMINAR
-	if (e.altKey) {
-		if (e.keyCode==84) {
-				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-			$(".js-terminar-remision").click();
-			}
-		}
-	}
-
-	// HOTKEY BAJAR PRENDA
-	if (e.altKey) {
-		if (e.keyCode==66) {
-				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-			$(".js-prendaRemision-bajar").click();
-			document.getElementById("botonBajar").classList.remove('btnBajar');
-			$('.js-select-grupo').focus()
-			}
-		}
-	}
-
-	// HOTKEY IMPRIMIR
-	if (e.altKey) {
-		if (e.keyCode==73) {
-				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			$(".resumen-boton-imprimir").click();
-			}
-		}
-	}
-
-});
 
 Template.remisiones.onCreated(function () {
 	const instance = this
@@ -232,6 +200,7 @@ Template.remisiones.onCreated(function () {
 			instance.sucursal(Collections.Sucursales.findOne({_id:window.localStorage.sucursal}))
 			instance.tiposDePago(Collections.TiposDePago.find().fetch())
 			instance.asuetos(Collections.Asuetos.find().fetch())
+			console.log(instance.asuetos());
 			let listaServicios = instance.servicioSucursal().map( (x) => {
 				let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
 				x.nombre = servicio.nombre
@@ -283,13 +252,21 @@ Template.remisiones.onCreated(function () {
 					domingos = newDomingos
 					domingos2 = check
 					dueDate.add(domingos2, 'days')
-
 					let newAsuetos = 0
-					for (x of instance.asuetos()) {
-						if (moment() <= x.fecha && dueDate >= x.fecha) {
-							newAsuetos += 1
+					let asuetosPromise = new Promise( function(resolve, reject) {
+
+						if (instance.asuetos()) {
+							resolve();
 						}
-					}
+					});
+					asuetosPromise.then(function(){
+							for (x of instance.asuetos()) {
+								if (moment() <= x.fecha && dueDate >= x.fecha) {
+									newAsuetos += 1
+								}
+							}
+					})
+
 					let check2 = newAsuetos - asuetos
 
 					if (check2 == 0) {
@@ -399,6 +376,36 @@ Template.remisiones.onCreated(function () {
 		 }
     })
 	instance.hotkeys = function (e) {
+
+		// HOT KEY TERMINAR
+		if (e.altKey) {
+			if (e.keyCode==84) {
+					if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+				$(".js-terminar-remision").click();
+				}
+			}
+		}
+
+		// HOTKEY BAJAR PRENDA
+		if (e.altKey) {
+			if (e.keyCode==66) {
+					if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+				$(".js-prendaRemision-bajar").click();
+				document.getElementById("botonBajar").classList.remove('btnBajar');
+				$('.js-select-grupo').focus()
+				}
+			}
+		}
+
+		// HOTKEY IMPRIMIR
+		if (e.altKey) {
+			if (e.keyCode==73) {
+					if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+				$(".resumen-boton-imprimir").click();
+				}
+			}
+		}
+
 		// HOT KEY CANCELAR
 		if (e.altKey) {
 			if (e.keyCode==67) {
