@@ -1,5 +1,5 @@
 <template name="remisiones">
-	<div class="container">
+	<div class="container js-mainParent">
 		<!-- {{#unless instance.subscriptionReady}}
 			{{>spinner}}
 		{{else}} -->
@@ -115,7 +115,7 @@
 						{{#if instance.remisionCerrada}}
 						<span>{{instance.prendaRemisionCantidadServicio}}</span>
 						{{else}}
-						<input class="main-servicio-input js-cantidad-servicio" type="number" min="0" placeholder="Cant." >
+						<input class="main-servicio-input js-cantidad-servicio" type="number" min="1" placeholder="Cant." >
 						{{/if}}
 					</div>
 					<!-- PRECIO -->
