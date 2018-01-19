@@ -21,7 +21,6 @@ Template.remisiones.onCreated(function () {
 	instance.piezas = new ReactiveField(0)
 	instance.precio = new ReactiveField()
 	instance.remisionAbierta = new ReactiveField()
-	instance.servicioSucursal = new ReactiveField()
 	instance.servicios = new ReactiveField()
 	instance.serviciosSelect = new ReactiveField()
 	instance.servicioSucursalSelect = new ReactiveField({porcentajeCobro:1})
@@ -127,7 +126,6 @@ Template.remisiones.onCreated(function () {
 				contadorPiezas += rem.piezas
 			}
 			instance.piezasTotales(contadorPiezas)
-			//console.log(instance.PiezasTotales());
 		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
 			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
@@ -146,7 +144,6 @@ Template.remisiones.onCreated(function () {
 				contadorPiezas += rem.piezas
 			}
 			instance.piezasTotales(contadorPiezas)
-			//console.log(instance.piezasTotales())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 			instance.numPrendas(instance.remisionAbierta().numPrendas)
 			instance.etiquetaActual(Collections.Etiquetas.findOne({_id: instance.remisionAbierta().idEtiqueta}))
@@ -181,6 +178,7 @@ Template.remisiones.onCreated(function () {
 	})
 	instance.tiposDePago = new ReactiveField()
 	instance.autorun(function () {
+
 		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {}),
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
@@ -191,22 +189,32 @@ Template.remisiones.onCreated(function () {
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
 			pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
-		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready() ) {
+
+		if ( tiposDePagoSub.ready() && clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready() ) {
 			instance.subscriptionReady(true)
 			instance.servicios(Collections.Servicios.find().fetch())
-			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
+			instance.servicioSucursal(Collections.ServiciosSucursal.find({}).fetch())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			instance.sucursal(Collections.Sucursales.findOne({_id:window.localStorage.sucursal}))
 			instance.tiposDePago(Collections.TiposDePago.find().fetch())
 			instance.asuetos(Collections.Asuetos.find().fetch())
-			console.log(instance.asuetos());
-			let listaServicios = instance.servicioSucursal().map( (x) => {
-				let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
-				x.nombre = servicio.nombre
-				return x
-			})
+
+			// let listaServicios = instance.servicioSucursal().map( (x) => {
+			// 	instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
+			// 	let servicio = Collections.Servicios.findOne({_id:x.idServicio})
+			// 	x.nombre = servicio.nombre
+			// 	return x
+			// })
+
+			let serviciosDeSucursal = Collections.ServiciosSucursal.find({idSucursal: window.localStorage.sucursal}).fetch()
+			let listaServicios = []
+			for (servicio of serviciosDeSucursal) {
+				unServicio = Collections.Servicios.find({_id: servicio.idServicio}).fetch()
+				listaServicios.push(unServicio[0])
+			}
 			instance.serviciosSelect(listaServicios)
 		}
+
 	})
 	instance.autorun(function () {
 		instance.precioNumeral = function () {
@@ -736,6 +744,8 @@ Template.remisiones.onCreated(function () {
 			instance.cantidadServicio(1)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
 			// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
+			let idSer = document.querySelector('.js-servicio-select').value
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			$('#buscarPrendaModal').closeModal({})
@@ -746,6 +756,8 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
+			let idSer = document.querySelector('.js-servicio-select').value
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			//////// Bloquear el signo positivo, negativo y el punto
@@ -978,7 +990,7 @@ Template.remisiones.onCreated(function () {
 		'change .js-servicio-select' (e) {
 			e.preventDefault()
 			let idSer = document.querySelector('.js-servicio-select').value
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:idSer}))
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 		},
 		// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
@@ -986,7 +998,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
 				const idSerSuc = document.querySelector('.js-servicio-select').value,
-					servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
+					servicioSucursal = Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSerSuc}),
 					data = {
 						idRemision: instance.idRemision().idRemision,
 						idPrenda: instance.prenda().idPrenda,
