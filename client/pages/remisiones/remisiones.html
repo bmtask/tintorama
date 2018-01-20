@@ -77,9 +77,9 @@
 						<select class="main-servicio-input js-servicio-select">
 							{{#each servicio in instance.serviciosSelect}}
 							{{#if servicio.defaultId}}
-							<option value="{{servicio._id}}" selected>{{servicio.nombre}}</option>
+							<option value="{{servicio.idServicio}}" selected>{{servicio.nombre}}</option>
 							{{else}}
-							<option value="{{servicio._id}}">{{servicio.nombre}}</option>
+							<option value="{{servicio.idServicio}}">{{servicio.nombre}}</option>
 							{{/if}}
 							{{/each}}
 						</select>

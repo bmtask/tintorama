@@ -211,12 +211,21 @@ Template.remisiones.onCreated(function () {
 			// 	return x
 			// })
 
-			let serviciosDeSucursal = Collections.ServiciosSucursal.find({idSucursal: window.localStorage.sucursal}).fetch()
+
 			let listaServicios = []
-			for (servicio of serviciosDeSucursal) {
-				unServicio = Collections.Servicios.find({_id: servicio.idServicio}).fetch()
-				listaServicios.push(unServicio[0])
+			for (x of instance.servicioSucursal()) {
+				let servicio = Collections.Servicios.findOne({_id:x.idServicio})
+				x.nombre = servicio.nombre
+				listaServicios.push(x)
 			}
+
+			// let serviciosDeSucursal = Collections.ServiciosSucursal.find({idSucursal: window.localStorage.sucursal}).fetch()
+			// let listaServicios = []
+			// for (servicio of serviciosDeSucursal) {
+			// 	unServicio = Collections.Servicios.find({_id: servicio.idServicio}).fetch()
+			// 	listaServicios.push(unServicio[0])
+			// }
+
 			instance.serviciosSelect(listaServicios)
 		}
 
@@ -1226,20 +1235,20 @@ Template.remisiones.onCreated(function () {
 			} else {
 				if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
 					const idSerSuc = document.querySelector('.js-servicio-select').value,
-					servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
-					data = {
-						idRemision: instance.idRemision().idRemision,
-						idPrenda: instance.prenda().idPrenda,
-						idPrendaSucursal: instance.prenda()._id,
-						idServicio: servicioSucursal.idServicio,
-						idServicioSucursal: idSerSuc,
-						dias: servicioSucursal.dias,
-						cantidad: parseInt(document.querySelector('.js-cantidad-servicio').value),
-						precio: instance.precio(),
-						importe: parseFloat(document.querySelector('.js-remision-importe').value),
-						piezas: instance.piezas(),
-						notas: document.querySelector('.js-remision-notas').value,
-					}
+						servicioSucursal = Collections.ServiciosSucursal.findOne({idServicio:idSerSuc}),
+						data = {
+							idRemision: instance.idRemision().idRemision,
+							idPrenda: instance.prenda().idPrenda,
+							idPrendaSucursal: instance.prenda()._id,
+							idServicio: servicioSucursal.idServicio,
+							idServicioSucursal: idSerSuc,
+							dias: servicioSucursal.dias,
+							cantidad: parseInt(document.querySelector('.js-cantidad-servicio').value),
+							precio: instance.precio(),
+							importe: parseFloat(document.querySelector('.js-remision-importe').value),
+							piezas: instance.piezas(),
+							notas: document.querySelector('.js-remision-notas').value,
+						}
 					if (instance.idPrendaRemision()) {
 						const  uData = {$set:data}
 						Meteor.call( 'updatePrendaRemision', instance.idPrendaRemision(), uData, function (error,result) {
@@ -1512,6 +1521,7 @@ Template.remisiones.onCreated(function () {
 					}
 					else {
 						$('#cancelarRemisionModal').openModal()
+						$('.js-cancelar-password').focus()
 					}
 				} else {
 					Session.set("noSucNoCancel", true)
@@ -1602,6 +1612,11 @@ Template.remisiones.onCreated(function () {
 			})
 			}
 		},
+		//PRUEBA EDICION FECHA DE ENTREGA
+		'change .js-fechaEntrega-remision' (e) {
+			e.preventDefault()
+			instance.fechaEntrega(document.querySelector(".js-fechaEntrega-remision").value)
+		},
 		// TERMINAR LA REMISION
 		'click .js-terminar-remision' (e) {
 			e.preventDefault()
@@ -1668,6 +1683,7 @@ Template.remisiones.onCreated(function () {
 						}
 					}
 					if (adeudoNuevo>=0) {
+						console.log(instance.fechaEntrega())
 						const data = {$set:{
 							total: instance.total(),
 							adeudo: adeudoNuevo,
