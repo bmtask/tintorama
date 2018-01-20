@@ -55,6 +55,7 @@ Template.remisiones.onCreated(function () {
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.subscriptionReady = new ReactiveField(false)
+	instance.modalPrendaAbierto = new ReactiveField(false)
 	// !!!!!!!!!! //
 	instance.piezasTotales = new ReactiveField(0)
 	instance.piezasTentativo = new ReactiveField(0)
@@ -67,6 +68,7 @@ Template.remisiones.onCreated(function () {
 	Session.set('corteCajaNoCancel', false)
 	Session.set('pagoDemas', false)
 	Session.set('elegirTipoPago', false)
+	Session.set('devolucionExitosa', false)
 	instance.autorun(function(){
 		 if (Session.get('toastRemSucursal')) {
 		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
@@ -100,7 +102,10 @@ Template.remisiones.onCreated(function () {
 		 	Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
 			Session.set('elegirTipoPago', false)
 		 }
-
+		 if (Session.get('devolucionExitosa')) {
+		 	Materialize.toast('Devolución exitosa', 3000, 'green')
+			Session.set('devolucionExitosa', false)
+		 }
 
 	});
 	instance.autorun(function () {
@@ -382,13 +387,140 @@ Template.remisiones.onCreated(function () {
 			});
 		 }
     })
-	instance.hotkeys = function (e) {
+		//PRUEBAS PARA NAVEGACION CON TECLADO
+			function startupRow(modalId,tableId){
+				setTimeout(function () {	//timer necesario para que arranque correctamente
+					if (($('#'+modalId).is(':visible'))) {
+						var table = $('#'+tableId).DataTable();
+						//Si encuentra algun renglon previamente seleccionado, le retira la clase selected
+						for(var i = 0; i < table.rows().data().length; i++){
+							if (table.row(i).node().classList[1] == 'selected') {
+								table.row(i).node().classList.toggle("selected")
+							}
+						}
+						//inicializa la tabla con el primer renglon seleccionado
+						if (table.row(0).node() !== null) {
+							table.row(0).node().classList.toggle("selected")
+						}
+					}
+				}, 150);
+			}
 
+			function upNdown(direction,tableId){
+				var indexRenglon;
+				let dt = $('#'+tableId).DataTable();
+				let rowsLength = dt.rows().data().length
+				//buscar index seleccionado
+				for(var i = 0; i < rowsLength; i++){
+					if (dt.row(i).node().classList[1] == 'selected') {
+						indexRenglon = i
+					}
+				}
+				if (indexRenglon !== undefined) {
+					if(direction === "up"){
+						if (dt.row(0).node().classList[1] == undefined) {
+							//si el index actual no es el primero, remover la clase selected y restarle una unidad para subir un nivel
+							dt.row(indexRenglon).node().classList.toggle('selected')
+							indexRenglon--
+							//volver a agregar la clase selected al index superior
+							dt.row(indexRenglon).node().classList.toggle('selected')
+						}
+					}
+
+					if(direction === "down"){
+						if (dt.row(rowsLength - 1).node().classList[1] == undefined) {
+							//si el index actual no es el ultimo, remover la clase selected y sumarle una unidad para bajar un nivel
+							dt.row(indexRenglon).node().classList.toggle('selected')
+							indexRenglon++
+							//volver a agregar la clase selected al index superior
+							dt.row(indexRenglon).node().classList.toggle('selected')
+						}
+					}
+				}
+			}
+
+			function selectPrenda(){
+				let dt = $('#tablebuscarPrendas').DataTable();
+				let indexSelected;
+				for(var i = 0; i < dt.rows().data().length; i++){
+					if (dt.row(i).node().classList[1] == 'selected') {
+						indexSelected = i
+					}
+				}
+				if (indexSelected !== undefined) {
+					if (dt.row(0).node() !== null) {
+						let idPrendaSuc = dt.row(indexSelected).data()._id
+						instance.idPrenda({_id:idPrendaSuc})
+						instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
+						const prendaGlobal = Collections.Prendas.findOne({_id : instance.prenda().idPrenda})
+						instance.prenda().clave = prendaGlobal.clave
+						instance.prenda().nombre = prendaGlobal.nombre
+						document.querySelector('.js-cantidad-servicio').value = 1
+						instance.cantidadServicio(1)
+						instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
+						document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
+						$('#buscarPrendaModal').closeModal({})
+						$('.js-cantidad-servicio').focus()
+					}
+				}
+			}
+
+			function selectCliente(){
+				let dt = $('#tablebuscarClientes').DataTable();
+				let indexSelected;
+				for(var i = 0; i < dt.rows().data().length; i++){
+					if (dt.row(i).node().classList[1] == 'selected') {
+						indexSelected = i
+					}
+				}
+				if (indexSelected !== undefined) {
+					if (dt.row(0).node() !== null) {	//si la tabla tiene elementos
+						let idC = dt.row(indexSelected).data()._id
+						instance.idCliente({_id:idC})
+						instance.remPendientes({
+							idCliente: instance.idCliente()._id,
+							$or:
+							[
+								{entregado: false},
+								{estado: 1}
+							]
+						})
+						$('#buscarClienteModal').closeModal({})
+						instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+						instance.notaCliente(instance.clienteSeleccionado().nota)
+						instance.catalyzer(1)
+						$('#notasClienteModal').openModal(instance.dismissFalse)
+						$('.js-notas-cliente-editar').focus()
+					}
+				}
+			}
+
+			function selectRemPendiente(){
+				let dt = $('#tableRemisionClientePShort').DataTable();
+				let indexSelected;
+				for(var i = 0; i < dt.rows().data().length; i++){
+					if (dt.row(i).node().classList[1] == 'selected') {
+						indexSelected = i
+					}
+				}
+				if (indexSelected !== undefined) {
+					if (dt.row(0).node() !== null) {
+						let rId = dt.row(indexSelected).data()._id
+						window.localStorage.remisionAbierta = rId
+						instance.catalyzer(2)
+						$('#pendientesClienteModal').closeModal()
+					}
+				}
+			}
+
+		//END PRUEBAS
+
+	instance.hotkeys = function (e) {
 		// HOT KEY TERMINAR
 		if (e.altKey) {
 			if (e.keyCode==84) {
-					if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-				$(".js-terminar-remision").click();
+				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+					$(".js-terminar-remision").click();
 				}
 			}
 		}
@@ -396,10 +528,14 @@ Template.remisiones.onCreated(function () {
 		// HOTKEY BAJAR PRENDA
 		if (e.altKey) {
 			if (e.keyCode==66) {
-					if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-				$(".js-prendaRemision-bajar").click();
-				document.getElementById("botonBajar").classList.remove('btnBajar');
-				$('.js-select-grupo').focus()
+				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+					if ($('.js-cantidad-servicio').val() < 1 && $('.js-remision-importe').val() <= 0) {
+						Materialize.toast('La cantidad debe ser mayor a 0', 3000, 'red')
+					} else {
+						$(".js-prendaRemision-bajar").click();
+						document.getElementById("botonBajar").classList.remove('btnBajar');
+						$('.js-select-grupo').focus()
+					}
 				}
 			}
 		}
@@ -407,8 +543,8 @@ Template.remisiones.onCreated(function () {
 		// HOTKEY IMPRIMIR
 		if (e.altKey) {
 			if (e.keyCode==73) {
-					if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-				$(".resumen-boton-imprimir").click();
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".resumen-boton-imprimir").click();
 				}
 			}
 		}
@@ -419,6 +555,7 @@ Template.remisiones.onCreated(function () {
 				$(".js-cancelar-remision").click();
 			}
 		}
+
 		// HOTKEY ABONAR
 		if (e.altKey) {
 			if (e.keyCode==65) {
@@ -427,6 +564,7 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 		}
+
 		// HOTKEY EDITAR
 		if (e.altKey) {
 			if (e.keyCode==77) {
@@ -435,6 +573,7 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 		}
+
 		// HOTKEY FACTURAR
 		if (e.altKey) {
 			if (e.keyCode==70) {
@@ -443,6 +582,7 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 		}
+
 		// HOTKEY ENTREGAR
 		if (e.altKey) {
 			if (e.keyCode==69) {
@@ -462,6 +602,48 @@ Template.remisiones.onCreated(function () {
 
 		// 	HOTKEYS MODALES
 
+
+		if ($('#pendientesClienteModal').is(':visible')) {
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					$(".js-pendientes-cliente-accept").click();
+				}
+			} else {
+				if (e.keyCode==38) {
+					e.preventDefault()
+					upNdown('up','tableRemisionClientePShort')
+				}
+				if (e.keyCode==40) {
+					e.preventDefault()
+					upNdown('down','tableRemisionClientePShort')
+				}
+				if (e.keyCode==13) {
+					e.preventDefault()
+					selectRemPendiente()
+				}
+				if (e.keyCode==27) {
+					$(".js-pendientes-cliente-cancel").click();
+				}
+			}
+		}
+		if ($('#buscarClienteModal').is(':visible')) {
+			if (e.keyCode==38) {
+				e.preventDefault()
+				upNdown('up','tablebuscarClientes')
+			}
+			if (e.keyCode==40) {
+				e.preventDefault()
+				upNdown('down','tablebuscarClientes')
+			}
+			if (e.keyCode==13) {
+				e.preventDefault()
+				selectCliente()
+			}
+			if (e.keyCode==27) {
+				$('#buscarClienteModal').closeModal({})
+			}
+		}
 		if($('#devolucionModal').is(':visible')){
 			if(e.keyCode == 13){
 				e.preventDefault()
@@ -477,21 +659,18 @@ Template.remisiones.onCreated(function () {
 				document.querySelector('.js-devolucion-password').value = ''
 			}
 		}
-
-		if ($('#buscarClienteModal').is(':visible')) {
-			if (e.keyCode==27) {
-				$('#buscarClienteModal').closeModal({})
-			}
-		}
-		if ($('#pendientesClienteModal').is(':visible')) {
-			if (e.altKey){
+		if ($('#buscarPrendaModal').is(':visible')) {
+			if (e.keyCode==38) {
 				e.preventDefault()
-				if (e.keyCode==13) {
-					$(".js-pendientes-cliente-accept").click();
-				}
+				upNdown('up', 'tablebuscarPrendas')
 			}
-			else if (e.keyCode==27) {
-				$(".js-pendientes-cliente-cancel").click();
+			if (e.keyCode==40) {
+				e.preventDefault()
+				upNdown('down', 'tablebuscarPrendas')
+			}
+			if (e.keyCode==13) {
+				e.preventDefault()
+				selectPrenda()
 			}
 		}
 		if ($('#abonarRemisionModal').is(':visible')) {
@@ -536,30 +715,68 @@ Template.remisiones.onCreated(function () {
 			}
 		}
 
-		if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
-			if (e.keyCode==37) {
-				e.preventDefault()
-				document.getElementById("btnBuscar").classList.add('btnBajar');
-				document.getElementById("btnNuevo").classList.remove('btnBajar');
-			}else if (e.keyCode==39) {
-				document.getElementById("btnBuscar").classList.remove('btnBajar');
-				document.getElementById("btnNuevo").classList.add('btnBajar');
+		if ($('#buscarClienteModal').is(':visible') || $('#pendientesClienteModal').is(':visible') || $('#notasClienteModal').is(':visible')) {
+			//Si esta abierto los modales de enrada, no ejecutar la navegacion de inicio
+		} else {
+			if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
+				if (e.keyCode==37) {
+					e.preventDefault()
+					document.getElementById("btnBuscar").classList.add('btnBajar');
+					document.getElementById("btnNuevo").classList.remove('btnBajar');
+				}else if (e.keyCode==39) {
+					document.getElementById("btnBuscar").classList.remove('btnBajar');
+					document.getElementById("btnNuevo").classList.add('btnBajar');
+				}
+			}
+
+			if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+					setTimeout(function () {	//timer necesario para que arranque correctamente
+						$(".js-buscar-cliente").click();
+					}, 250);
+				}
+			if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+				FlowRouter.go('clientes')
 			}
 		}
-
-		if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
-			$(".js-buscar-cliente").click();
-		}
-		if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
-			FlowRouter.go('clientes')
-		}
 	}
+
 	$(document).on('keydown', (e) => {
 		instance.hotkeys(e)
-    });
+  });
+
+	const searchInputDeb = (e,modalId,tableId) => {
+		if (e.originalEvent.keyCode == 37 || e.originalEvent.keyCode == 38 || e.originalEvent.keyCode == 39 || e.originalEvent.keyCode == 40) {
+			} else if(e.originalEvent.keycode == 8) {
+				startupRow(modalId,tableId);
+			} else {
+				startupRow(modalId,tableId);
+			}
+	};
+
+	const debounceSearch = _.debounce(searchInputDeb, 300);
 
 	instance.view.template.__eventMaps[0] = {
 		// SELECCION DE CLIENTE Y ACCIONES CORRESPONDIENTES
+		'keyup input[aria-controls=tablebuscarClientes]' (e) {
+			e.preventDefault()
+			debounceSearch(e,'buscarClienteModal','tablebuscarClientes')
+		},
+		'change select[name=tableRemisionClientePShort_length]' (e) {
+			e.preventDefault()
+			startupRow('pendientesClienteModal','tableRemisionClientePShort');
+		},
+		'keyup input[aria-controls=tableRemisionClientePShort]' (e) {
+			e.preventDefault()
+			debounceSearch(e,'pendientesClienteModal','tableRemisionClientePShort')
+		},
+		'change select[name=tablebuscarPrendas_length]' (e) {
+			e.preventDefault()
+			startupRow('buscarPrendaModal','tablebuscarPrendas');
+		},
+		'keyup input[aria-controls=tablebuscarPrendas]' (e) {
+			e.preventDefault()
+			debounceSearch(e,'buscarPrendaModal','tablebuscarPrendas')
+		},
 		'click .js-nuevo-cliente' (e) {
 			e.preventDefault()
 			FlowRouter.go('clientes')
@@ -567,6 +784,7 @@ Template.remisiones.onCreated(function () {
 		'click .js-buscar-cliente' (e) {
 			e.preventDefault()
 			$('#buscarClienteModal').openModal(instance.dismissFalse);
+			startupRow('buscarClienteModal','tablebuscarClientes');
 		},
 		'click .js-buscar-cliente-cancel' (e) {
 			e.preventDefault()
@@ -629,6 +847,7 @@ Template.remisiones.onCreated(function () {
 				} else {
 					$('#notasClienteModal').closeModal()
 					$('#pendientesClienteModal').openModal(instance.dismissFalse)
+					startupRow('pendientesClienteModal','tableRemisionClientePShort')
 				}
 			})
 		},
@@ -637,6 +856,7 @@ Template.remisiones.onCreated(function () {
 			instance.idCliente(false)
 			$('#notasClienteModal').closeModal(instance.dismissFalse);
 			$('#buscarClienteModal').openModal(instance.dismissFalse);
+			startupRow('buscarClienteModal','tablebuscarClientes')
 		},
 		'keyup #notasClienteModal' (e) {
 			$('.js-notas-cliente-editar').focus()
@@ -653,6 +873,7 @@ Template.remisiones.onCreated(function () {
 						} else {
 							$('#notasClienteModal').closeModal()
 							$('#pendientesClienteModal').openModal(instance.dismissFalse)
+							startupRow('pendientesClienteModal','tableRemisionClientePShort')
 						}
 					})
 				}
@@ -661,6 +882,7 @@ Template.remisiones.onCreated(function () {
 				instance.idCliente(false)
 				$('#notasClienteModal').closeModal(instance.dismissFalse);
 				$('#buscarClienteModal').openModal(instance.dismissFalse);
+				startupRow('buscarClienteModal','tablebuscarClientes');
 			}
 		},
 		'click .js-detalle-remision' (e) {
@@ -704,6 +926,7 @@ Template.remisiones.onCreated(function () {
 			instance.idCliente(false)
 			$('#pendientesClienteModal').closeModal(instance.dismissFalse);
 			$('#buscarClienteModal').openModal(instance.dismissFalse);
+			startupRow('buscarClienteModal','tablebuscarClientes')
 		},
 		// SELECCION DE GRUPO Y PRENDA
 		'keyup .js-select-grupo' (e) {
@@ -719,6 +942,7 @@ Template.remisiones.onCreated(function () {
 						})
 						instance.categoria(Collections.Categorias.findOne({_id:cat._id}))
 						$('#buscarPrendaModal').openModal({});
+						startupRow('buscarPrendaModal','tablebuscarPrendas')
 					} else {
 						Materialize.toast('Las siglas no coinciden con alguna categoría existente.', 3000, 'red')
 					}
@@ -730,6 +954,7 @@ Template.remisiones.onCreated(function () {
 		'click .js-buscar-prenda-cancel' (e) {
 			e.preventDefault()
 			$('#buscarPrendaModal').closeModal({})
+			instance.modalPrendaAbierto(false)
 		},
 		'click .js-seleccionar-prenda' (e) {
 			e.preventDefault()
@@ -996,9 +1221,12 @@ Template.remisiones.onCreated(function () {
 		// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
 		'click .js-prendaRemision-bajar' (e) {
 			e.preventDefault()
-			if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
-				const idSerSuc = document.querySelector('.js-servicio-select').value,
-					servicioSucursal = Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSerSuc}),
+			if ($('.js-cantidad-servicio').val() < 1 && $('.js-remision-importe').val() <= 0) {
+				Materialize.toast('La cantidad debe ser mayor a 0', 3000, 'red')
+			} else {
+				if(instance.prenda().nombre!="Seleccionar Prenda"&&document.querySelector('.js-servicio-select').value!="") {
+					const idSerSuc = document.querySelector('.js-servicio-select').value,
+					servicioSucursal = Collections.ServiciosSucursal.findOne({_id:idSerSuc}),
 					data = {
 						idRemision: instance.idRemision().idRemision,
 						idPrenda: instance.prenda().idPrenda,
@@ -1012,56 +1240,14 @@ Template.remisiones.onCreated(function () {
 						piezas: instance.piezas(),
 						notas: document.querySelector('.js-remision-notas').value,
 					}
-				if (instance.idPrendaRemision()) {
-					const  uData = {$set:data}
-					Meteor.call( 'updatePrendaRemision', instance.idPrendaRemision(), uData, function (error,result) {
-						if (error) {
-							Materialize.toast('Hubo un error al actualizar el servicio', 3000, 'red')
-						} else {
-							// instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
-							// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
-							let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
-							let contadorPiezas = 0
-							for (let rem of Call) {
-								contadorPiezas += rem.piezas
-							}
-							instance.piezasTotales(contadorPiezas)
-							document.querySelector('.js-select-grupo').value = ''
-							document.querySelector('.js-cantidad-servicio').value = ''
-							document.querySelector('.js-remision-importe').value = ''
-							document.querySelector('.js-remision-notas').value = ''
-							instance.categoria({ nombre: "Seleccionar Grupo" })
-							instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
-							instance.piezas(0)
-							instance.idPrendaRemision(false)
-							const data2 = {$set: {
-								numPrendas: instance.numPrendas(),
-								fechaEntrega: instance.fechaEntrega(),
-							}}
-							Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data2, function (e, r) {
-								if (e) {
-									Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
-								} else {
-									let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
-									let contadorPiezas = 0
-									for (let rem of Call) {
-										contadorPiezas += rem.piezas
-									}
-									instance.piezasTotales(contadorPiezas)
-									const a = instance.catalyzer2()
-									instance.catalyzer2(a+1)
-								}
-							})
-						}
-					})
-				} else {
-					if (instance.numPrendas()>=instance.sucursal().maxRenglones){
-						Materialize.toast('Ha alcanzado el máximo de prendas permitidas por remisión', 3000, 'red')
-					} else {
-						Meteor.call( 'createPrendaRemision', data, function (error, result) {
+					if (instance.idPrendaRemision()) {
+						const  uData = {$set:data}
+						Meteor.call( 'updatePrendaRemision', instance.idPrendaRemision(), uData, function (error,result) {
 							if (error) {
-								Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
+								Materialize.toast('Hubo un error al actualizar el servicio', 3000, 'red')
 							} else {
+								// instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
+								// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
 								let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
 								let contadorPiezas = 0
 								for (let rem of Call) {
@@ -1075,35 +1261,78 @@ Template.remisiones.onCreated(function () {
 								instance.categoria({ nombre: "Seleccionar Grupo" })
 								instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
 								instance.piezas(0)
-								const numPrendas = instance.numPrendas()+1
-								instance.numPrendas(numPrendas)
-								instance.fechaEntrega()
-								Meteor.defer( () => {
-									const data = {$set: {
-										numPrendas: instance.numPrendas(),
-										fechaEntrega: instance.fechaEntrega(),
-									}}
-									Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
-										if (e) {
-											Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
-										} else {
-											let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
-											let contadorPiezas = 0
-											for (let rem of Call) {
-												contadorPiezas += rem.piezas
-											}
-											instance.piezasTotales(contadorPiezas)
-											const a = instance.catalyzer2()
-											instance.catalyzer2(a+1)
+								instance.idPrendaRemision(false)
+								const data2 = {$set: {
+									numPrendas: instance.numPrendas(),
+									fechaEntrega: instance.fechaEntrega(),
+								}}
+								Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data2, function (e, r) {
+									if (e) {
+										Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
+									} else {
+										let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+										let contadorPiezas = 0
+										for (let rem of Call) {
+											contadorPiezas += rem.piezas
 										}
-									})
+										instance.piezasTotales(contadorPiezas)
+										const a = instance.catalyzer2()
+										instance.catalyzer2(a+1)
+									}
 								})
 							}
 						})
+					} else {
+						if (instance.numPrendas()>=instance.sucursal().maxRenglones){
+							Materialize.toast('Ha alcanzado el máximo de prendas permitidas por remisión', 3000, 'red')
+						} else {
+							Meteor.call( 'createPrendaRemision', data, function (error, result) {
+								if (error) {
+									Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
+								} else {
+									let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+									let contadorPiezas = 0
+									for (let rem of Call) {
+										contadorPiezas += rem.piezas
+									}
+									instance.piezasTotales(contadorPiezas)
+									document.querySelector('.js-select-grupo').value = ''
+									document.querySelector('.js-cantidad-servicio').value = ''
+									document.querySelector('.js-remision-importe').value = ''
+									document.querySelector('.js-remision-notas').value = ''
+									instance.categoria({ nombre: "Seleccionar Grupo" })
+									instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+									instance.piezas(0)
+									const numPrendas = instance.numPrendas()+1
+									instance.numPrendas(numPrendas)
+									instance.fechaEntrega()
+									Meteor.defer( () => {
+										const data = {$set: {
+											numPrendas: instance.numPrendas(),
+											fechaEntrega: instance.fechaEntrega(),
+										}}
+										Meteor.call( 'updateRemision', {_id: instance.remisionAbierta()._id}, data, function (e, r) {
+											if (e) {
+												Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
+											} else {
+												let Call = Collections.PrendasRemision.find({idRemision : window.localStorage.remisionPendiente}).fetch()
+												let contadorPiezas = 0
+												for (let rem of Call) {
+													contadorPiezas += rem.piezas
+												}
+												instance.piezasTotales(contadorPiezas)
+												const a = instance.catalyzer2()
+												instance.catalyzer2(a+1)
+											}
+										})
+									})
+								}
+							})
+						}
 					}
+				} else {
+					Materialize.toast('Favor de seleccionar prenda y proceso.', 3000, 'red')
 				}
-			} else {
-				Materialize.toast('Favor de seleccionar prenda y proceso.', 3000, 'red')
 			}
 		},
 		'click .js-eliminar-prendaRemision' (e) {
@@ -1838,7 +2067,8 @@ Template.remisiones.onCreated(function () {
 									      if (error) {
 									        Materialize.toast('La remisión se actualizó pero el pago no fue eliminado, favor de contactar al gerente para elminar el pago', 5000, 'red')
 									      } else {
-									        Materialize.toast('Devolución exitosa', 3000, 'green')
+													Session.set('devolucionExitosa', true)
+									        // Materialize.toast('Devolución exitosa', 3000, 'green')
 									         $('#devolucionModal').closeModal({complete() {document.getElementById("devolucionPassword").value=''}})
 									      }
 									    })
@@ -1850,7 +2080,7 @@ Template.remisiones.onCreated(function () {
 							})
 		},
 	}
-})
+});	//END REMISIONES ON CREATED
 
 Template.remisiones.onDestroyed(function () {
     $(document).off('keydown')
@@ -1880,10 +2110,4 @@ Template.remisiones.onRendered(function () {
 Template.modalBuscarClienteRemisiones.onRendered(function () {
 	const instance = this
 	$('#tablebuscarClientes').DataTable().cell( 'tr:eq(0)' ).focus();
-})
-
-Template.modalBuscarClienteRemisiones.events({
-	'keydown #tablebuscarClientes ' (e, instance) {
-		e.preventDefault()
-	},
 })
