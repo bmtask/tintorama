@@ -1,42 +1,5 @@
-import {Collections, TabularTables} from "/lib/collections/schema.js"
+import {Collections} from "/lib/collections/schema.js"
 import MaterialDateTimePicker from 'material-datetime-picker';
-
-$(document).keydown(function(e){
-
-	// HOT KEY TERMINAR
-	if (e.altKey) {
-		if (e.keyCode==84) {
-				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-			$(".js-terminar-remision").click();
-			}
-		}
-	}
-
-	// HOTKEY BAJAR PRENDA
-	if (e.altKey) {
-		if (e.keyCode==66) {
-			if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-				if ($('.js-cantidad-servicio').val() < 1 && $('.js-remision-importe').val() <= 0) {
-					Materialize.toast('La cantidad debe ser mayor a 0', 3000, 'red')
-				} else {
-					$(".js-prendaRemision-bajar").click();
-					document.getElementById("botonBajar").classList.remove('btnBajar');
-					$('.js-select-grupo').focus()
-				}
-			}
-		}
-	}
-
-	// HOTKEY IMPRIMIR
-	if (e.altKey) {
-		if (e.keyCode==73) {
-				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			$(".resumen-boton-imprimir").click();
-			}
-		}
-	}
-
-});
 
 Template.remisiones.onCreated(function () {
 	const instance = this
@@ -58,7 +21,6 @@ Template.remisiones.onCreated(function () {
 	instance.piezas = new ReactiveField(0)
 	instance.precio = new ReactiveField()
 	instance.remisionAbierta = new ReactiveField()
-	instance.servicioSucursal = new ReactiveField()
 	instance.servicios = new ReactiveField()
 	instance.serviciosSelect = new ReactiveField()
 	instance.servicioSucursalSelect = new ReactiveField({porcentajeCobro:1})
@@ -169,7 +131,6 @@ Template.remisiones.onCreated(function () {
 				contadorPiezas += rem.piezas
 			}
 			instance.piezasTotales(contadorPiezas)
-			//console.log(instance.PiezasTotales());
 		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
 			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
@@ -188,7 +149,6 @@ Template.remisiones.onCreated(function () {
 				contadorPiezas += rem.piezas
 			}
 			instance.piezasTotales(contadorPiezas)
-			//console.log(instance.piezasTotales())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 			instance.numPrendas(instance.remisionAbierta().numPrendas)
 			instance.etiquetaActual(Collections.Etiquetas.findOne({_id: instance.remisionAbierta().idEtiqueta}))
@@ -223,6 +183,7 @@ Template.remisiones.onCreated(function () {
 	})
 	instance.tiposDePago = new ReactiveField()
 	instance.autorun(function () {
+
 		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {}),
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
@@ -233,21 +194,32 @@ Template.remisiones.onCreated(function () {
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
 			pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
-		if ( clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready() ) {
+
+		if ( tiposDePagoSub.ready() && clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready() ) {
 			instance.subscriptionReady(true)
 			instance.servicios(Collections.Servicios.find().fetch())
-			instance.servicioSucursal(Collections.ServiciosSucursal.find().fetch())
+			instance.servicioSucursal(Collections.ServiciosSucursal.find({}).fetch())
 			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 			instance.sucursal(Collections.Sucursales.findOne({_id:window.localStorage.sucursal}))
 			instance.tiposDePago(Collections.TiposDePago.find().fetch())
 			instance.asuetos(Collections.Asuetos.find().fetch())
-			let listaServicios = instance.servicioSucursal().map( (x) => {
-				let servicio = instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
-				x.nombre = servicio.nombre
-				return x
-			})
+
+			// let listaServicios = instance.servicioSucursal().map( (x) => {
+			// 	instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
+			// 	let servicio = Collections.Servicios.findOne({_id:x.idServicio})
+			// 	x.nombre = servicio.nombre
+			// 	return x
+			// })
+
+			let serviciosDeSucursal = Collections.ServiciosSucursal.find({idSucursal: window.localStorage.sucursal}).fetch()
+			let listaServicios = []
+			for (servicio of serviciosDeSucursal) {
+				unServicio = Collections.Servicios.find({_id: servicio.idServicio}).fetch()
+				listaServicios.push(unServicio[0])
+			}
 			instance.serviciosSelect(listaServicios)
 		}
+
 	})
 	instance.autorun(function () {
 		instance.precioNumeral = function () {
@@ -292,13 +264,21 @@ Template.remisiones.onCreated(function () {
 					domingos = newDomingos
 					domingos2 = check
 					dueDate.add(domingos2, 'days')
-
 					let newAsuetos = 0
-					for (x of instance.asuetos()) {
-						if (moment() <= x.fecha && dueDate >= x.fecha) {
-							newAsuetos += 1
+					let asuetosPromise = new Promise( function(resolve, reject) {
+
+						if (instance.asuetos()) {
+							resolve();
 						}
-					}
+					});
+					asuetosPromise.then(function(){
+							for (x of instance.asuetos()) {
+								if (moment() <= x.fecha && dueDate >= x.fecha) {
+									newAsuetos += 1
+								}
+							}
+					})
+
 					let check2 = newAsuetos - asuetos
 
 					if (check2 == 0) {
@@ -535,198 +515,234 @@ Template.remisiones.onCreated(function () {
 
 		//END PRUEBAS
 
-
-	instance.autorun(function () {
-			$(document).keydown(function(e){
-				// HOT KEY CANCELAR
-				if (e.altKey) {
-				  if (e.keyCode==67) {
-						$(".js-cancelar-remision").click();
-				  }
+	instance.hotkeys = function (e) {
+		// HOT KEY TERMINAR
+		if (e.altKey) {
+			if (e.keyCode==84) {
+				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+					$(".js-terminar-remision").click();
 				}
-        // HOTKEY ABONAR
-			  if (e.altKey) {
-			    if (e.keyCode==65) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-abonar-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY EDITAR
-			  if (e.altKey) {
-			    if (e.keyCode==77) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-edit-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY FACTURAR
-			  if (e.altKey) {
-			    if (e.keyCode==70) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-facturar-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY ENTREGAR
-			  if (e.altKey) {
-			    if (e.keyCode==69) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-entregar-remision").click();
-			      }
-			    }
-			  }
-        // HOTKEY GUARDAR
-			  if (e.altKey) {
-			    if (e.keyCode==71) {
-			        if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-			      $(".js-cerrar-remision").click();
-			      }
-			    }
-			  }
+			}
+		}
 
-        // 	HOTKEYS MODALES
-
-				if($('#devolucionModal').is(':visible')){
-					if(e.keyCode == 13){
-						e.preventDefault()
-					}
-					if (e.altKey){
-						e.preventDefault()
-						if (e.keyCode==13) {
-							$(".js-devolucion-accept").click();
-
-						}
-					}else if(e.keyCode == 27){
-						$('#devolucionModal').closeModal({})
-						document.querySelector('.js-devolucion-password').value = ''
-					}
-				}
-
-				if ($('#buscarClienteModal').is(':visible')) {
-					if (e.keyCode==38) {
-						e.preventDefault()
-						upNdown('up','tablebuscarClientes')
-					}
-					if (e.keyCode==40) {
-						e.preventDefault()
-						upNdown('down','tablebuscarClientes')
-					}
-					if (e.keyCode==13) {
-						e.preventDefault()
-						selectCliente()
-					}
-					if (e.keyCode==27) {
-						$('#buscarClienteModal').closeModal({})
-					}
-				}
-				if ($('#pendientesClienteModal').is(':visible')) {
-					if (e.altKey){
-						e.preventDefault()
-						if (e.keyCode==13) {
-							$(".js-pendientes-cliente-accept").click();
-						}
+		// HOTKEY BAJAR PRENDA
+		if (e.altKey) {
+			if (e.keyCode==66) {
+				if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
+					if ($('.js-cantidad-servicio').val() < 1 && $('.js-remision-importe').val() <= 0) {
+						Materialize.toast('La cantidad debe ser mayor a 0', 3000, 'red')
 					} else {
-						if (e.keyCode==38) {
-							e.preventDefault()
-							upNdown('up','tableRemisionClientePShort')
-						}
-						if (e.keyCode==40) {
-							e.preventDefault()
-							upNdown('down','tableRemisionClientePShort')
-						}
-						if (e.keyCode==13) {
-							e.preventDefault()
-							selectRemPendiente()
-						}
-						if (e.keyCode==27) {
-							$(".js-pendientes-cliente-cancel").click();
-						}
+						$(".js-prendaRemision-bajar").click();
+						document.getElementById("botonBajar").classList.remove('btnBajar');
+						$('.js-select-grupo').focus()
+					}
+				}
+			}
+		}
 
-					}
+		// HOTKEY IMPRIMIR
+		if (e.altKey) {
+			if (e.keyCode==73) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".resumen-boton-imprimir").click();
 				}
-				if ($('#abonarRemisionModal').is(':visible')) {
-					if (e.altKey){
-						e.preventDefault()
-						if (e.keyCode==13) {
-							e.preventDefault()
-							$(".js-abono-remision-accept").click();
-						}
-					}
-					else if (e.keyCode==27) {
-						$(".js-abono-remision-cancel").click();
-					}
-				}
-				if ($('#entregarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-entregar-remision-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-entregar-remision-cancel").click();
-					}
-				}
-				if ($('#editarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-editar-remision-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-editar-remision-cancel").click();
-					}
-				}
-				if ($('#reimpresionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						$(".js-reimpresion-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-reimpresion-cancel").click();
-					}
-				}
-				if ($('#cancelarRemisionModal').is(':visible')) {
-					if (e.keyCode==13) {
-						e.preventDefault()
-						$(".js-cancelar-remision-accept").click();
-					}else if (e.keyCode==27) {
-						$(".js-cancelar-remision-cancel").click();
-					}
-				}
+			}
+		}
 
-				if ($('#buscarPrendaModal').is(':visible')) {
-					if (e.keyCode==38) {
-						e.preventDefault()
-						upNdown('up', 'tablebuscarPrendas')
-					}
-					if (e.keyCode==40) {
-						e.preventDefault()
-						upNdown('down', 'tablebuscarPrendas')
-					}
-					if (e.keyCode==13) {
-						e.preventDefault()
-						selectPrenda()
-					}
-				}
+		// HOT KEY CANCELAR
+		if (e.altKey) {
+			if (e.keyCode==67) {
+				$(".js-cancelar-remision").click();
+			}
+		}
 
-				if ($('#buscarClienteModal').is(':visible') || $('#pendientesClienteModal').is(':visible') || $('#notasClienteModal').is(':visible')) {
-				} else {
-					if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
-						if (e.keyCode==37) {
-							e.preventDefault()
-							document.getElementById("btnBuscar").classList.add('btnBajar');
-							document.getElementById("btnNuevo").classList.remove('btnBajar');
-						}else if (e.keyCode==39) {
-							document.getElementById("btnBuscar").classList.remove('btnBajar');
-							document.getElementById("btnNuevo").classList.add('btnBajar');
-						}
-					}
+		// HOTKEY ABONAR
+		if (e.altKey) {
+			if (e.keyCode==65) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-abonar-remision").click();
 				}
+			}
+		}
 
-				if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+		// HOTKEY EDITAR
+		if (e.altKey) {
+			if (e.keyCode==77) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-edit-remision").click();
+				}
+			}
+		}
+
+		// HOTKEY FACTURAR
+		if (e.altKey) {
+			if (e.keyCode==70) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-facturar-remision").click();
+				}
+			}
+		}
+
+		// HOTKEY ENTREGAR
+		if (e.altKey) {
+			if (e.keyCode==69) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-entregar-remision").click();
+				}
+			}
+		}
+		// HOTKEY GUARDAR
+		if (e.altKey) {
+			if (e.keyCode==71) {
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
+					$(".js-cerrar-remision").click();
+				}
+			}
+		}
+
+		// 	HOTKEYS MODALES
+
+
+		if ($('#pendientesClienteModal').is(':visible')) {
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					$(".js-pendientes-cliente-accept").click();
+				}
+			} else {
+				if (e.keyCode==38) {
+					e.preventDefault()
+					upNdown('up','tableRemisionClientePShort')
+				}
+				if (e.keyCode==40) {
+					e.preventDefault()
+					upNdown('down','tableRemisionClientePShort')
+				}
+				if (e.keyCode==13) {
+					e.preventDefault()
+					selectRemPendiente()
+				}
+				if (e.keyCode==27) {
+					$(".js-pendientes-cliente-cancel").click();
+				}
+			}
+		}
+		if ($('#buscarClienteModal').is(':visible')) {
+			if (e.keyCode==38) {
+				e.preventDefault()
+				upNdown('up','tablebuscarClientes')
+			}
+			if (e.keyCode==40) {
+				e.preventDefault()
+				upNdown('down','tablebuscarClientes')
+			}
+			if (e.keyCode==13) {
+				e.preventDefault()
+				selectCliente()
+			}
+			if (e.keyCode==27) {
+				$('#buscarClienteModal').closeModal({})
+			}
+		}
+		if($('#devolucionModal').is(':visible')){
+			if(e.keyCode == 13){
+				e.preventDefault()
+			}
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					$(".js-devolucion-accept").click();
+
+				}
+			}else if(e.keyCode == 27){
+				$('#devolucionModal').closeModal({})
+				document.querySelector('.js-devolucion-password').value = ''
+			}
+		}
+		if ($('#buscarPrendaModal').is(':visible')) {
+			if (e.keyCode==38) {
+				e.preventDefault()
+				upNdown('up', 'tablebuscarPrendas')
+			}
+			if (e.keyCode==40) {
+				e.preventDefault()
+				upNdown('down', 'tablebuscarPrendas')
+			}
+			if (e.keyCode==13) {
+				e.preventDefault()
+				selectPrenda()
+			}
+		}
+		if ($('#abonarRemisionModal').is(':visible')) {
+			if (e.altKey){
+				e.preventDefault()
+				if (e.keyCode==13) {
+					e.preventDefault()
+					$(".js-abono-remision-accept").click();
+				}
+			}
+			else if (e.keyCode==27) {
+				$(".js-abono-remision-cancel").click();
+			}
+		}
+		if ($('#entregarRemisionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				$(".js-entregar-remision-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-entregar-remision-cancel").click();
+			}
+		}
+		if ($('#editarRemisionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				$(".js-editar-remision-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-editar-remision-cancel").click();
+			}
+		}
+		if ($('#reimpresionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				$(".js-reimpresion-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-reimpresion-cancel").click();
+			}
+		}
+		if ($('#cancelarRemisionModal').is(':visible')) {
+			if (e.keyCode==13) {
+				e.preventDefault()
+				$(".js-cancelar-remision-accept").click();
+			}else if (e.keyCode==27) {
+				$(".js-cancelar-remision-cancel").click();
+			}
+		}
+
+		if ($('#buscarClienteModal').is(':visible') || $('#pendientesClienteModal').is(':visible') || $('#notasClienteModal').is(':visible')) {
+			//Si esta abierto los modales de enrada, no ejecutar la navegacion de inicio
+		} else {
+			if (window.localStorage.remisionAbierta == undefined && window.localStorage.remisionPendiente == undefined) {
+				if (e.keyCode==37) {
+					e.preventDefault()
+					document.getElementById("btnBuscar").classList.add('btnBajar');
+					document.getElementById("btnNuevo").classList.remove('btnBajar');
+				}else if (e.keyCode==39) {
+					document.getElementById("btnBuscar").classList.remove('btnBajar');
+					document.getElementById("btnNuevo").classList.add('btnBajar');
+				}
+			}
+
+			if ($( "#btnBuscar" ).hasClass( "btnBajar" ) && e.keyCode==13) {
 					setTimeout(function () {	//timer necesario para que arranque correctamente
 						$(".js-buscar-cliente").click();
 					}, 250);
 				}
-				if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
-					FlowRouter.go('clientes')
-				}
+			if ($( "#btnNuevo" ).hasClass( "btnBajar" ) && e.keyCode==13) {
+				FlowRouter.go('clientes')
+			}
+		}
+	}
 
-			});
-	})
+	$(document).on('keydown', (e) => {
+		instance.hotkeys(e)
+  });
 
 	const searchInputDeb = (e,modalId,tableId) => {
 		if (e.originalEvent.keyCode == 37 || e.originalEvent.keyCode == 38 || e.originalEvent.keyCode == 39 || e.originalEvent.keyCode == 40) {
@@ -953,6 +969,8 @@ Template.remisiones.onCreated(function () {
 			instance.cantidadServicio(1)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
 			// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
+			let idSer = document.querySelector('.js-servicio-select').value
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			$('#buscarPrendaModal').closeModal({})
@@ -963,6 +981,8 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
 			instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
+			let idSer = document.querySelector('.js-servicio-select').value
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			//////// Bloquear el signo positivo, negativo y el punto
@@ -1195,7 +1215,7 @@ Template.remisiones.onCreated(function () {
 		'change .js-servicio-select' (e) {
 			e.preventDefault()
 			let idSer = document.querySelector('.js-servicio-select').value
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({_id:idSer}))
+			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({idSucursal: window.localStorage.sucursal , idServicio: idSer}))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 		},
 		// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
@@ -2060,6 +2080,10 @@ Template.remisiones.onCreated(function () {
 							})
 		},
 	}
+});	//END REMISIONES ON CREATED
+
+Template.remisiones.onDestroyed(function () {
+    $(document).off('keydown')
 })
 
 Template.remisiones.onRendered(function () {
