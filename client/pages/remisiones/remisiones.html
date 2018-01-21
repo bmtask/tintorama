@@ -1,5 +1,5 @@
 <template name="remisiones">
-	<div class="container">
+	<div class="container js-mainParent">
 		<!-- {{#unless instance.subscriptionReady}}
 			{{>spinner}}
 		{{else}} -->
@@ -77,9 +77,9 @@
 						<select class="main-servicio-input js-servicio-select">
 							{{#each servicio in instance.serviciosSelect}}
 							{{#if servicio.defaultId}}
-							<option value="{{servicio._id}}" selected>{{servicio.nombre}}</option>
+							<option value="{{servicio.idServicio}}" selected>{{servicio.nombre}}</option>
 							{{else}}
-							<option value="{{servicio._id}}">{{servicio.nombre}}</option>
+							<option value="{{servicio.idServicio}}">{{servicio.nombre}}</option>
 							{{/if}}
 							{{/each}}
 						</select>
@@ -115,7 +115,7 @@
 						{{#if instance.remisionCerrada}}
 						<span>{{instance.prendaRemisionCantidadServicio}}</span>
 						{{else}}
-						<input class="main-servicio-input js-cantidad-servicio" type="number" min="0" placeholder="Cant." >
+						<input class="main-servicio-input js-cantidad-servicio" type="number" min="1" placeholder="Cant." >
 						{{/if}}
 					</div>
 					<!-- PRECIO -->
@@ -135,7 +135,7 @@
 					<!-- PIEZAS -->
 					<div class="main-titulo piezasT">Piezas:</div>
 					<div class="main-input-container piezasI">
-						<span>{{instance.piezas}}</span>
+						<span>{{instance.piezasTotales}}</span>
 					</div>
 					<!-- NOTA -->
 					<div class="main-titulo notaT">Nota:</div>
@@ -623,7 +623,6 @@
 		</form>
 	</div>
 </template>
-
 <template name="modalEditarRemision">
 	{{>modalStyles}}
 	<div id="editarRemisionModal" class="modal">
@@ -650,7 +649,6 @@
 		</form>
 	</div>
 </template>
-
 <template name="modalDevolucion">
 	{{>modalStyles}}
 	<div id="devolucionModal" class="modal">
@@ -677,7 +675,6 @@
 		</form>
 	</div>
 </template>
-
 <template name="modalReimpresion">
 	{{>modalStyles}}
 	<div id="reimpresionModal" class="modal">

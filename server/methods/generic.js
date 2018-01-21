@@ -31,6 +31,33 @@ Meteor.methods({
 			return _id
 		}
 	},
+	autoFormUpdateCategorias (doc, _id) {
+		check(_id, String)
+		check(doc, Object)
+		let collection = doc.$set.collection,
+			schema = doc.$set.schema,
+			catActual = Collections.Categorias.findOne({_id:_id})
+		delete doc.$set.collection
+		delete doc.$set.schema
+		check(doc, Schemas[schema])
+		if (doc.$set.other) {
+			__.assignIn(doc.$set, doc.$set.other)
+			delete doc.$set.other
+		}
+		if (doc.$set.sigla != catActual.sigla) {
+			let categorias = Collections.Categorias.find({}).fetch({})
+			for (let cat of categorias) {
+				if (doc.$set.sigla == cat.sigla) {
+					doc.$set.sigla = false;
+					throw new Meteor.Error('sigla-en-uso',"Las siglas ya estan en uso");
+				}
+			}
+		}
+		check(doc, Schemas[schema])
+		if (Collections[collection].update({ _id }, doc)) {
+			return _id
+		}
+	},
 	setImage (collection, _id, imagen) {
 		check(collection, String)
 		check(_id, String)
