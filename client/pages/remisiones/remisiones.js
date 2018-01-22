@@ -233,12 +233,12 @@ Template.remisiones.onCreated(function () {
 
 	})
 	instance.autorun(function () {
-		instance.precioNumeral = function () {
-			instance.servicioSucursalSelect()
-			const precio = instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro
-			instance.precio(parseFloat(precio.toFixed(2)))
-			return numeral(instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).format('$0,0.00')
-		}
+			instance.precioNumeral = function () {
+				instance.servicioSucursalSelect()
+				const precio = instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro
+				instance.precio(parseFloat(precio.toFixed(2)))
+				return numeral(instance.prenda().precio*instance.cantidadServicio()*instance.servicioSucursalSelect().porcentajeCobro).format('$0,0.00')
+			}
 	})
 	instance.fechaEntregaDB = new ReactiveField()
 	instance.autorun(function () {
@@ -1811,8 +1811,8 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			let preAbono = document.querySelector('.js-abono-remision').value
 			if(preAbono > 0){
-				const abono = parseFloat(document.querySelector('.js-abono-remision').value),
-					nuevaDeuda = instance.remisionAbierta().adeudo - abono,
+				let abono = parseFloat(document.querySelector('.js-abono-remision').value),
+					nuevaDeuda2 = instance.remisionAbierta().adeudo - abono,
 					data = {
 						idTipoDePago: document.querySelector('.js-tipoDePago-select').value,
 						cantidad	: abono,
@@ -1821,6 +1821,8 @@ Template.remisiones.onCreated(function () {
 						idRemision: instance.remisionAbierta()._id,
 						idSucursal: window.localStorage.sucursal,
 					}
+				nuevaDeuda2 = nuevaDeuda2.toFixed(2)
+				nuevaDeuda = parseFloat(nuevaDeuda2)
 				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
 					if (nuevaDeuda<0) {
 						Session.set('pagoDemas', true)
