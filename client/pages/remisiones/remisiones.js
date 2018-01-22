@@ -215,8 +215,10 @@ Template.remisiones.onCreated(function () {
 			let listaServicios = []
 			for (x of instance.servicioSucursal()) {
 				let servicio = Collections.Servicios.findOne({_id:x.idServicio})
-				x.nombre = servicio.nombre
-				listaServicios.push(x)
+				if (servicio !== undefined) {
+					x.nombre = servicio.nombre
+					listaServicios.push(x)
+				}
 			}
 
 			// let serviciosDeSucursal = Collections.ServiciosSucursal.find({idSucursal: window.localStorage.sucursal}).fetch()
