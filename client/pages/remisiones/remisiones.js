@@ -523,7 +523,6 @@ Template.remisiones.onCreated(function () {
 					}
 				}
 			}
-
 		//END PRUEBAS
 
 	instance.hotkeys = function (e) {
@@ -1614,11 +1613,6 @@ Template.remisiones.onCreated(function () {
 			})
 			}
 		},
-		//PRUEBA EDICION FECHA DE ENTREGA
-		'change .js-fechaEntrega-remision' (e) {
-			e.preventDefault()
-			instance.fechaEntrega(document.querySelector(".js-fechaEntrega-remision").value)
-		},
 		// TERMINAR LA REMISION
 		'click .js-terminar-remision' (e) {
 			e.preventDefault()
@@ -1685,14 +1679,13 @@ Template.remisiones.onCreated(function () {
 						}
 					}
 					if (adeudoNuevo>=0) {
-						console.log(instance.fechaEntrega())
 						const data = {$set:{
 							total: instance.total(),
 							adeudo: adeudoNuevo,
 							subtotal: instance.subtotal(),
 							cargo: instance.cargo(),
 							descuento: instance.descuentoTotal(),
-							fechaEntrega: instance.fechaEntrega(),
+							fechaEntrega: document.querySelector(".js-fechaEntrega-remision").value,
 							idEtiqueta: idEtiquetaNueva,
 							numeroConsecutivo: numeroConsecutivoNuevo,
 							folio: folioNuevo,
