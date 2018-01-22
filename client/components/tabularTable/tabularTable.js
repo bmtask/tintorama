@@ -64,9 +64,11 @@ const tabularTable = (...args) => {
 			lengthIcon = document.createElement('i')
 		elem.parentElement.classList.add(`${i}`)
 		container.classList.add('table-content-container')
-		if (!ids[i].hasOwnProperty('shrink')) {
-			elem.parentElement.parentElement.classList.add('no-shrink')
-		}
+		if (ids[i]!== undefined) {
+			if (!ids[i].hasOwnProperty('shrink')) {
+				elem.parentElement.parentElement.classList.add('no-shrink')
+			}
+		}	//END IF  undefined
 		elem.insertBefore(container, document.getElementById(i))
 		container.appendChild(document.getElementById(i))
 		top.classList.add('tabular-top-wrapper')
@@ -98,12 +100,13 @@ const tabularTable = (...args) => {
 		}
 		top.appendChild(div)
 		top.appendChild(divDate)
-		if (ids[i].hasOwnProperty('searchDate')) {
-			if (typeof instance.tabularSetDate === 'undefined') {
-				instance.tabularSetDate = tabularSetDate
-				instance.dict.set(i + 'Selector', {})
-			}
-			let id = i,
+		if (ids[i] !== undefined) {
+			if (ids[i].hasOwnProperty('searchDate')) {
+				if (typeof instance.tabularSetDate === 'undefined') {
+					instance.tabularSetDate = tabularSetDate
+					instance.dict.set(i + 'Selector', {})
+				}
+				let id = i,
 				column = ids[id].searchDate,
 				getData = time => {
 					return {
@@ -122,49 +125,50 @@ const tabularTable = (...args) => {
 						}
 					}
 				}
-			Blaze.renderWithData(Template.tabularSetDate, getData ('start'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
-			$('.pickadate-input-start-' + id).pickadate(pickOptions ('Start'))
-			document.querySelector('.pickadate-input-start-' + id).setAttribute('placeholder', 'Fecha Inicio')
-			Blaze.renderWithData(Template.tabularSetDate, getData ('end'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
-			$('.pickadate-input-end-' + id).pickadate(pickOptions ('End'))
-			document.querySelector('.pickadate-input-end-' + id).setAttribute('placeholder', 'Fecha Fin')
-		}
-		if (ids[i].hasOwnProperty('addBtn')) {
-			let id = i,
-				elem = document.getElementById(id + '_wrapper').querySelector('.tabular-top-wrapper')
-			Blaze.renderWithData(Template.tabularAddBtn, { eventSelector: ids[i].addBtn }, document.querySelector('#' + id + '_wrapper .tabular-top-wrapper'))
-			if (ids[i].hasOwnProperty('hide') && ids[i].hide === 'all') {
-				elem.classList.add('with-btn')
+				Blaze.renderWithData(Template.tabularSetDate, getData ('start'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
+				$('.pickadate-input-start-' + id).pickadate(pickOptions ('Start'))
+				document.querySelector('.pickadate-input-start-' + id).setAttribute('placeholder', 'Fecha Inicio')
+				Blaze.renderWithData(Template.tabularSetDate, getData ('end'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
+				$('.pickadate-input-end-' + id).pickadate(pickOptions ('End'))
+				document.querySelector('.pickadate-input-end-' + id).setAttribute('placeholder', 'Fecha Fin')
 			}
-		}
-		if (ids[i].hasOwnProperty('hide')) {
-			let elem = document.getElementById(i + '_wrapper').querySelector('.tabular-top-wrapper')
-			switch (ids[i].hide) {
-				case "search":
+			if (ids[i].hasOwnProperty('addBtn')) {
+				let id = i,
+				elem = document.getElementById(id + '_wrapper').querySelector('.tabular-top-wrapper')
+				Blaze.renderWithData(Template.tabularAddBtn, { eventSelector: ids[i].addBtn }, document.querySelector('#' + id + '_wrapper .tabular-top-wrapper'))
+				if (ids[i].hasOwnProperty('hide') && ids[i].hide === 'all') {
+					elem.classList.add('with-btn')
+				}
+			}
+			if (ids[i].hasOwnProperty('hide')) {
+				let elem = document.getElementById(i + '_wrapper').querySelector('.tabular-top-wrapper')
+				switch (ids[i].hide) {
+					case "search":
 					elem.querySelector('.dataTables_filter').remove()
 					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
-				break;
-				case "length":
+					break;
+					case "length":
 					elem.querySelector('.dataTables_length').remove()
 					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
-				break;
-				case "all":
+					break;
+					case "all":
 					for (let j of elem.querySelectorAll('.tabular-sub-wrapper')) {
 						j.remove()
 					}
 					elem.classList.add('less-height')
-				break;
+					break;
+				}
 			}
-		}
-		if (ids[i].hasOwnProperty('title')) {
-			container.setAttribute('tabular-title', ids[i].title)
-			if (ids[i].hasOwnProperty('hide') && ids[i].hide === "all") {
-				document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
-				document.getElementById(i).style.marginTop = "2rem"
-			} else {
-				document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
+			if (ids[i].hasOwnProperty('title')) {
+				container.setAttribute('tabular-title', ids[i].title)
+				if (ids[i].hasOwnProperty('hide') && ids[i].hide === "all") {
+					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
+					document.getElementById(i).style.marginTop = "2rem"
+				} else {
+					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
+				}
 			}
-		}
+		}	//END IF undefined
 	}
 }
 
