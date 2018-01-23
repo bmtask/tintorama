@@ -524,7 +524,6 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 		//END PRUEBAS
-
 	instance.hotkeys = function (e) {
 		// HOT KEY TERMINAR
 		if (e.altKey) {
@@ -752,7 +751,7 @@ Template.remisiones.onCreated(function () {
 
 	$(document).on('keydown', (e) => {
 		instance.hotkeys(e)
-  });
+  	});
 
 	const searchInputDeb = (e,modalId,tableId) => {
 		if (e.originalEvent.keyCode == 37 || e.originalEvent.keyCode == 38 || e.originalEvent.keyCode == 39 || e.originalEvent.keyCode == 40) {
@@ -762,7 +761,6 @@ Template.remisiones.onCreated(function () {
 				startupRow(modalId,tableId);
 			}
 	};
-
 	const debounceSearch = _.debounce(searchInputDeb, 300);
 
 	instance.view.template.__eventMaps[0] = {
@@ -1815,7 +1813,7 @@ Template.remisiones.onCreated(function () {
 						idSucursal: window.localStorage.sucursal,
 					}
 				nuevaDeuda2 = nuevaDeuda2.toFixed(2)
-				nuevaDeuda = parseFloat(nuevaDeuda2)
+				let nuevaDeuda = parseFloat(nuevaDeuda2)
 				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
 					if (nuevaDeuda<0) {
 						Session.set('pagoDemas', true)
