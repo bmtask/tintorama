@@ -83,9 +83,10 @@ Meteor.startup(function() {
 	//Crear tipos de pago standard
 	if ( Collections.TiposDePago.find().count() === 0) {
 		const tipos = [
-			{ nombre: 'Efectivo' },
-			{ nombre: 'Tarjeta Credito/Debito' },
-			{ nombre: 'Cheque' },
+			{ nombre: 'Efectivo', clave: '01' },
+			{ nombre: 'Tarjeta Credito', clave: "04" },
+			{ nombre: 'Tarjeta Debito', clave: "28" },
+			{ nombre: 'Cheque', clave: "02" },
 		];
 		for (let tipo of tipos) {
 			Collections.TiposDePago.insert(tipo)

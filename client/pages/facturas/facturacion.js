@@ -53,21 +53,22 @@ Template.facturacion2.events({
 			camposCorrectos = true,
 			idCliente = Collections.Remisiones.findOne().idCliente;
 
-		facturaInfo.calle = document.getElementById('calle').value
-		facturaInfo.numeroExterior = document.getElementById('numExt').value
-		if (document.getElementById('numInt').value == '') {
-			facturaInfo.numeroInterior = ' '
-		} else {
-			facturaInfo.numeroInterior = document.getElementById('numInt').value
-		}
-		facturaInfo.colonia = document.getElementById('colonia').value
-		facturaInfo.municipio = document.getElementById('municipio').value
-		facturaInfo.estado = document.getElementById('estado').value
-		facturaInfo.pais = 'México'
-		facturaInfo.codigoPostal = document.getElementById('codigoPostal').value
+		// facturaInfo.calle = document.getElementById('calle').value
+		// facturaInfo.numeroExterior = document.getElementById('numExt').value
+		// if (document.getElementById('numInt').value == '') {
+		// 	facturaInfo.numeroInterior = ' '
+		// } else {
+		// 	facturaInfo.numeroInterior = document.getElementById('numInt').value
+		// }
+		// facturaInfo.colonia = document.getElementById('colonia').value
+		// facturaInfo.municipio = document.getElementById('municipio').value
+		// facturaInfo.estado = document.getElementById('estado').value
+		// facturaInfo.pais = 'México'
+		// facturaInfo.codigoPostal = document.getElementById('codigoPostal').value
 		facturaInfo.rfc = document.getElementById('rfc').value
 		facturaInfo.nombre = document.getElementById('razonSocial').value
 		facturaInfo.correo = document.getElementById('email').value
+		facturaInfo.cfdi = "G01"
 
 	    for (let campo in facturaInfo) {
 			if (facturaInfo.hasOwnProperty(campo)) {
@@ -90,7 +91,18 @@ Template.facturacion2.events({
 					Materialize.toast('Hubo un problema al solicitar tu factura', 2000, 'proyecto-toast-negative')
 				}
 			}
-			facturacion()
+			// facturacion()
+			callMethod('facturarPedido', idRemision, facturaInfo)
+			.then(function(result){
+				instance.loading.set(false)
+				// console.log(result);
+				Materialize.toast('Tu factura se ha generado con éxito', 2000, 'proyecto-toast-positive')
+			}).catch(function(result){
+				instance.loading.set(false)
+				console.log(result.error);
+				Materialize.toast('Hubo un problema al solicitar tu factura', 2000, 'proyecto-toast-negative')
+			})
+			// instance.loading.set(false)
 		} else {
 			Materialize.toast('Favor de llenar los campos de manera correcta', 2000, 'proyecto-toast-negative')
 		}
