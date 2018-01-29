@@ -7,7 +7,7 @@
 // export const facturacionUrl = "https://t2.facturacionmoderna.com/timbrado/wsdl";
 
 export const facturacion = {
-    emisorRFC: 'TUMG620310R95',
+    emisorRFC: 'ESI920427886',
     UserID: 'UsuarioPruebasWS',
     UserPass: 'b9ec2afa3361a59af4b4d102d3f704eabdf097d4'
 }

@@ -7,6 +7,11 @@ import { Email } from 'meteor/email'
 
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
 
+function toFixed(num, fixed) {
+    var re = new RegExp('^-?\\d+(?:\.\\d{0,' + (fixed || -1) + '})?');
+    return Number(num.toString().match(re)[0]);
+}
+
 Meteor.methods({
 	'createFactura' (doc) {
 		check(doc, Schemas.Factura)
@@ -49,6 +54,10 @@ Meteor.methods({
 			idSucursal = remision.idSucursal
 			sucursal = Collections.Sucursales.findOne(idSucursal)
 			serie = sucursal.siglas
+
+		let condicionesDePago='Contado',
+			condicionesDePago2='PUE',
+			clavePago="01"
 		//console.log(serie);
 
 		// for (let producto of productosPedido) {
@@ -56,6 +65,9 @@ Meteor.methods({
 		// }
 		for (let pago of pagosRemision) {
 			totalPagos += pago.cantidad
+			if(pago.clave){
+				clavePago=pago.clave
+			}
 		}
 		// Se revisa que el pedido no este facturado y este completamente pagado para poder facturarlo; en caso de ser admin solo se revisa que tenga ese
 		// rol y que el pedido no este facturado; Sino cumple con estas condiciones se truena el metodo
@@ -68,50 +80,97 @@ Meteor.methods({
 			subTotalRemision = 0,
 			// descuento = 0,
 			totalRemision = 0,
-			impuestos = { 'IVA': {tasa: '16.00', importe: 0} },
+			impuestos = { 'IVA': {tasa: '16.00', importe: 0, impuesto: "002"} },
 			conceptosString = ``,
-			supuestoTotal = 0
+			supuestoTotal = 0,
+			prodCont=1,
+			totalImpuesto=0
 			// Se barre atravez de los ProductoExistencias de nuestro pedido para obtener subtotales, impuestos ,totales y cantidades
 			// A la par que se obtiene la informacion vamos construyendo el string de conceptos por producto
 			for (let producto of prendasRemision) {
 				let currentProducto = Collections.Prendas.findOne(producto.idPrenda),
 				subtotalProducto = (producto.importe)/1.16,
-				totalProducto =  +((producto.importe).toFixed(2))
+				// totalProducto =  +((producto.importe).toFixed(2)),
+				totalProducto =  +(producto.importe),
+				subtotalDescuento = subtotalProducto
 				impuestos['IVA'].importe += +(totalProducto - subtotalProducto)
+				if(producto.descuento){
+					subtotalDescuento = subtotalProducto - (producto.descuento/1.16)
+				}
 
 				// if (currentRemision.descuento) {
 				// 	descuento += +((producto.descuento).toFixed(2))
 				// }
 
-				currentConceptoString = `[Concepto]
-				cantidad|`+producto.cantidad+`
-				unidad|PIEZA
-				noIdentificacion|`+currentProducto.clave+`
-				descripcion|`+currentProducto.nombre+`
-				valorUnitario|`+numeral((producto.importe/producto.cantidad)/1.16).format('0.00')+`
-				descuento|`+numeral(producto.descuento).format('0.00')+`
-				importe|`+numeral(subtotalProducto).format('0.00')+`
+				// currentConceptoString = `[Concepto]
+				// cantidad|`+producto.cantidad+`
+				// unidad|PIEZA
+				// noIdentificacion|`+currentProducto.clave+`
+				// descripcion|`+currentProducto.nombre+`
+				// valorUnitario|`+numeral((producto.importe/producto.cantidad)/1.16).format('0.00')+`
+				// descuento|`+numeral(producto.descuento).format('0.00')+`
+				// importe|`+numeral(subtotalProducto).format('0.00')+`
+
+				// `
+				currentConceptoString = `[Concepto#`+prodCont+`]
+				Cantidad=`+producto.cantidad+`
+				ClaveProdServ=91111503
+				Unidad=PIEZA
+				ClaveUnidad=H87
+				NoIdentificacion=`+currentProducto.clave+`
+				Descripcion=`+currentProducto.nombre+`
+				ValorUnitario=`+numeral((producto.importe/producto.cantidad)/1.16).format('0.0000')+`
+				Descuento=`+numeral(producto.descuento).format('0.0000')+`
+				Importe=`+numeral(subtotalProducto).format('0.0000')+`
+
+				`
+				currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
+				Impuestos.Traslados.Impuesto=[002]
+				Impuestos.Traslados.TipoFactor=[Tasa]
+				Impuestos.Traslados.TasaOCuota=[0.160000]
+				Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
 
 				`
 
-				subTotalRemision += +((subtotalProducto).toFixed(2))
-				totalRemision += +((totalProducto).toFixed(2))
+				// subTotalRemision += +((subtotalProducto).toFixed(2))
+				// totalRemision += +((totalProducto).toFixed(2))
+				subTotalRemision += +(subtotalProducto)
+				totalRemision += +(totalProducto)
 				conceptosString += currentConceptoString
-
+				prodCont++
 			}
 			if (remision.descuento!=0) {
 				totalRemision -= remision.descuento
 				impuestos['IVA'].importe -= ((remision.descuento/1.16)*.16)
 			}
 			if (remision.cargo!=0) {
-				currentConceptoString = `[Concepto]
-				cantidad|`+1+`
-				unidad|PIEZA
-				noIdentificacion|`+"CE"+`
-				descripcion|`+"Cargo Extra"+`
-				valorUnitario|`+numeral(remision.cargo / 1.16).format('0.00')+`
-				descuento|`+0+`
-				importe|`+numeral(remision.cargo / 1.16).format('0.00')+`
+				// currentConceptoString = `[Concepto]
+				// cantidad|`+1+`
+				// unidad|PIEZA
+				// noIdentificacion|`+"CE"+`
+				// descripcion|`+"Cargo Extra"+`
+				// valorUnitario|`+numeral(remision.cargo / 1.16).format('0.00')+`
+				// descuento|`+0+`
+				// importe|`+numeral(remision.cargo / 1.16).format('0.00')+`
+
+				// `
+				currentConceptoString = `[Concepto#`+prodCont+`]
+				Cantidad=1
+				ClaveProdServ=91111503
+				Unidad=PIEZA
+				ClaveUnidad=H87
+				NoIdentificacion=CE
+				Descripcion=Cargo Extra
+				ValorUnitario=`+numeral(remision.cargo / 1.16).format('0.0000')+`
+				Descuento=0
+				Importe=`+numeral(remision.cargo / 1.16).format('0.0000')+`
+
+				`
+				currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
+				Impuestos.Traslados.Impuesto=[002]
+				Impuestos.Traslados.TipoFactor=[Tasa]
+				Impuestos.Traslados.TasaOCuota=[0.160000] 
+				Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
 
 				`
 				conceptosString += currentConceptoString
@@ -121,25 +180,72 @@ Meteor.methods({
 			}
 			subTotalRemision = +((subTotalRemision).toFixed(2))
 			totalRemision = +((totalRemision).toFixed(2))
+			// subTotalRemision = toFixed(subTotalRemision,2)
+			// totalRemision = toFixed(totalRemision,2)
+			let totaldescuento = toFixed(remision.descuento/1.16,2)
 			// console.log(subTotalPedido);
 			// Bloque para construir el string de impuestos
 			// Se barre a travez del objeto construido y se divide por tipo de impuesto que se tiene
-			let impuestosString = ``
+			let impuestosString = ``,
+				totalTrasladado=0,
+				totalRetenido=0,
+				impuestoTrasladado=``,
+				tasaTrasladado=``,
+				importeTrasladado=``,
+				tipoFactorTrasladado=``
 			for (let impuesto in impuestos) {
 				if (impuestos.hasOwnProperty(impuesto)) {
+					// let currentImporte = impuestos[impuesto].importe,
+					// currentTasa = impuestos[impuesto].tasa,
+					// currentImpuestoString = `[ImpuestoTrasladado]
+					// impuesto|`+impuesto+`
+					// importe|`+numeral(currentImporte).format('0.00')+`
+					// tasa|`+currentTasa+`
 
+					// `
 					let currentImporte = impuestos[impuesto].importe,
-					currentTasa = impuestos[impuesto].tasa,
-					currentImpuestoString = `[ImpuestoTrasladado]
-					impuesto|`+impuesto+`
-					importe|`+numeral(currentImporte).format('0.00')+`
-					tasa|`+currentTasa+`
+					currentTasa = impuestos[impuesto].tasa
 
-					`
+					// totalTrasladado+=impuestos[impuesto].importe
+					totalTrasladado = numeral(totalTrasladado).add(impuestos[impuesto].importe).format('0.00')
+					if(impuestoTrasladado!==''){
+						impuestoTrasladado+=','+impuestos[impuesto].impuesto
+						tipoFactorTrasladado+=','+'Tasa'
+					}else{
+						impuestoTrasladado+=impuestos[impuesto].impuesto
+						tipoFactorTrasladado+='Tasa'
+					}
+					if(tasaTrasladado!==''){
+						tasaTrasladado+=','+numeral(currentTasa/100).format('0.000000')
+					}else{
+						tasaTrasladado+=numeral(currentTasa/100).format('0.000000')
+					}
+					if(importeTrasladado!==''){
+						importeTrasladado+=','+numeral(currentImporte).format('0.00')
+						// importeTrasladado+=','+toFixed(currentImporte,2)
+					}else{
+						importeTrasladado+=numeral(currentImporte).format('0.00')
+						// importeTrasladado+=toFixed(currentImporte,2)
+					}
 
-					impuestosString += currentImpuestoString
+					if(impuestos[impuesto].impuesto=="003"){
+						// totalRetenido=numeral(currentImporte).format('0.00')
+					}
+					
+
+					// impuestosString += currentImpuestoString
 				}
 			}
+			let currentImpuestoString = ``
+			currentImpuestoString += `[Traslados]
+			TotalImpuestosTrasladados=`+toFixed(totalTrasladado,2)+`
+			Impuesto=[`+impuestoTrasladado+`]
+			TipoFactor=[`+tipoFactorTrasladado+`]
+			TasaOCuota=[`+tasaTrasladado+`]
+			Importe=[`+importeTrasladado+`]
+
+			`
+			impuestosString += currentImpuestoString
 
 			/////////
 			let folioFactura = null
@@ -155,73 +261,43 @@ Meteor.methods({
 			////////
 
 			//String de layout a timbrar incluyendo la informacion del pedido y los strings contruidos
-			var str = `[Encabezado]
-			serie|`+serie+`
-			fecha|asignarFecha
-			folio|`+folioFactura+`
-			tipoDeComprobante|ingreso
-			formaDePago|PAGO EN UNA SOLA EXHIBICIÓN
-			metodoDePago|Efectivo
-			condicionesDePago|Contado
-			NumCtaPago|No identificado
-			subTotal|`+subTotalRemision+`
-			descuento|`+numeral(remision.descuento/1.16).format('0.00')+`
-			total|`+totalRemision+`
-			Moneda|MXN
-			TipoCambio|
-			noCertificado|
-			LugarExpedicion|Nuevo León, México.
+			var str = `[ComprobanteFiscalDigital]
+			Version=3.3
+			Serie=`+serie+`
+			Folio=`+folioFactura+`
+			Fecha=asignarFecha
+			NoCertificado=
+			CondicionesDePago=`+condicionesDePago+`
+			SubTotal=`+subTotalRemision+`
+			Descuento=`+totaldescuento+`
+			Moneda=MXN
+			Total=`+totalRemision+`
+			TipoDeComprobante=I
+			MetodoPago=`+condicionesDePago2+`
+			FormaPago=`+clavePago+`
+			LugarExpedicion=66220
 
 			[DatosAdicionales]
-			tipoDocumento|Factura
-			observaciones|
-			plantillaPDF|clasic
-			logotipo| `+datosFacturacion.logotipo+`
-			numeropedido|
-			observaciones|Folio: `+remision.folio+`
-			TransID|
+			tipoDocumento=Factura
+			plantillaPDF=clasic
+			logotipo= `+datosFacturacion.logotipo+`
+			observaciones=Folio: `+remision.folio+`
 
 			[Emisor]
-			rfc|`+facturacion.emisorRFC+`
-			nombre|`+datosFacturacion.nombre+`
-			RegimenFiscal|`+datosFacturacion.RegimenFiscal+`
-
-			[DomicilioFiscal]
-			calle|`+datosFacturacion.calle+`
-			noExterior|`+datosFacturacion.noExterior+`
-			noInterior|`+datosFacturacion.noInterior+`
-			colonia|`+datosFacturacion.colonia+`
-			localidad|`+datosFacturacion.localidad+`
-			municipio|`+datosFacturacion.municipio+`
-			estado|`+datosFacturacion.estado+`
-			pais|`+datosFacturacion.pais+`
-			codigoPostal|`+datosFacturacion.codigoPostal+`
+			Rfc=`+facturacion.emisorRFC+`
+			Nombre=`+datosFacturacion.nombre+`
+			RegimenFiscal=601
 
 			[Receptor]
-			rfc|`+facturaInfo.rfc+`
-			nombre|`+facturaInfo.nombre+`
-
-			[Domicilio]
-			calle|`+facturaInfo.calle+`
-			noExterior|`+facturaInfo.numeroExterior+`
-			noInterior|`+facturaInfo.numeroInterior+`
-			colonia|`+facturaInfo.colonia+`
-			localidad|
-			municipio|`+facturaInfo.municipio+`
-			estado|`+facturaInfo.estado+`
-			pais|`+facturaInfo.pais+`
-			codigoPostal|`+facturaInfo.codigoPostal+`
-
-			[DatosAdicionales]
-			noCliente|
-			email|`+facturaInfo.correo+`
-
+			Rfc=`+facturaInfo.rfc+`
+			Nombre=`+facturaInfo.nombre+`
+			UsoCFDI=`+facturaInfo.cfdi+`
 
 
 			`+conceptosString+`
 
 			`+impuestosString;
-			// console.log(conceptosString);
+			console.log(str);
 			// Se convierte el String a base64 para enviarlo
 			var strBase = Buffer.from(str).toString('base64');
 
