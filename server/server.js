@@ -38,6 +38,28 @@ S3.config = {
  */
 
 Meteor.startup(function() {
+
+  SyncedCron.add({
+  		name: 'Generar Facturas Globales',
+  		schedule: function(parser) {
+  			// parser is a later.parse object
+  			// return parser.text('at 04:08 pm');
+  			return parser.text('at 11:50 pm');
+  		},
+  		job: function() {
+  			Meteor.call('cronJob_facturasGlobales', (callError, callResult) => {
+  				if (callError) {
+  					console.log(callError)
+  				}
+  				if (callResult) {
+
+  				}
+  			}) // END METHOD
+  		}//END JOB FUNCTION
+  })//END CRON JOB FACTURAS GLOBALES
+
+  SyncedCron.start()
+
 	let idSuc, idSer
 	//Crear Admin
 	if (Meteor.users.find({roles:["admin"]}).fetch().length === 0) {

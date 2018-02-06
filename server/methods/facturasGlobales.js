@@ -12,6 +12,358 @@ Meteor.methods({
 		let idFacturaG = Collections.FacturasGlobales.insert(doc)
 		return idFacturaG
 	},
+  'updateFacturaG'(docId,doc){
+    check(docId, Object)
+    check(doc, Object)
+		Collections.FacturasGlobales.update(docId,doc);
+		return docId;
+	},
+  'cancelarFacturaGlobal'(idFacturaG) {
+    check(idFacturaG, String)
+  		let currentPedido = Collections.FacturasGlobales.findOne(idFacturaG);
+  		// Direccion y configuracion para el request de facturacionmoderna
+  		//console.log(currentPedido.archivosFactura.facturaId);
+  		var url = facturacionUrl;
+  		let request = _.extend({
+  			uuid: currentPedido.archivosFactura.facturaId,
+  		},facturacion);
+  		var args = {
+  			request : request
+  		};
+  		/*var args = {
+  			request : {
+  				uuid: currentPedido.archivosFactura.facturaId,
+  				//informacion de configuracion
+  				emisorRFC: 'TCM970625MB1',
+  				UserID: 'UsuarioPruebasWS',
+  				UserPass: 'b9ec2afa3361a59af4b4d102d3f704eabdf097d4'
+  			}
+  		};*/
+  		// Se usan modulos npm soap y putter
+  		// Soap es para poder realizar request a servicios externos a travez de metodos pre contruidos
+  		// Putter nos sirve para subir los archivos que regresa nuestro request de facturacionmoderna a s3 y convertirlos de base64
+  		// a xml o pdf en el proceso
+  		// Future junto con el metodo de metoer de wrapAsync nos ayudan a hacer una funcion o metodo syncrono para asi obligar a la rutina que
+  		// se esta corriendo a esperar el valor o resultado de dicho metodo
+  		let soap = Npm.require('soap'),
+  			futFactura = new Future();
+  		facturaCreateClient = Meteor.wrapAsync(soap.createClient)
+  		facturaCreateClient(url, function(err, client) {
+  			client.Timbrado_ManagerService.Timbrado_ManagerPort.requestCancelarCFDI(args, function(err, result) {
+  				if (err) {
+  					// console.log(err)
+  					futFactura.return({
+  						success:0,
+  						error:err
+  					})
+  				}
+  				else {
+  					futFactura.return({
+  						success:1,
+  					})
+  				}
+  			})
+  		})
+  		let facturaResponse = futFactura.wait(),
+  		updateObj = {}
+      docId = {_id:idFacturaG}
+  		if (facturaResponse.success) {
+  			updateObj.$set = {}
+  			updateObj.$push = {}
+
+  			updateObj.$push.pastArchivosFactura={
+  				pdfPath:currentPedido.archivosFactura.pdfPath,
+  				xmlPath:currentPedido.archivosFactura.xmlPath,
+  				facturaId:currentPedido.archivosFactura.facturaId
+  			}
+
+  			updateObj.$set.facturado = false
+  			updateObj.$set.archivosFactura = {}
+
+  			Meteor.call('updateFacturaG',docId,updateObj)
+
+  			/// Tenemos que buscar la factura global que tenga el id correspondiente a la factura y que tenga su campo de facturado como true. Una vez identificado, cambiar el campo de facturado a false.
+  			let facturaGlobalId = currentPedido.archivosFactura.facturaId
+  			facturaObj = Collections.Facturas.findOne({"facturado":true, "facturaId":facturaGlobalId})
+  			if(facturaObj){
+  				idDoc = facturaObj._id
+  				updateDoc = { "$set": { "facturado":false } }
+  				Meteor.call('updateFactura',idDoc, updateDoc)
+  			}
+  		} else {
+  			throw new Meteor.Error(facturaResponse.error)
+  		}
+  		return facturaResponse
+	},
+  'facturarFacturaGlobal'(idFacturaG,facturaInfo) {
+    check(idFacturaG, String)
+    check(facturaInfo, Object)
+    let	IDsucursal = Collections.FacturasGlobales.findOne({_id:idFacturaG}).idSucursal,
+			sucursal = Collections.Sucursales.findOne({_id:IDsucursal}),
+			serie = Collections.Sucursales.findOne({_id:IDsucursal}).siglas,
+			currentFactura = Collections.FacturasGlobales.findOne({_id:idFacturaG});
+
+    let condicionesDePago='Contado'
+  	let condicionesDePago2='PUE'
+    let conceptoPago = {}
+		if(!conceptoPago.clabe){
+			conceptoPago.clabe="01"
+		}
+
+		// Se revisa que el pedido no este facturado y este completamente pagado para poder facturarlo; en caso de ser admin solo se revisa que tenga ese
+		// rol y que el pedido no este facturado; Sino cumple con estas condiciones se truena el metodo
+		if((!currentFactura.facturado)){
+			// Se obtiene toda la informacion del pedido Actual para realizar obtener los conceptos requeridos al facturar
+			// y construir el string requerido a enviar como request
+			let numeral = Npm.require('numeral')
+			subTotalRemision = numeral(facturaInfo.cantidad).format('0.00'),
+			descuento = 0,
+			cantidadFactura = numeral(facturaInfo.cantidad*1.16).format('0.00'),
+			conceptosString = facturaInfo.concepto
+
+      cantidadFactura = (parseFloat(cantidadFactura))
+
+			let folioFactura = null
+			if(sucursal.contFacturasEmitidas === undefined){
+				folioFactura=1;
+			}else{
+				if(isNaN(sucursal.contFacturasEmitidas)){
+					folioFactura=1;
+				}else{
+					folioFactura = sucursal.contFacturasEmitidas + 1
+				}
+			}
+			//String de layout a timbrar incluyendo la informacion del pedido y los strings contruidos
+			var str = `[ComprobanteFiscalDigital]
+      Version=3.3
+			Serie=`+serie+`
+      Folio=`+folioFactura+`
+			Fecha=asignarFecha
+      NoCertificado=
+      CondicionesDePago=`+condicionesDePago+`
+      SubTotal=`+subTotalRemision+`
+			Descuento=`+descuento+`
+			Moneda=MXN
+			Total=`+cantidadFactura+`
+			TipoDeComprobante=I
+			MetodoPago=`+condicionesDePago2+`
+			FormaPago=`+conceptoPago.clabe+`
+			LugarExpedicion=`+datosFacturacion.codigoPostal+`
+
+			[DatosAdicionales]
+      tipoDocumento=Factura
+			plantillaPDF=clasic
+			logotipo= `+datosFacturacion.logotipo+`
+			observaciones=
+
+			[Emisor]
+			Rfc=`+facturacion.emisorRFC+`
+      Nombre=`+datosFacturacion.nombre+`
+			RegimenFiscal=601
+
+			[Receptor]
+      Rfc=`+facturaInfo.rfc+`
+			Nombre=`+facturaInfo.nombre+`
+			UsoCFDI=G01
+
+
+			`+conceptosString;
+      // console.log(str)
+
+
+			// +impuestosString;
+			// Se convierte el String a base64 para enviarlo
+			var strBase = Buffer.from(str).toString('base64');
+
+			// Direccion y configuracion para el request de facturacionmoderna
+			var url = facturacionUrl;
+			let request = _.extend({
+				//informacion del layout a timprar codificado en base64
+				text2CFDI: new Buffer(str).toString('base64'),
+				//text2CFDI: str2,
+				//configuracion fija
+				generarCBB: true,
+				generarTXT: true,
+				generarPDF: true,
+			},facturacion);
+			var args = {
+				request : request
+			};
+			// Se usan modulos npm soap y putter
+			// Soap es para poder realizar request a servicios externos a travez de metodos pre contruidos
+			// Putter nos sirve para subir los archivos que regresa nuestro request de facturacionmoderna a s3 y convertirlos de base64
+			// a xml o pdf en el proceso
+			// Future junto con el metodo de metoer de wrapAsync nos ayudan a hacer una funcion o metodo syncrono para asi obligar a la rutina que
+			// se esta corriendo a esperar el valor o resultado de dicho metodo
+			let soap = Npm.require('soap'),
+			futFactura = new Future(),
+			Putter = Npm.require('base64-string-s3'),
+			options = { key: 'AKIAIT25ZQ6KB6YCIYXA',secret: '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',bucket: 'divinata'},
+			putterXML = new Putter(options),
+			putterPDF = new Putter(options)
+			facturaCreateClient = Meteor.wrapAsync(soap.createClient)
+			facturaCreateClient(url, function(err, client) {
+				client.Timbrado_ManagerService.Timbrado_ManagerPort.requestTimbrarCFDI(args, function(err, result) {
+					if (err) {
+						// console.log(err)
+						futFactura.return({
+							success:0,
+							error:err
+						})
+					}
+					else {
+						//sacar UUID
+						let xml = result.return.xml.$value;
+						let doc = new DOMParser().parseFromString(atob(xml));
+						let UUID=doc.documentElement.getElementsByTagName("tfd:TimbreFiscalDigital")[0].getAttribute("UUID");
+
+						putterXML.put(result.return.xml.$value,idFacturaG+'/'+UUID+'/factura.xml','text/xml','public-read')
+						putterPDF.put(result.return.pdf.$value,idFacturaG+'/'+UUID+'/factura.pdf','application/pdf','public-read')
+						futFactura.return({
+							success:1,
+							UUID:UUID,
+              // pdf:result.return.pdf.$value,
+							// xml:result.return.xml.$value
+						})
+					}
+				})
+			})
+			// Por ultimo se hace el cambio en el pedido de que ya se hizo la factura y se guarda el url en donde estan
+			// el pdf y xml
+			let facturaResponse = futFactura.wait(),
+			updateObj = {}
+			updateObjSucursal = {}
+			today = new Date()
+			if (facturaResponse.success) {
+				updateObj.$set = {}
+				updateObj.$set.facturado = true
+				updateObj.$set.archivosFactura = {}
+				updateObj.$set.archivosFactura.fechaEmision = today
+				updateObj.$set.archivosFactura.folioFactura = serie + folioFactura
+				updateObj.$set.archivosFactura.pdfPath = 'https://divinata.s3.amazonaws.com/'+idFacturaG+'/'+facturaResponse.UUID+'/factura.pdf'
+				updateObj.$set.archivosFactura.xmlPath = 'https://divinata.s3.amazonaws.com/'+idFacturaG+'/'+facturaResponse.UUID+'/factura.xml'
+				updateObj.$set.archivosFactura.facturaId = facturaResponse.UUID;
+
+				//objeto a insertar a la coleccion de Facturas
+				let objNuevaFactura = {
+					// "folio":pedido.folio,
+					// "fechaEntrega":pedido.fechaEntrega,
+					// "idCliente":pedido.idCliente,
+          "folio":updateObj.$set.archivosFactura.folioFactura,
+					"idSucursal":IDsucursal,
+					// "estadoPedido":pedido.estado,
+					"cantidad":cantidadFactura,
+					"concepto":conceptosString,
+					"facturado":true,
+          "archivosFactura":{},
+					"archivosFactura.fechaEmision":updateObj.$set.archivosFactura.fechaEmision,
+					"archivosFactura.pdfPath":updateObj.$set.archivosFactura.pdfPath,
+					"archivosFactura.xmlPath":updateObj.$set.archivosFactura.xmlPath,
+					"archivosFactura.facturaId":updateObj.$set.archivosFactura.facturaId
+				}
+
+				//Si encuentra los sig campos, insertarlos en la coleccion de pedidos y de facturas
+				if (facturaInfo.rfc) {
+					objNuevaFactura.rfc = facturaInfo.rfc
+				}
+				if (facturaInfo.nombre) {
+					objNuevaFactura.nombre = facturaInfo.nombre
+				}
+				if (facturaInfo.calle) {
+					objNuevaFactura.calle = facturaInfo.calle
+				}
+				if (facturaInfo.numero) {
+					objNuevaFactura.numeroExterior = facturaInfo.numero
+				}
+				if (facturaInfo.numeroInterior) {
+					objNuevaFactura.numeroInterior = facturaInfo.numeroInterior
+				}
+				if (facturaInfo.colonia) {
+					objNuevaFactura.colonia = facturaInfo.colonia
+				}
+				if (facturaInfo.municipio) {
+					objNuevaFactura.municipio = facturaInfo.municipio
+				}
+				if (facturaInfo.estadoDomicilio) {
+					objNuevaFactura.estadoDomicilio = facturaInfo.estadoDomicilio
+				}
+				if (facturaInfo.pais) {
+					objNuevaFactura.pais = facturaInfo.pais
+				}
+				if (facturaInfo.codigoPostal) {
+					objNuevaFactura.codigoPostal = facturaInfo.codigoPostal
+				}
+				if (facturaInfo.correo) {
+					objNuevaFactura.correo = facturaInfo.correo
+				}
+
+				Meteor.call('createFactura', objNuevaFactura, function(callError, callResult){
+					if (callError) {
+						console.log(callError)
+					}
+				})
+
+        let docId = {_id:idFacturaG}
+				Meteor.call('updateFacturaG',docId,updateObj)
+				////////////////ENVIAR CORREO ///////////////////////
+				if(facturaInfo.correo){
+					try{
+						// Meteor.call('sendEmail',{
+						// 	to: facturaInfo.correo,
+						// 	from: "contacto@ladivinata.mx",
+						// 	subject: "Factura Generada",
+						// 	text: "Buenas tardes, se le envía la factura solicitada",
+						// 	attachments:[
+						// 		// {   // use URL as an attachment
+						// 		// 	filename: 'factura.pdf',
+						// 		// 	content: facturaResponse.pdf,
+						// 		// 	encoding: 'base64'
+						// 		// },
+						// 		// {   // use URL as an attachment
+						// 		// 	filename: 'factura.xml',
+						// 		// 	content: facturaResponse.xml,
+						// 		// 	encoding: 'base64'
+						// 		// },
+						// 		{
+						// 			fileName: 'factura.pdf',
+						// 			filePath: updateObj.$set.archivosFactura.pdfPath
+						// 		},
+						// 		{
+						// 			fileName: 'factura.xml',
+						// 			filePath: updateObj.$set.archivosFactura.xmlPath
+						// 		}
+						// 	]
+						// })
+					}catch(e){
+						console.log(e)
+					}
+				}
+				///////////////////END CORREO//////////////////////////////////////////////
+				//SUMAR AL CONTADOR UNA UNIDAD ////////////////////////////
+				updateObjSucursal.$set = {}
+				if(typeof sucursal.contFacturasEmitidas === 'undefined'){
+					updateObjSucursal.$set.contFacturasEmitidas=1;
+				}else{
+					if(isNaN(sucursal.contFacturasEmitidas)){
+						updateObjSucursal.$set.contFacturasEmitidas=1;
+					}else{
+						let cont = sucursal.contFacturasEmitidas+1;
+						updateObjSucursal.$set.contFacturasEmitidas=cont;
+					}
+				}
+				// console.log("sucursal: "+IDsucursal)
+				// console.log(updateObjSucursal)
+				Meteor.call('updateContFacturasSucursal',IDsucursal,updateObjSucursal)
+				///////////////////END CONTADOR++///////////////////////////
+			} else {
+				throw new Meteor.Error(facturaResponse.error)
+			}
+			return facturaResponse
+			// Gracias a todos...  por leer mis comments
+		} else {
+			throw new Meteor.Error('No eres Admin o el folio ya esta facturado')
+		}
+  },
   'cronJob_facturasGlobales'(){
     let today = moment(new Date())
     fechaMin = new Date(today.format("YYYY MM DD") + " 00:00:00 " + "GMT-0600")
@@ -113,20 +465,60 @@ Meteor.methods({
         //Si no hay folios por facturar el dia actual, la factura global sera de 0 con el string de Factura Global
         stringFoliosFG = "Factura Global"
       }
+      let currentConceptoString = `[Concepto#1]
+      				Cantidad=1
+      				ClaveProdServ=01010101
+      				Unidad=PIEZA
+      				ClaveUnidad=ACT
+      				NoIdentificacion=Factura Global
+      				Descripcion=`+stringFoliosFG+`
+      				ValorUnitario=`+cantidadFG+`
+      				Descuento=0
+      				Importe=`+cantidadFG+`
+
+      				`
+      let	claveImpuesto="002",
+      currentTasa = numeral(0.16).format('0.000000'),
+      impuesto = cantidadFG*currentTasa
+      let totalTrasladado=impuesto,
+      impuestoTrasladado="002",
+      tasaTrasladado=currentTasa,
+      importeTrasladado=numeral(impuesto).format("0.00"),
+      tipoFactorTrasladado=`Tasa`
+      currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(cantidadFG).format('0.0000')+`]
+      				Impuestos.Traslados.Impuesto=[`+claveImpuesto+`]
+      				Impuestos.Traslados.TipoFactor=[Tasa]
+      				Impuestos.Traslados.TasaOCuota=[`+currentTasa+`]
+      				Impuestos.Traslados.Importe=[`+numeral(impuesto).format('0.0000')+`]
+
+      				`
+      currentConceptoString += `[Traslados]
+      				TotalImpuestosTrasladados=`+numeral(totalTrasladado).format("0.00")+`
+      				Impuesto=[`+impuestoTrasladado+`]
+      				TipoFactor=[`+tipoFactorTrasladado+`]
+      				TasaOCuota=[`+tasaTrasladado+`]
+      				Importe=[`+importeTrasladado+`]`
       let doc = {
-        idSucursal:sucursalID,
-        cantidad:cantidadFG,
-        concepto:
-        `[Concepto]
-        cantidad|1
-        unidad|NONE
-        noIdentificacion|Factura Global
-        descripcion|`+stringFoliosFG+`
-        valorUnitario|`+cantidadFG+`
-        descuento|0
-        importe|`+cantidadFG,
-        facturado:false
+      				idSucursal:sucursalID,
+      				cantidad:cantidadFG,
+      				concepto:currentConceptoString,
+      				facturado:false
       }
+
+      // let doc = {
+      //   idSucursal:sucursalID,
+      //   cantidad:cantidadFG,
+      //   concepto:
+      //   `[Concepto]
+      //   cantidad|1
+      //   unidad|NONE
+      //   noIdentificacion|Factura Global
+      //   descripcion|`+stringFoliosFG+`
+      //   valorUnitario|`+cantidadFG+`
+      //   descuento|0
+      //   importe|`+cantidadFG,
+      //   facturado:false
+      // }
 
       Meteor.call('insertFacturaGlobal',doc, function(error,idResult){
         if (error) {

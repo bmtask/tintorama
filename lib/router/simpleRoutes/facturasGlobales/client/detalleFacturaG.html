@@ -1,0 +1,60 @@
+<template name="detalleFacturaG">
+	{{> modalComponentStyles}}
+	{{#let info=instance.currentFactura.get}}
+		<div class="tittleContainer">
+			<div class="font-title">
+				<span>FACTURA GLOBAL</span>
+			</div>
+			<div class="font-title">
+				<span>{{instance.sucursalName.get}} {{instance.fechaCreacion.get}}</span>
+			</div>
+		</div>
+		<form class="js-editar-facturaG-form">
+			<div class="container margin-top-30px-ial margin-bottom-30px-ial">
+	      <div class="row no-margin-ial">
+  				<div class="col s4 input-modal-form-ial div-cantidad-ial modal-input">
+  					<div class="inputModalLabel modal-input-label">Cantidad</div>
+  					<input placeholder="Ingrese una Cantidad" id="cantidadFactura" value={{info.cantidad}} type="text" class="js-cantidad-input inputModalDivinata">
+  				</div>
+	        <div class="col s12 input-modal-form-ial div-concepto-ial modal-input">
+	            	<div class="inputModalLabel modal-input-label">Concepto</div>
+	            	<textarea placeholder="Ingrese un Concepto" id="conceptoFactura" value={{info.concepto}} class="modal-text-area"></textarea>
+	        </div>
+	      </div>
+	    </div>
+			<div class="btnContainer">
+	          <!-- <div class="cancelModalButton js-form-factura-cancel waves-effect waves-p3">
+	            CANCELAR
+	          </div> -->
+	          <div  class="guardarBtn js-form-factura-guardar waves-effect waves-p3">
+	            GUARDAR CAMBIOS
+	          </div>
+			  <div class="btn-factura-container" style={{instance.containerWidth.get}}>
+					{{#if instance.hasFactura.get}}
+						<a href={{instance.dict.get "pdfPath"}} target="_blank" class="linkRef">
+							<div id="pdfButton" class="btn-link" >
+						  		PDF
+							</div>
+					  	</a>
+					  	<a href={{instance.dict.get "xmlPath"}} target="_blank" class="linkRef">
+							<div id="xmlButton" class="btn-link" >
+						  	XML
+							</div>
+					  	</a>
+					  	<a href="#" target="_blank">
+							<div id="cancelarButton" class="btn-cancel js-cancelar-button" >
+						  		CANCELAR
+							</div>
+					  	</a>
+					  	{{else}}
+					  	<div id="facturar" class=" btn z-depth-1 facturar-button  js-facturar-button  ">
+						  Facturar
+					  	</div>
+				  	{{/if}}
+			  </div>
+	    </div>
+		</form>
+	{{/let}}
+
+
+</template>
