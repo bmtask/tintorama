@@ -67,6 +67,19 @@
               <label class="inputLabel2" for="rfc">RFC</label>
               <input value="{{ instance.cliente.get 'razonSocial' }}" placeholder="Escribir Razón Social" id="razonSocial" type="text" class="proyecto-input-upperCase inputPlaceholder2">
               <label class="inputLabel2" for="razonSocial">Razón Social</label>
+              <div class="selectContianer">
+                <label class="inputLabel2" for="selectCFDI">Tipo de CFDI</label>
+                <select id="selectCFDI" class="facturaSelect">
+                  {{#if instance.cliente.get 'cfdi'}}
+                  <option value="{{ instance.cliente.get 'cfdi' }}" selected>{{ instance.cliente.get 'cfdi' }}</option>
+                  {{else}}
+                  <option value="" selected>Seleccione un tipo</option>
+                  {{/if}}
+                  <option value="G01">G01</option>
+                  <option value="G02">G02</option>
+                  <option value="G03">G03</option>
+                </select>
+              </div>
             </div>
             <div class="row">
               <div class="input-field col s12">
