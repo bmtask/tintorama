@@ -169,7 +169,7 @@ Meteor.methods({
 				currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
 				Impuestos.Traslados.Impuesto=[002]
 				Impuestos.Traslados.TipoFactor=[Tasa]
-				Impuestos.Traslados.TasaOCuota=[0.160000] 
+				Impuestos.Traslados.TasaOCuota=[0.160000]
 				Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
 
 				`
@@ -231,7 +231,7 @@ Meteor.methods({
 					if(impuestos[impuesto].impuesto=="003"){
 						// totalRetenido=numeral(currentImporte).format('0.00')
 					}
-					
+
 
 					// impuestosString += currentImpuestoString
 				}
@@ -297,7 +297,7 @@ Meteor.methods({
 			`+conceptosString+`
 
 			`+impuestosString;
-			console.log(str);
+			// console.log(str);
 			// Se convierte el String a base64 para enviarlo
 			var strBase = Buffer.from(str).toString('base64');
 
