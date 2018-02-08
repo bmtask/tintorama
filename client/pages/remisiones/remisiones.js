@@ -140,17 +140,6 @@ Template.remisiones.onCreated(function () {
 			}
 			instance.piezasTotales(contadorPiezas)
 		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
-			Meteor.call('checkFacturado', window.localStorage.remisionAbierta, (error, result) => {
-				if (error) {
-					console.log(error)
-				}
-				if (result) {
-					instance.remisionFacturada(true)
-					instance.facturaLinks(result)
-				} else {
-					instance.remisionFacturada(false)
-				}
-			})
 			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
 			instance.idCliente(instance.remisionAbierta().idCliente)
@@ -230,6 +219,18 @@ Template.remisiones.onCreated(function () {
 			// 	return x
 			// })
 
+			//Metodo para verificar que este facturada la remision y en base a eso desplegar los botones para xml,pdf y cancelar.
+			Meteor.call('checkFacturado', instance.idRemision().idRemision, (error, result) => {
+				if (error) {
+					console.log(error)
+				}
+				if (result) {
+					instance.remisionFacturada(true)
+					instance.facturaLinks(result)
+				} else {
+					instance.remisionFacturada(false)
+				}
+			})
 
 			let listaServicios = []
 			for (x of instance.servicioSucursal()) {
