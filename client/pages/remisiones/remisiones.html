@@ -310,32 +310,52 @@
 				</div>
 				<div class="resumen-botones">
 					{{#if instance.idCliente}}
-					{{#if instance.remisionCerrada}}
-					<div class="resumen-botones-cancelar js-cancelar-remision">
-						<i class='material-icons z-depth-1'>delete_forever</i>
-					</div>
-					{{#if instance.remisionPagada}}
-					<div class="resumen-botones-facturar js-facturar-remision z-depth-1">
-						<span>FACTURA</span>
-					</div>
-					{{else}}
-					<div class="resumen-botones-abonar js-abonar-remision z-depth-1">
-						<span>ABONAR</span>
-					</div>
-					{{/if}}
-					<div class="resumen-botones-cerrar js-cerrar-remision z-depth-1">
-						<i class='fa fa-upload'></i>
-					</div>
-					{{else}}
-					<div class="resumen-botones-cancelar js-cancelar-remision">
-						<i class='material-icons z-depth-1'>clear</i>
-					</div>
-					<div class="resumen-botones-aceptar js-terminar-remision">
-						<i class='material-icons z-depth-1'>done</i>
-					</div>
-					{{/if}}
+						{{#if instance.remisionCerrada}}
+							<div class="resumen-botones-cancelar js-cancelar-remision">
+								<i class='material-icons z-depth-1'>delete_forever</i>
+							</div>
+							{{#if instance.remisionPagada}}
+								{{#if instance.remisionFacturada}}
+								<div class="container-mid-buttons">
+									<a href={{instance.facturaLinks.pdf}} target="_blank" class="linkRef">
+										<div id="pdfButton" class="btn-link">PDF</div>
+									</a>
+									<a href={{instance.facturaLinks.xml}} target="_blank" class="linkRef">
+										<div id="xmlButton" class="btn-link">XML</div>
+									</a>
+								</div>
+								{{else}}
+								<div class="resumen-botones-facturar js-facturar-remision z-depth-1">
+									<span>FACTURA</span>
+								</div>
+								{{/if}}
+							{{else}}
+								<div class="resumen-botones-abonar js-abonar-remision z-depth-1">
+									<span>ABONAR</span>
+								</div>
+							{{/if}}
+							<div class="resumen-botones-cerrar js-cerrar-remision z-depth-1">
+								<i class='fa fa-upload'></i>
+							</div>
+						{{else}}
+							<div class="resumen-botones-cancelar js-cancelar-remision">
+								<i class='material-icons z-depth-1'>clear</i>
+							</div>
+							<div class="resumen-botones-aceptar js-terminar-remision">
+								<i class='material-icons z-depth-1'>done</i>
+							</div>
+						{{/if}}
 					{{/if}}
 				</div>
+				{{#if instance.remisionFacturada}}
+					<div class="cancelFactura-btn-container">
+						<a href="#" target="_blank">
+							<div id="cancelarButton" class="btn-cancel js-cancelarFactura-button" >
+								CANCELAR FACTURA
+							</div>
+						</a>
+					</div>
+				{{/if}}
 				{{#if instance.remisionCerrada}}
 				<div class="resumen-botones-ultimos">
 					<div class="btn resumen-boton-imprimir">

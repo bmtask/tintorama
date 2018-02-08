@@ -19,7 +19,9 @@ Meteor.methods({
 		return idFactura;
 	},
 	'updateFactura' (idFactura,doc){
-		Facturas.update(idFactura,doc);
+    check(idFactura, String)
+    check(doc, Object)
+		Collections.Facturas.update(idFactura,doc);
 		return idFactura;
 	},
 	'updatePedido'(docId,doc){
@@ -504,8 +506,9 @@ Meteor.methods({
 			throw new Meteor.Error('La cantidad de la Remision No ha sido Pagado en su Totalidad')
 		}
 	},
-	cancelarFactura(idRemision){
-		let currentRemision = Remisiones.findOne(idRemision);
+	'cancelarFactura'(idRemision){
+    check(idRemision, String)
+		let currentRemision = Collections.Remisiones.findOne(idRemision);
 		// Direccion y configuracion para el request de facturacionmoderna
 		//console.log(currentPedido.archivosFactura.facturaId);
 		var url = facturacionUrl;
@@ -608,8 +611,8 @@ Meteor.methods({
 
 			/// Tenemos que buscar la factura que tenga el id correspondiente a la factura y que tenga su campo de facturado como true. Una vez identificado, cambiar el campo de facturado a false.
 			let facturaId = currentRemision.archivosFactura.facturaId
-			facturaObj = Facturas.find({"facturado":true, "archivosFactura.facturaId":facturaId}).fetch()
-			idDoc = facturaObj[0]._id
+			facturaObj = Collections.Facturas.findOne({"facturado":true, "archivosFactura.facturaId":facturaId})
+			idDoc = facturaObj._id
 			updateDoc = { "$set": { "facturado":false } }
 			Meteor.call('updateFactura',idDoc, updateDoc)
 		}
