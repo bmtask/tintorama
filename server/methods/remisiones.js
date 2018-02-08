@@ -84,4 +84,17 @@ Meteor.methods({
 			default:
 		}
 	},
+	'checkFacturado'(idRemision){
+		check(idRemision, String)
+		let currentFactura = Collections.Remisiones.findOne(idRemision)
+		if (currentFactura.facturado == undefined || currentFactura.facturado == false) {
+			return false
+		} else {
+			let linksFactura = {
+				xml:currentFactura.archivosFactura.xmlPath,
+				pdf:currentFactura.archivosFactura.pdfPath
+			}
+			return linksFactura
+		}
+	}
 });

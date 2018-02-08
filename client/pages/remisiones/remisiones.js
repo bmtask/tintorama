@@ -50,6 +50,8 @@ Template.remisiones.onCreated(function () {
 	instance.remisionAbono = new ReactiveField(0)
 	instance.remisionPagada = new ReactiveField(false)
 	instance.remisionEntregada = new ReactiveField(false)
+	instance.remisionFacturada = new ReactiveField(false)
+	instance.facturaLinks = new ReactiveField()
 	instance.editLock = new ReactiveField(true)
 	instance.cancelarLock = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
@@ -112,6 +114,12 @@ Template.remisiones.onCreated(function () {
 		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (window.localStorage.remisionPendiente&&remisionesSub.ready()) {
+			if (Collections.Remisiones.findOne(window.localSotrage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localSotrage.remisionPendiente).facturado == false) {
+				instance.remisionFacturada(false)
+			} else {
+				instance.remisionFacturada(true)
+
+			}
 			instance.idRemision({idRemision:window.localStorage.remisionPendiente})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionPendiente}))
 			instance.idCliente(instance.remisionAbierta().idCliente)
@@ -132,6 +140,17 @@ Template.remisiones.onCreated(function () {
 			}
 			instance.piezasTotales(contadorPiezas)
 		} else if (window.localStorage.remisionAbierta&&remisionesSub.ready()) {
+			Meteor.call('checkFacturado', window.localStorage.remisionAbierta, (error, result) => {
+				if (error) {
+					console.log(error)
+				}
+				if (result) {
+					instance.remisionFacturada(true)
+					instance.facturaLinks(result)
+				} else {
+					instance.remisionFacturada(false)
+				}
+			})
 			instance.idRemision({idRemision:window.localStorage.remisionAbierta})
 			instance.remisionAbierta(Collections.Remisiones.findOne({_id:window.localStorage.remisionAbierta}))
 			instance.idCliente(instance.remisionAbierta().idCliente)
@@ -1882,7 +1901,24 @@ Template.remisiones.onCreated(function () {
 				const id = {idRemision: instance.idRemision().idRemision}
 				FlowRouter.go("facturarRemision", id)
 			} else {
-				Materialize.toast('Solo se puede facturar esta remisión en la sucursal que se creó', 4000, 'red')
+				Materialize.toast('Solo se puede facturar esta remisión en la sucursal en la que se creó', 4000, 'red')
+			}
+		},
+		// CANCELAR FACTURA
+		'click .js-cancelarFactura-button' (e){
+			e.preventDefault()
+			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
+				Meteor.call('cancelarFactura', instance.idRemision().idRemision, (error, result) => {
+					if (error) {
+						console.log(error)
+						Materialize.toast('Hubo un problema con la cancelación',4000,'proyecto-toast-negative')
+					}
+					if (result) {
+						Materialize.toast('Estatus de la Factura: Cancelada ',4000,'proyecto-toast-positive')
+					}
+				})
+			} else {
+				Materialize.toast('Solo se puede cancelar la factura de esta remisión en la sucursal en la que se creó', 4000, 'red')
 			}
 		},
 		// GUARDAR REMISION (CERRAR)

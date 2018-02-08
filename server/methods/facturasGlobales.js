@@ -255,47 +255,60 @@ Meteor.methods({
 					"cantidad":cantidadFactura,
 					"concepto":conceptosString,
 					"facturado":true,
-          "archivosFactura":{},
-					"archivosFactura.fechaEmision":updateObj.$set.archivosFactura.fechaEmision,
-					"archivosFactura.pdfPath":updateObj.$set.archivosFactura.pdfPath,
-					"archivosFactura.xmlPath":updateObj.$set.archivosFactura.xmlPath,
-					"archivosFactura.facturaId":updateObj.$set.archivosFactura.facturaId
+          "archivosFactura":{
+  					"fechaEmision":updateObj.$set.archivosFactura.fechaEmision,
+            "folioFactura":updateObj.$set.archivosFactura.folioFactura,
+  					"pdfPath":updateObj.$set.archivosFactura.pdfPath,
+  					"xmlPath":updateObj.$set.archivosFactura.xmlPath,
+  					"facturaId":updateObj.$set.archivosFactura.facturaId
+          }
 				}
 
 				//Si encuentra los sig campos, insertarlos en la coleccion de pedidos y de facturas
-				if (facturaInfo.rfc) {
-					objNuevaFactura.rfc = facturaInfo.rfc
-				}
-				if (facturaInfo.nombre) {
-					objNuevaFactura.nombre = facturaInfo.nombre
-				}
-				if (facturaInfo.calle) {
-					objNuevaFactura.calle = facturaInfo.calle
-				}
-				if (facturaInfo.numero) {
-					objNuevaFactura.numeroExterior = facturaInfo.numero
-				}
-				if (facturaInfo.numeroInterior) {
-					objNuevaFactura.numeroInterior = facturaInfo.numeroInterior
-				}
-				if (facturaInfo.colonia) {
-					objNuevaFactura.colonia = facturaInfo.colonia
-				}
-				if (facturaInfo.municipio) {
-					objNuevaFactura.municipio = facturaInfo.municipio
-				}
-				if (facturaInfo.estadoDomicilio) {
-					objNuevaFactura.estadoDomicilio = facturaInfo.estadoDomicilio
-				}
-				if (facturaInfo.pais) {
-					objNuevaFactura.pais = facturaInfo.pais
-				}
-				if (facturaInfo.codigoPostal) {
-					objNuevaFactura.codigoPostal = facturaInfo.codigoPostal
-				}
-				if (facturaInfo.correo) {
-					objNuevaFactura.correo = facturaInfo.correo
-				}
+        if (facturaInfo.rfc) {
+          updateObj.$set.archivosFactura.rfc = facturaInfo.rfc
+  				objNuevaFactura.archivosFactura.rfc = facturaInfo.rfc
+  		  }
+  			if (facturaInfo.nombre) {
+  				updateObj.$set.archivosFactura.nombre = facturaInfo.nombre
+  				objNuevaFactura.archivosFactura.nombre = facturaInfo.nombre
+  			}
+  			if (facturaInfo.calle) {
+  				updateObj.$set.archivosFactura.calle = facturaInfo.calle
+  				objNuevaFactura.archivosFactura.calle = facturaInfo.calle
+  			}
+  			if (facturaInfo.numeroExterior) {
+  				updateObj.$set.archivosFactura.numeroExterior = facturaInfo.numeroExterior
+  				objNuevaFactura.archivosFactura.numeroExterior = facturaInfo.numeroExterior
+  			}
+  			if (facturaInfo.numeroInterior) {
+  				updateObj.$set.archivosFactura.numeroInterior = facturaInfo.numeroInterior
+  				objNuevaFactura.archivosFactura.numeroInterior = facturaInfo.numeroInterior
+  			}
+  			if (facturaInfo.colonia) {
+  				updateObj.$set.archivosFactura.colonia = facturaInfo.colonia
+  				objNuevaFactura.archivosFactura.colonia = facturaInfo.colonia
+  			}
+  			if (facturaInfo.municipio) {
+  				updateObj.$set.archivosFactura.municipio = facturaInfo.municipio
+  				objNuevaFactura.archivosFactura.municipio = facturaInfo.municipio
+  			}
+  			if (facturaInfo.estado) {
+  				updateObj.$set.archivosFactura.estado = facturaInfo.estado
+  				objNuevaFactura.archivosFactura.estado = facturaInfo.estado
+  			}
+  			if (facturaInfo.pais) {
+  				updateObj.$set.archivosFactura.pais = facturaInfo.pais
+  				objNuevaFactura.archivosFactura.pais = facturaInfo.pais
+  			}
+  			if (facturaInfo.codigoPostal) {
+  				updateObj.$set.archivosFactura.codigoPostal = facturaInfo.codigoPostal
+  				objNuevaFactura.archivosFactura.codigoPostal = facturaInfo.codigoPostal
+  			}
+  			if (facturaInfo.correo) {
+  				updateObj.$set.archivosFactura.correo = facturaInfo.correo
+  				objNuevaFactura.archivosFactura.correo = facturaInfo.correo
+  			}
 
 				Meteor.call('createFactura', objNuevaFactura, function(callError, callResult){
 					if (callError) {
@@ -470,7 +483,7 @@ Meteor.methods({
       				ClaveProdServ=01010101
       				Unidad=PIEZA
       				ClaveUnidad=ACT
-      				NoIdentificacion=Factura Global
+      				NoIdentificacion=NA
       				Descripcion=`+stringFoliosFG+`
       				ValorUnitario=`+cantidadFG+`
       				Descuento=0

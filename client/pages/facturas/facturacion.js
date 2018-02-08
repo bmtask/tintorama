@@ -72,8 +72,6 @@ Template.facturacion2.events({
 		// facturaInfo.cfdi = "G01"
 		facturaInfo.cfdi = document.getElementById('selectCFDI').value
 
-    console.log(facturaInfo)
-
 	    for (let campo in facturaInfo) {
 			if (facturaInfo.hasOwnProperty(campo)) {
 				if (facturaInfo[campo] === undefined || facturaInfo[campo] === '' || facturaInfo[campo] === 'undefined') {
