@@ -120,7 +120,7 @@ Meteor.methods({
 			descuento = 0,
 			cantidadFactura = numeral(facturaInfo.cantidad*1.16).format('0.00'),
 			conceptosString = facturaInfo.concepto
-
+      subTotalRemision = (parseFloat(subTotalRemision))
       cantidadFactura = (parseFloat(cantidadFactura))
 
 			let folioFactura = null
@@ -440,6 +440,7 @@ Meteor.methods({
       totalFacturado = +(totalFacturado).toFixed(2)
       totalGlobal = +(totalGlobal).toFixed(2)
       cantidadFG = totalGlobal - totalFacturado	//restamos los totales para formar la factura global
+      cantidadFG = cantidadFG/1.16
 
       console.log(totalFacturado + " Cantidad Facturada de " + sucursal.nombre);
       console.log(totalGlobal + " Cantidad Total de " + sucursal.nombre);
@@ -485,9 +486,9 @@ Meteor.methods({
       				ClaveUnidad=ACT
       				NoIdentificacion=NA
       				Descripcion=`+stringFoliosFG+`
-      				ValorUnitario=`+cantidadFG+`
+      				ValorUnitario=`+numeral(cantidadFG).format('0.0000')+`
       				Descuento=0
-      				Importe=`+cantidadFG+`
+      				Importe=`+numeral(cantidadFG).format('0.0000')+`
 
       				`
       let	claveImpuesto="002",
