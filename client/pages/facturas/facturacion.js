@@ -30,6 +30,7 @@ Template.facturacion2.onCreated(function () {
 				  instance.cliente.set('rfc',cliente.rfc?cliente.rfc:"")
 				  instance.cliente.set('razonSocial',cliente.razonSocial?cliente.razonSocial:"")
 				  instance.cliente.set('mailFactura',cliente.correo?cliente.correo:"")
+          instance.cliente.set('cfdi',cliente.cfdi?cliente.cfdi:"")
 			  }
 		  }
 
@@ -68,7 +69,8 @@ Template.facturacion2.events({
 		facturaInfo.rfc = document.getElementById('rfc').value
 		facturaInfo.nombre = document.getElementById('razonSocial').value
 		facturaInfo.correo = document.getElementById('email').value
-		facturaInfo.cfdi = "G01"
+		// facturaInfo.cfdi = "G01"
+		facturaInfo.cfdi = document.getElementById('selectCFDI').value
 
 	    for (let campo in facturaInfo) {
 			if (facturaInfo.hasOwnProperty(campo)) {

@@ -84,4 +84,5 @@ bmt:healthcheck
 
 #testing
 dispatch:mocha
-dynamic-import@0.2.0
+dynamic-import
+percolate:synced-cron

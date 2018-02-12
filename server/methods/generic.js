@@ -1,5 +1,6 @@
 import { Schemas, Collections } from "/lib/collections/schema"
 import { serverSessions } from "/server/server"
+import { Accounts } from 'meteor/accounts-base'
 
 Meteor.methods({
 	autoFormInsert (doc) {
@@ -152,6 +153,9 @@ Meteor.methods({
 		})
 		indexUsername = userArray.indexOf(doc.$set.username)
 		previousName = Meteor.users.findOne(_id).username;
+		if(doc.$set.password!==""){
+			Accounts.setPassword(_id, doc.$set.password)
+		}
 		if (doc.$set.username == previousName) {
 			//no hay probelma con hacer update
 			check(_id, String)

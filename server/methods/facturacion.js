@@ -19,7 +19,9 @@ Meteor.methods({
 		return idFactura;
 	},
 	'updateFactura' (idFactura,doc){
-		Facturas.update(idFactura,doc);
+    check(idFactura, String)
+    check(doc, Object)
+		Collections.Facturas.update(idFactura,doc);
 		return idFactura;
 	},
 	'updatePedido'(docId,doc){
@@ -169,7 +171,7 @@ Meteor.methods({
 				currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
 				Impuestos.Traslados.Impuesto=[002]
 				Impuestos.Traslados.TipoFactor=[Tasa]
-				Impuestos.Traslados.TasaOCuota=[0.160000] 
+				Impuestos.Traslados.TasaOCuota=[0.160000]
 				Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
 
 				`
@@ -231,7 +233,7 @@ Meteor.methods({
 					if(impuestos[impuesto].impuesto=="003"){
 						// totalRetenido=numeral(currentImporte).format('0.00')
 					}
-					
+
 
 					// impuestosString += currentImpuestoString
 				}
@@ -297,7 +299,7 @@ Meteor.methods({
 			`+conceptosString+`
 
 			`+impuestosString;
-			console.log(str);
+			// console.log(str);
 			// Se convierte el String a base64 para enviarlo
 			var strBase = Buffer.from(str).toString('base64');
 
@@ -504,8 +506,9 @@ Meteor.methods({
 			throw new Meteor.Error('La cantidad de la Remision No ha sido Pagado en su Totalidad')
 		}
 	},
-	cancelarFactura(idRemision){
-		let currentRemision = Remisiones.findOne(idRemision);
+	'cancelarFactura'(idRemision){
+    check(idRemision, String)
+		let currentRemision = Collections.Remisiones.findOne(idRemision);
 		// Direccion y configuracion para el request de facturacionmoderna
 		//console.log(currentPedido.archivosFactura.facturaId);
 		var url = facturacionUrl;
@@ -608,8 +611,8 @@ Meteor.methods({
 
 			/// Tenemos que buscar la factura que tenga el id correspondiente a la factura y que tenga su campo de facturado como true. Una vez identificado, cambiar el campo de facturado a false.
 			let facturaId = currentRemision.archivosFactura.facturaId
-			facturaObj = Facturas.find({"facturado":true, "archivosFactura.facturaId":facturaId}).fetch()
-			idDoc = facturaObj[0]._id
+			facturaObj = Collections.Facturas.findOne({"facturado":true, "archivosFactura.facturaId":facturaId})
+			idDoc = facturaObj._id
 			updateDoc = { "$set": { "facturado":false } }
 			Meteor.call('updateFactura',idDoc, updateDoc)
 		}
