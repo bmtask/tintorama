@@ -4,32 +4,32 @@
 # 'meteor add' and 'meteor remove' will edit this file for you,
 # but you can also edit it by hand.
 
-meteor-base@1.1.0             # Packages every Meteor app needs to have
-mobile-experience@1.0.4       # Packages for a great mobile UX
-mongo@1.1.18                   # The database Meteor supports right now
+meteor-base@1.2.0             # Packages every Meteor app needs to have
+mobile-experience@1.0.5       # Packages for a great mobile UX
+mongo@1.3.0                   # The database Meteor supports right now
 reactive-var@1.0.11            # Reactive variable for tracker
 jquery@1.11.10                  # Helpful client-side library
 tracker@1.1.3                 # Meteor's client-side reactive programming library
 
-standard-minifier-css@1.3.4   # CSS minifier run for production mode
-standard-minifier-js@2.1.0    # JS minifier run for production mode
+standard-minifier-css@1.3.5   # CSS minifier run for production mode
+standard-minifier-js@2.2.0    # JS minifier run for production mode
 es5-shim@4.6.15                # ECMAScript 5 compatibility for older browsers.
-ecmascript@0.8.0              # Enable ECMAScript2015+ syntax in app code
+ecmascript@0.9.0              # Enable ECMAScript2015+ syntax in app code
 
 # insecure@1.0.7                # Allow all DB writes from clients (for prototyping)
 service-configuration@1.0.11
-accounts-password@1.3.6
+accounts-password@1.5.0
 kadira:flow-router
-reactive-dict@1.1.9
+reactive-dict@1.2.0
 meteorhacks:picker
 check@1.2.5
 random@1.0.10
-accounts-base@1.3.0
-http@1.2.12
-email@1.2.1
-ejson@1.0.13
+accounts-base@1.4.0
+http@1.3.0
+email@1.2.3
+ejson@1.1.0
 matb33:collection-hooks
-less@2.7.9
+less@2.7.11
 kadira:blaze-layout
 # meteorhacks:fast-render
 aldeed:simple-schema
@@ -49,7 +49,7 @@ ongoworks:spiderable
 percolate:momentum
 # momentjs:moment
 barbatus:stars-rating
-shell-server@0.2.3
+shell-server@0.3.0
 meteorhacks:aggregate
 jcbernack:reactive-aggregate
 fortawesome:fontawesome
@@ -83,5 +83,5 @@ bmt:reactive-aggregate
 
 #testing
 dispatch:mocha
-dynamic-import
+dynamic-import@0.2.0
 percolate:synced-cron
