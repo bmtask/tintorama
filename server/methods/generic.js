@@ -59,11 +59,23 @@ Meteor.methods({
 			return _id
 		}
 	},
-	setImage (collection, _id, imagen) {
-		check(collection, String)
-		check(_id, String)
-		check(imagen, Object)
-		return Collections[collection].update({ _id }, { $set: { imagen } })
+	setImage (collection, _id, imagen, key) {
+        check(collection, String)
+        check(_id, String)
+        check(imagen, Object)
+        check(key, String)
+        return Collections[collection].update({ _id }, { $set: { [key]: imagen } })
+  },
+	setFile (collection, _id, file, key) {
+			check(collection, String)
+			check(_id, String)
+			check(file, Object)
+			check(key, String)
+			const obj = {
+					$set: {}
+			}
+			obj.$set[key] = file
+			return Collections[collection].update({ _id }, obj)
 	},
 	simpleData (collection, query, projection) {
 		check(collection, String)

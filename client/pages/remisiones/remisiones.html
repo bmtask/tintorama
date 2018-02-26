@@ -347,7 +347,8 @@
 						{{/if}}
 					{{/if}}
 				</div>
-				{{#if instance.remisionFacturada}}
+				{{#if instance.remisionPagada}}
+					{{#if instance.remisionFacturada}}
 					<div class="cancelFactura-btn-container">
 						<a href="#" target="_blank">
 							<div id="cancelarButton" class="btn-cancel js-cancelarFactura-button" >
@@ -355,6 +356,7 @@
 							</div>
 						</a>
 					</div>
+					{{/if}}
 				{{/if}}
 				{{#if instance.remisionCerrada}}
 				<div class="resumen-botones-ultimos">

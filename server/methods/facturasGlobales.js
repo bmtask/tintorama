@@ -148,7 +148,7 @@ Meteor.methods({
 			TipoDeComprobante=I
 			MetodoPago=`+condicionesDePago2+`
 			FormaPago=`+conceptoPago.clabe+`
-			LugarExpedicion=`+datosFacturacion.codigoPostal+`
+			LugarExpedicion=`+sucursal.codigoPostal+`
 
 			[DatosAdicionales]
       tipoDocumento=Factura
@@ -157,8 +157,8 @@ Meteor.methods({
 			observaciones=
 
 			[Emisor]
-			Rfc=`+facturacion.emisorRFC+`
-      Nombre=`+datosFacturacion.nombre+`
+			Rfc=`+sucursal.rfc+`
+			Nombre=`+sucursal.razonSocial+`
 			RegimenFiscal=601
 
 			[Receptor]

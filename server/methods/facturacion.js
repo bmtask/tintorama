@@ -19,8 +19,8 @@ Meteor.methods({
 		return idFactura;
 	},
 	'updateFactura' (idFactura,doc){
-    check(idFactura, String)
-    check(doc, Object)
+    	check(idFactura, String)
+    	check(doc, Object)
 		Collections.Facturas.update(idFactura,doc);
 		return idFactura;
 	},
@@ -55,7 +55,12 @@ Meteor.methods({
 			totalProductos = remision.total,
 			idSucursal = remision.idSucursal
 			sucursal = Collections.Sucursales.findOne(idSucursal)
-			serie = sucursal.siglas
+			serie = sucursal.siglas,
+			sucursalInfo = false
+
+		if(sucursal.rfc&&sucursal.codigoPostal&&sucursal.razonSocial){
+			sucursalInfo = true
+		}
 
 		let condicionesDePago='Contado',
 			condicionesDePago2='PUE',
@@ -74,440 +79,443 @@ Meteor.methods({
 		// Se revisa que el pedido no este facturado y este completamente pagado para poder facturarlo; en caso de ser admin solo se revisa que tenga ese
 		// rol y que el pedido no este facturado; Sino cumple con estas condiciones se truena el metodo
 		if((totalProductos === totalPagos && !remision.facturado) || (Meteor.user().roles.indexOf("admin")!=-1 && !remision.facturado)){
-			// Se obtiene toda la informacion del pedido Actual para realizar obtener los conceptos requeridos al facturar
-			// y construir el string requerido a enviar como request
-			let currentRemision = Collections.Remisiones.findOne(idRemision),
-			prendasRemision = Collections.PrendasRemision.find({idRemision}).fetch(),
-			numeral = Npm.require('numeral')
-			subTotalRemision = 0,
-			// descuento = 0,
-			totalRemision = 0,
-			impuestos = { 'IVA': {tasa: '16.00', importe: 0, impuesto: "002"} },
-			conceptosString = ``,
-			supuestoTotal = 0,
-			prodCont=1,
-			totalImpuesto=0
-			// Se barre atravez de los ProductoExistencias de nuestro pedido para obtener subtotales, impuestos ,totales y cantidades
-			// A la par que se obtiene la informacion vamos construyendo el string de conceptos por producto
-			for (let producto of prendasRemision) {
-				let currentProducto = Collections.Prendas.findOne(producto.idPrenda),
-				subtotalProducto = (producto.importe)/1.16,
-				// totalProducto =  +((producto.importe).toFixed(2)),
-				totalProducto =  +(producto.importe),
-				subtotalDescuento = subtotalProducto
-				impuestos['IVA'].importe += +(totalProducto - subtotalProducto)
-				if(producto.descuento){
-					subtotalDescuento = subtotalProducto - (producto.descuento/1.16)
-				}
+			if(sucursalInfo){
+				// Se obtiene toda la informacion del pedido Actual para realizar obtener los conceptos requeridos al facturar
+				// y construir el string requerido a enviar como request
+				let currentRemision = Collections.Remisiones.findOne(idRemision),
+				prendasRemision = Collections.PrendasRemision.find({idRemision}).fetch(),
+				numeral = Npm.require('numeral')
+				subTotalRemision = 0,
+				// descuento = 0,
+				totalRemision = 0,
+				impuestos = { 'IVA': {tasa: '16.00', importe: 0, impuesto: "002"} },
+				conceptosString = ``,
+				supuestoTotal = 0,
+				prodCont=1,
+				totalImpuesto=0
+				// Se barre atravez de los ProductoExistencias de nuestro pedido para obtener subtotales, impuestos ,totales y cantidades
+				// A la par que se obtiene la informacion vamos construyendo el string de conceptos por producto
+				for (let producto of prendasRemision) {
+					let currentProducto = Collections.Prendas.findOne(producto.idPrenda),
+					subtotalProducto = (producto.importe)/1.16,
+					// totalProducto =  +((producto.importe).toFixed(2)),
+					totalProducto =  +(producto.importe),
+					subtotalDescuento = subtotalProducto
+					impuestos['IVA'].importe += +(totalProducto - subtotalProducto)
+					if(producto.descuento){
+						subtotalDescuento = subtotalProducto - (producto.descuento/1.16)
+					}
 
-				// if (currentRemision.descuento) {
-				// 	descuento += +((producto.descuento).toFixed(2))
-				// }
+					// if (currentRemision.descuento) {
+					// 	descuento += +((producto.descuento).toFixed(2))
+					// }
 
-				// currentConceptoString = `[Concepto]
-				// cantidad|`+producto.cantidad+`
-				// unidad|PIEZA
-				// noIdentificacion|`+currentProducto.clave+`
-				// descripcion|`+currentProducto.nombre+`
-				// valorUnitario|`+numeral((producto.importe/producto.cantidad)/1.16).format('0.00')+`
-				// descuento|`+numeral(producto.descuento).format('0.00')+`
-				// importe|`+numeral(subtotalProducto).format('0.00')+`
-
-				// `
-				currentConceptoString = `[Concepto#`+prodCont+`]
-				Cantidad=`+producto.cantidad+`
-				ClaveProdServ=91111503
-				Unidad=PIEZA
-				ClaveUnidad=H87
-				NoIdentificacion=`+currentProducto.clave+`
-				Descripcion=`+currentProducto.nombre+`
-				ValorUnitario=`+numeral((producto.importe/producto.cantidad)/1.16).format('0.0000')+`
-				Descuento=`+numeral(producto.descuento).format('0.0000')+`
-				Importe=`+numeral(subtotalProducto).format('0.0000')+`
-
-				`
-				currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
-				Impuestos.Traslados.Impuesto=[002]
-				Impuestos.Traslados.TipoFactor=[Tasa]
-				Impuestos.Traslados.TasaOCuota=[0.160000]
-				Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
-
-				`
-
-				// subTotalRemision += +((subtotalProducto).toFixed(2))
-				// totalRemision += +((totalProducto).toFixed(2))
-				subTotalRemision += +(subtotalProducto)
-				totalRemision += +(totalProducto)
-				conceptosString += currentConceptoString
-				prodCont++
-			}
-			if (remision.descuento!=0) {
-				totalRemision -= remision.descuento
-				impuestos['IVA'].importe -= ((remision.descuento/1.16)*.16)
-			}
-			if (remision.cargo!=0) {
-				// currentConceptoString = `[Concepto]
-				// cantidad|`+1+`
-				// unidad|PIEZA
-				// noIdentificacion|`+"CE"+`
-				// descripcion|`+"Cargo Extra"+`
-				// valorUnitario|`+numeral(remision.cargo / 1.16).format('0.00')+`
-				// descuento|`+0+`
-				// importe|`+numeral(remision.cargo / 1.16).format('0.00')+`
-
-				// `
-				currentConceptoString = `[Concepto#`+prodCont+`]
-				Cantidad=1
-				ClaveProdServ=91111503
-				Unidad=PIEZA
-				ClaveUnidad=H87
-				NoIdentificacion=CE
-				Descripcion=Cargo Extra
-				ValorUnitario=`+numeral(remision.cargo / 1.16).format('0.0000')+`
-				Descuento=0
-				Importe=`+numeral(remision.cargo / 1.16).format('0.0000')+`
-
-				`
-				currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
-				Impuestos.Traslados.Impuesto=[002]
-				Impuestos.Traslados.TipoFactor=[Tasa]
-				Impuestos.Traslados.TasaOCuota=[0.160000]
-				Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
-
-				`
-				conceptosString += currentConceptoString
-				subTotalRemision += remision.cargo/1.16
-				totalRemision += +remision.cargo
-				impuestos['IVA'].importe += ((remision.cargo/1.16)*.16)
-			}
-			subTotalRemision = +((subTotalRemision).toFixed(2))
-			totalRemision = +((totalRemision).toFixed(2))
-			// subTotalRemision = toFixed(subTotalRemision,2)
-			// totalRemision = toFixed(totalRemision,2)
-			let totaldescuento = toFixed(remision.descuento/1.16,2)
-			// console.log(subTotalPedido);
-			// Bloque para construir el string de impuestos
-			// Se barre a travez del objeto construido y se divide por tipo de impuesto que se tiene
-			let impuestosString = ``,
-				totalTrasladado=0,
-				totalRetenido=0,
-				impuestoTrasladado=``,
-				tasaTrasladado=``,
-				importeTrasladado=``,
-				tipoFactorTrasladado=``
-			for (let impuesto in impuestos) {
-				if (impuestos.hasOwnProperty(impuesto)) {
-					// let currentImporte = impuestos[impuesto].importe,
-					// currentTasa = impuestos[impuesto].tasa,
-					// currentImpuestoString = `[ImpuestoTrasladado]
-					// impuesto|`+impuesto+`
-					// importe|`+numeral(currentImporte).format('0.00')+`
-					// tasa|`+currentTasa+`
+					// currentConceptoString = `[Concepto]
+					// cantidad|`+producto.cantidad+`
+					// unidad|PIEZA
+					// noIdentificacion|`+currentProducto.clave+`
+					// descripcion|`+currentProducto.nombre+`
+					// valorUnitario|`+numeral((producto.importe/producto.cantidad)/1.16).format('0.00')+`
+					// descuento|`+numeral(producto.descuento).format('0.00')+`
+					// importe|`+numeral(subtotalProducto).format('0.00')+`
 
 					// `
-					let currentImporte = impuestos[impuesto].importe,
-					currentTasa = impuestos[impuesto].tasa
+					currentConceptoString = `[Concepto#`+prodCont+`]
+					Cantidad=`+producto.cantidad+`
+					ClaveProdServ=91111503
+					Unidad=PIEZA
+					ClaveUnidad=H87
+					NoIdentificacion=`+currentProducto.clave+`
+					Descripcion=`+currentProducto.nombre+`
+					ValorUnitario=`+numeral((producto.importe/producto.cantidad)/1.16).format('0.0000')+`
+					Descuento=`+numeral(producto.descuento).format('0.0000')+`
+					Importe=`+numeral(subtotalProducto).format('0.0000')+`
 
-					// totalTrasladado+=impuestos[impuesto].importe
-					totalTrasladado = numeral(totalTrasladado).add(impuestos[impuesto].importe).format('0.00')
-					if(impuestoTrasladado!==''){
-						impuestoTrasladado+=','+impuestos[impuesto].impuesto
-						tipoFactorTrasladado+=','+'Tasa'
-					}else{
-						impuestoTrasladado+=impuestos[impuesto].impuesto
-						tipoFactorTrasladado+='Tasa'
-					}
-					if(tasaTrasladado!==''){
-						tasaTrasladado+=','+numeral(currentTasa/100).format('0.000000')
-					}else{
-						tasaTrasladado+=numeral(currentTasa/100).format('0.000000')
-					}
-					if(importeTrasladado!==''){
-						importeTrasladado+=','+numeral(currentImporte).format('0.00')
-						// importeTrasladado+=','+toFixed(currentImporte,2)
-					}else{
-						importeTrasladado+=numeral(currentImporte).format('0.00')
-						// importeTrasladado+=toFixed(currentImporte,2)
-					}
+					`
+					currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
+					Impuestos.Traslados.Impuesto=[002]
+					Impuestos.Traslados.TipoFactor=[Tasa]
+					Impuestos.Traslados.TasaOCuota=[0.160000]
+					Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
 
-					if(impuestos[impuesto].impuesto=="003"){
-						// totalRetenido=numeral(currentImporte).format('0.00')
-					}
+					`
 
-
-					// impuestosString += currentImpuestoString
+					// subTotalRemision += +((subtotalProducto).toFixed(2))
+					// totalRemision += +((totalProducto).toFixed(2))
+					subTotalRemision += +(subtotalProducto)
+					totalRemision += +(totalProducto)
+					conceptosString += currentConceptoString
+					prodCont++
 				}
-			}
-			let currentImpuestoString = ``
-			currentImpuestoString += `[Traslados]
-			TotalImpuestosTrasladados=`+toFixed(totalTrasladado,2)+`
-			Impuesto=[`+impuestoTrasladado+`]
-			TipoFactor=[`+tipoFactorTrasladado+`]
-			TasaOCuota=[`+tasaTrasladado+`]
-			Importe=[`+importeTrasladado+`]
+				if (remision.descuento!=0) {
+					totalRemision -= remision.descuento
+					impuestos['IVA'].importe -= ((remision.descuento/1.16)*.16)
+				}
+				if (remision.cargo!=0) {
+					// currentConceptoString = `[Concepto]
+					// cantidad|`+1+`
+					// unidad|PIEZA
+					// noIdentificacion|`+"CE"+`
+					// descripcion|`+"Cargo Extra"+`
+					// valorUnitario|`+numeral(remision.cargo / 1.16).format('0.00')+`
+					// descuento|`+0+`
+					// importe|`+numeral(remision.cargo / 1.16).format('0.00')+`
 
-			`
-			impuestosString += currentImpuestoString
+					// `
+					currentConceptoString = `[Concepto#`+prodCont+`]
+					Cantidad=1
+					ClaveProdServ=91111503
+					Unidad=PIEZA
+					ClaveUnidad=H87
+					NoIdentificacion=CE
+					Descripcion=Cargo Extra
+					ValorUnitario=`+numeral(remision.cargo / 1.16).format('0.0000')+`
+					Descuento=0
+					Importe=`+numeral(remision.cargo / 1.16).format('0.0000')+`
 
-			/////////
-			let folioFactura = null
-			if(typeof sucursal.contFacturasEmitidas === 'undefined'){
-					folioFactura=1;
-			}else{
-				if(isNaN(sucursal.contFacturasEmitidas)){
-					folioFactura=1;
+					`
+					currentConceptoString+=`Impuestos.Traslados.Base=[`+numeral(subtotalDescuento).format('0.0000')+`]
+					Impuestos.Traslados.Impuesto=[002]
+					Impuestos.Traslados.TipoFactor=[Tasa]
+					Impuestos.Traslados.TasaOCuota=[0.160000]
+					Impuestos.Traslados.Importe=[`+numeral(subtotalDescuento*0.16).format('0.0000')+`]
+
+					`
+					conceptosString += currentConceptoString
+					subTotalRemision += remision.cargo/1.16
+					totalRemision += +remision.cargo
+					impuestos['IVA'].importe += ((remision.cargo/1.16)*.16)
+				}
+				subTotalRemision = +((subTotalRemision).toFixed(2))
+				totalRemision = +((totalRemision).toFixed(2))
+				// subTotalRemision = toFixed(subTotalRemision,2)
+				// totalRemision = toFixed(totalRemision,2)
+				let totaldescuento = toFixed(remision.descuento/1.16,2)
+				// console.log(subTotalPedido);
+				// Bloque para construir el string de impuestos
+				// Se barre a travez del objeto construido y se divide por tipo de impuesto que se tiene
+				let impuestosString = ``,
+					totalTrasladado=0,
+					totalRetenido=0,
+					impuestoTrasladado=``,
+					tasaTrasladado=``,
+					importeTrasladado=``,
+					tipoFactorTrasladado=``
+				for (let impuesto in impuestos) {
+					if (impuestos.hasOwnProperty(impuesto)) {
+						// let currentImporte = impuestos[impuesto].importe,
+						// currentTasa = impuestos[impuesto].tasa,
+						// currentImpuestoString = `[ImpuestoTrasladado]
+						// impuesto|`+impuesto+`
+						// importe|`+numeral(currentImporte).format('0.00')+`
+						// tasa|`+currentTasa+`
+
+						// `
+						let currentImporte = impuestos[impuesto].importe,
+						currentTasa = impuestos[impuesto].tasa
+
+						// totalTrasladado+=impuestos[impuesto].importe
+						totalTrasladado = numeral(totalTrasladado).add(impuestos[impuesto].importe).format('0.00')
+						if(impuestoTrasladado!==''){
+							impuestoTrasladado+=','+impuestos[impuesto].impuesto
+							tipoFactorTrasladado+=','+'Tasa'
+						}else{
+							impuestoTrasladado+=impuestos[impuesto].impuesto
+							tipoFactorTrasladado+='Tasa'
+						}
+						if(tasaTrasladado!==''){
+							tasaTrasladado+=','+numeral(currentTasa/100).format('0.000000')
+						}else{
+							tasaTrasladado+=numeral(currentTasa/100).format('0.000000')
+						}
+						if(importeTrasladado!==''){
+							importeTrasladado+=','+numeral(currentImporte).format('0.00')
+							// importeTrasladado+=','+toFixed(currentImporte,2)
+						}else{
+							importeTrasladado+=numeral(currentImporte).format('0.00')
+							// importeTrasladado+=toFixed(currentImporte,2)
+						}
+
+						if(impuestos[impuesto].impuesto=="003"){
+							// totalRetenido=numeral(currentImporte).format('0.00')
+						}
+
+
+						// impuestosString += currentImpuestoString
+					}
+				}
+				let currentImpuestoString = ``
+				currentImpuestoString += `[Traslados]
+				TotalImpuestosTrasladados=`+toFixed(totalTrasladado,2)+`
+				Impuesto=[`+impuestoTrasladado+`]
+				TipoFactor=[`+tipoFactorTrasladado+`]
+				TasaOCuota=[`+tasaTrasladado+`]
+				Importe=[`+importeTrasladado+`]
+
+				`
+				impuestosString += currentImpuestoString
+
+				/////////
+				let folioFactura = null
+				if(typeof sucursal.contFacturasEmitidas === 'undefined'){
+						folioFactura=1;
 				}else{
-					folioFactura = sucursal.contFacturasEmitidas + 1
-				}
-			}
-			////////
-
-			//String de layout a timbrar incluyendo la informacion del pedido y los strings contruidos
-			var str = `[ComprobanteFiscalDigital]
-			Version=3.3
-			Serie=`+serie+`
-			Folio=`+folioFactura+`
-			Fecha=asignarFecha
-			NoCertificado=
-			CondicionesDePago=`+condicionesDePago+`
-			SubTotal=`+subTotalRemision+`
-			Descuento=`+totaldescuento+`
-			Moneda=MXN
-			Total=`+totalRemision+`
-			TipoDeComprobante=I
-			MetodoPago=`+condicionesDePago2+`
-			FormaPago=`+clavePago+`
-			LugarExpedicion=66220
-
-			[DatosAdicionales]
-			tipoDocumento=Factura
-			plantillaPDF=clasic
-			logotipo= `+datosFacturacion.logotipo+`
-			observaciones=Folio: `+remision.folio+`
-
-			[Emisor]
-			Rfc=`+facturacion.emisorRFC+`
-			Nombre=`+datosFacturacion.nombre+`
-			RegimenFiscal=601
-
-			[Receptor]
-			Rfc=`+facturaInfo.rfc+`
-			Nombre=`+facturaInfo.nombre+`
-			UsoCFDI=`+facturaInfo.cfdi+`
-
-
-			`+conceptosString+`
-
-			`+impuestosString;
-			// console.log(str);
-			// Se convierte el String a base64 para enviarlo
-			var strBase = Buffer.from(str).toString('base64');
-
-			// Direccion y configuracion para el request de facturacionmoderna
-			var url = facturacionUrl;
-			let request = _.extend({
-				//informacion del layout a timprar codificado en base64
-				text2CFDI: new Buffer(str).toString('base64'),
-				//text2CFDI: str2,
-				//configuracion fija
-				generarCBB: true,
-				generarTXT: true,
-				generarPDF: true,
-			},facturacion);
-			var args = {
-				request : request
-			};
-			// Se usan modulos npm soap y putter
-			// Soap es para poder realizar request a servicios externos a travez de metodos pre contruidos
-			// Putter nos sirve para subir los archivos que regresa nuestro request de facturacionmoderna a s3 y convertirlos de base64
-			// a xml o pdf en el proceso
-			// Future junto con el metodo de metoer de wrapAsync nos ayudan a hacer una funcion o metodo syncrono para asi obligar a la rutina que
-			// se esta corriendo a esperar el valor o resultado de dicho metodo
-			let soap = Npm.require('soap'),
-			futFactura = new Future(),
-			Putter = Npm.require('base64-string-s3'),
-			options = { key: 'AKIAIT25ZQ6KB6YCIYXA',secret: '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',bucket: 'divinata'},
-			putterXML = new Putter(options),
-			putterPDF = new Putter(options)
-			facturaCreateClient = Meteor.wrapAsync(soap.createClient)
-			facturaCreateClient(url, function(err, client) {
-				client.Timbrado_ManagerService.Timbrado_ManagerPort.requestTimbrarCFDI(args, function(err, result) {
-					if (err) {
-						// console.log(err)
-						futFactura.return({
-							success:0,
-							error:err
-						})
-					}
-					else {
-						//sacar UUID
-						let xml = result.return.xml.$value;
-						let doc = new DOMParser().parseFromString(atob(xml));
-						let UUID=doc.documentElement.getElementsByTagName("tfd:TimbreFiscalDigital")[0].getAttribute("UUID");
-
-						putterXML.put(result.return.xml.$value,idRemision+'/'+UUID+'/factura.xml','text/xml','public-read')
-						putterPDF.put(result.return.pdf.$value,idRemision+'/'+UUID+'/factura.pdf','application/pdf','public-read')
-						futFactura.return({
-							success:1,
-							UUID:UUID,
-							pdf:result.return.pdf.$value,
-							xml:result.return.xml.$value
-						})
+					if(isNaN(sucursal.contFacturasEmitidas)){
+						folioFactura=1;
+					}else{
+						folioFactura = sucursal.contFacturasEmitidas + 1
 					}
 				}
-			)
-		})
-		// Por ultimo se hace el cambio en el pedido de que ya se hizo la factura y se guarda el url en donde estan
-		// el pdf y xml
-		let facturaResponse = futFactura.wait(),
-		updateObj = {}
-		updateObjSucursal = {}
-		today = new Date()
-		if (facturaResponse.success) {
-			updateObj.$set = {}
-			updateObj.$set.facturado = true
-			updateObj.$set.archivosFactura = {}
-			updateObj.$set.archivosFactura.fechaEmision = today
-			// updateObj.$set.archivosFactura.folioFactura = serie + folioFactura
-			updateObj.$set.archivosFactura.folioFactura = remision.folio
-			updateObj.$set.archivosFactura.pdfPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.pdf'
-			updateObj.$set.archivosFactura.xmlPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.xml'
-			updateObj.$set.archivosFactura.facturaId = facturaResponse.UUID;
+				////////
 
-			//objeto a insertar a la coleccion de Facturas
-			let objNuevaFactura = {
-				"folio":remision.folio,
-				"fechaEntrega":remision.fechaEntrega,
-				"idCliente":remision.idCliente,
-				"idSucursal":remision.idSucursal,
-				"estado":remision.estado,
-				"cantidad":totalRemision,
-				"concepto":conceptosString,
-				"facturado":true,
-				"archivosFactura":{
-				  "fechaEmision":updateObj.$set.archivosFactura.fechaEmision,
-				  "folioFactura":updateObj.$set.archivosFactura.folioFactura,
-				  "pdfPath":updateObj.$set.archivosFactura.pdfPath,
-				  "xmlPath":updateObj.$set.archivosFactura.xmlPath,
-				  "facturaId":updateObj.$set.archivosFactura.facturaId
-				}
-			}
+				//String de layout a timbrar incluyendo la informacion del pedido y los strings contruidos
+				var str = `[ComprobanteFiscalDigital]
+				Version=3.3
+				Serie=`+serie+`
+				Folio=`+folioFactura+`
+				Fecha=asignarFecha
+				NoCertificado=
+				CondicionesDePago=`+condicionesDePago+`
+				SubTotal=`+subTotalRemision+`
+				Descuento=`+totaldescuento+`
+				Moneda=MXN
+				Total=`+totalRemision+`
+				TipoDeComprobante=I
+				MetodoPago=`+condicionesDePago2+`
+				FormaPago=`+clavePago+`
+				LugarExpedicion=`+sucursal.codigoPostal+`
 
-			//Si encuentra los sig campos, insertarlos en la coleccion de pedidos y de facturas
-			if (facturaInfo.rfc) {
-				updateObj.$set.archivosFactura.rfc = facturaInfo.rfc
-				objNuevaFactura.archivosFactura.rfc = facturaInfo.rfc
-			}
-			if (facturaInfo.nombre) {
-				updateObj.$set.archivosFactura.nombre = facturaInfo.nombre
-				objNuevaFactura.archivosFactura.nombre = facturaInfo.nombre
-			}
-			if (facturaInfo.calle) {
-				updateObj.$set.archivosFactura.calle = facturaInfo.calle
-				objNuevaFactura.archivosFactura.calle = facturaInfo.calle
-			}
-			if (facturaInfo.numeroExterior) {
-				updateObj.$set.archivosFactura.numeroExterior = facturaInfo.numeroExterior
-				objNuevaFactura.archivosFactura.numeroExterior = facturaInfo.numeroExterior
-			}
-			if (facturaInfo.numeroInterior) {
-				updateObj.$set.archivosFactura.numeroInterior = facturaInfo.numeroInterior
-				objNuevaFactura.archivosFactura.numeroInterior = facturaInfo.numeroInterior
-			}
-			if (facturaInfo.colonia) {
-				updateObj.$set.archivosFactura.colonia = facturaInfo.colonia
-				objNuevaFactura.archivosFactura.colonia = facturaInfo.colonia
-			}
-			if (facturaInfo.municipio) {
-				updateObj.$set.archivosFactura.municipio = facturaInfo.municipio
-				objNuevaFactura.archivosFactura.municipio = facturaInfo.municipio
-			}
-			if (facturaInfo.estado) {
-				updateObj.$set.archivosFactura.estado = facturaInfo.estado
-				objNuevaFactura.archivosFactura.estado = facturaInfo.estado
-			}
-			if (facturaInfo.pais) {
-				updateObj.$set.archivosFactura.pais = facturaInfo.pais
-				objNuevaFactura.archivosFactura.pais = facturaInfo.pais
-			}
-			if (facturaInfo.codigoPostal) {
-				updateObj.$set.archivosFactura.codigoPostal = facturaInfo.codigoPostal
-				objNuevaFactura.archivosFactura.codigoPostal = facturaInfo.codigoPostal
-			}
-			if (facturaInfo.correo) {
-				updateObj.$set.archivosFactura.correo = facturaInfo.correo
-				objNuevaFactura.archivosFactura.correo = facturaInfo.correo
-			}
+				[DatosAdicionales]
+				tipoDocumento=Factura
+				plantillaPDF=clasic
+				logotipo= `+datosFacturacion.logotipo+`
+				observaciones=Folio: `+remision.folio+`
 
-			Meteor.call('createFactura', objNuevaFactura, function(callError, callResult){
-				if (callError) {
-					console.log(callError)
-				}
-			})
+				[Emisor]
+				Rfc=`+sucursal.rfc+`
+				Nombre=`+sucursal.razonSocial+`
+				RegimenFiscal=601
 
-			Meteor.call('updatePedido',idRemision,updateObj)
-			if(facturaInfo.correo){
-				//enviar factura por correo
-				try{
-					Meteor.call('sendEmail',{
-						to: facturaInfo.correo,
-						from: "contacto@ladivinata.mx",
-						subject: "Factura Generada",
-						text: "Buenas tardes, se le envía la factura solicitada",
-						attachments:[
-							// {   // use URL as an attachment
-							// 	filename: 'factura.pdf',
-							// 	content: facturaResponse.pdf,
-							// 	encoding: 'base64'
-							// },
-							// {   // use URL as an attachment
-							// 	filename: 'factura.xml',
-							// 	content: facturaResponse.xml,
-							// 	encoding: 'base64'
-							// },
-							{
-								fileName: 'factura.pdf',
-								filePath: updateObj.$set.archivosFactura.pdfPath
-							},
-							{
-								fileName: 'factura.xml',
-								filePath: updateObj.$set.archivosFactura.xmlPath
-							}
-						]
+				[Receptor]
+				Rfc=`+facturaInfo.rfc+`
+				Nombre=`+facturaInfo.nombre+`
+				UsoCFDI=`+facturaInfo.cfdi+`
+
+
+				`+conceptosString+`
+
+				`+impuestosString;
+				// console.log(str);
+				// Se convierte el String a base64 para enviarlo
+				var strBase = Buffer.from(str).toString('base64');
+
+				// Direccion y configuracion para el request de facturacionmoderna
+				var url = facturacionUrl;
+				let request = _.extend({
+					//informacion del layout a timprar codificado en base64
+					text2CFDI: new Buffer(str).toString('base64'),
+					//text2CFDI: str2,
+					//configuracion fija
+					generarCBB: true,
+					generarTXT: true,
+					generarPDF: true,
+				},facturacion);
+				var args = {
+					request : request
+				};
+				// Se usan modulos npm soap y putter
+				// Soap es para poder realizar request a servicios externos a travez de metodos pre contruidos
+				// Putter nos sirve para subir los archivos que regresa nuestro request de facturacionmoderna a s3 y convertirlos de base64
+				// a xml o pdf en el proceso
+				// Future junto con el metodo de metoer de wrapAsync nos ayudan a hacer una funcion o metodo syncrono para asi obligar a la rutina que
+				// se esta corriendo a esperar el valor o resultado de dicho metodo
+				let soap = Npm.require('soap'),
+				futFactura = new Future(),
+				Putter = Npm.require('base64-string-s3'),
+				options = { key: 'AKIAIT25ZQ6KB6YCIYXA',secret: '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',bucket: 'divinata'},
+				putterXML = new Putter(options),
+				putterPDF = new Putter(options)
+				facturaCreateClient = Meteor.wrapAsync(soap.createClient)
+				facturaCreateClient(url, function(err, client) {
+					client.Timbrado_ManagerService.Timbrado_ManagerPort.requestTimbrarCFDI(args, function(err, result) {
+						if (err) {
+							// console.log(err)
+							futFactura.return({
+								success:0,
+								error:err
+							})
+						}
+						else {
+							//sacar UUID
+							let xml = result.return.xml.$value;
+							let doc = new DOMParser().parseFromString(atob(xml));
+							let UUID=doc.documentElement.getElementsByTagName("tfd:TimbreFiscalDigital")[0].getAttribute("UUID");
+
+							putterXML.put(result.return.xml.$value,idRemision+'/'+UUID+'/factura.xml','text/xml','public-read')
+							putterPDF.put(result.return.pdf.$value,idRemision+'/'+UUID+'/factura.pdf','application/pdf','public-read')
+							futFactura.return({
+								success:1,
+								UUID:UUID,
+								pdf:result.return.pdf.$value,
+								xml:result.return.xml.$value
+							})
+						}
 					})
-				}catch(e){
-					console.log(e)
-				}
+				})
+				// Por ultimo se hace el cambio en el pedido de que ya se hizo la factura y se guarda el url en donde estan
+				// el pdf y xml
+				let facturaResponse = futFactura.wait(),
+				updateObj = {}
+				updateObjSucursal = {}
+				today = new Date()
+				if (facturaResponse.success) {
+					updateObj.$set = {}
+					updateObj.$set.facturado = true
+					updateObj.$set.archivosFactura = {}
+					updateObj.$set.archivosFactura.fechaEmision = today
+					// updateObj.$set.archivosFactura.folioFactura = serie + folioFactura
+					updateObj.$set.archivosFactura.folioFactura = remision.folio
+					updateObj.$set.archivosFactura.pdfPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.pdf'
+					updateObj.$set.archivosFactura.xmlPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.xml'
+					updateObj.$set.archivosFactura.facturaId = facturaResponse.UUID;
 
-			}
-			/////////////////
-			updateObjSucursal.$set = {}
-			if(typeof sucursal.contFacturasEmitidas === 'undefined'){
-				updateObjSucursal.$set.contFacturasEmitidas=1;
-			} else {
-				if(isNaN(sucursal.contFacturasEmitidas)){
-					updateObjSucursal.$set.contFacturasEmitidas=1;
+					//objeto a insertar a la coleccion de Facturas
+					let objNuevaFactura = {
+						"folio":remision.folio,
+						"fechaEntrega":remision.fechaEntrega,
+						"idCliente":remision.idCliente,
+						"idSucursal":remision.idSucursal,
+						"estado":remision.estado,
+						"cantidad":totalRemision,
+						"concepto":conceptosString,
+						"facturado":true,
+						"archivosFactura":{
+						"fechaEmision":updateObj.$set.archivosFactura.fechaEmision,
+						"folioFactura":updateObj.$set.archivosFactura.folioFactura,
+						"pdfPath":updateObj.$set.archivosFactura.pdfPath,
+						"xmlPath":updateObj.$set.archivosFactura.xmlPath,
+						"facturaId":updateObj.$set.archivosFactura.facturaId
+						}
+					}
+
+					//Si encuentra los sig campos, insertarlos en la coleccion de pedidos y de facturas
+					if (facturaInfo.rfc) {
+						updateObj.$set.archivosFactura.rfc = facturaInfo.rfc
+						objNuevaFactura.archivosFactura.rfc = facturaInfo.rfc
+					}
+					if (facturaInfo.nombre) {
+						updateObj.$set.archivosFactura.nombre = facturaInfo.nombre
+						objNuevaFactura.archivosFactura.nombre = facturaInfo.nombre
+					}
+					if (facturaInfo.calle) {
+						updateObj.$set.archivosFactura.calle = facturaInfo.calle
+						objNuevaFactura.archivosFactura.calle = facturaInfo.calle
+					}
+					if (facturaInfo.numeroExterior) {
+						updateObj.$set.archivosFactura.numeroExterior = facturaInfo.numeroExterior
+						objNuevaFactura.archivosFactura.numeroExterior = facturaInfo.numeroExterior
+					}
+					if (facturaInfo.numeroInterior) {
+						updateObj.$set.archivosFactura.numeroInterior = facturaInfo.numeroInterior
+						objNuevaFactura.archivosFactura.numeroInterior = facturaInfo.numeroInterior
+					}
+					if (facturaInfo.colonia) {
+						updateObj.$set.archivosFactura.colonia = facturaInfo.colonia
+						objNuevaFactura.archivosFactura.colonia = facturaInfo.colonia
+					}
+					if (facturaInfo.municipio) {
+						updateObj.$set.archivosFactura.municipio = facturaInfo.municipio
+						objNuevaFactura.archivosFactura.municipio = facturaInfo.municipio
+					}
+					if (facturaInfo.estado) {
+						updateObj.$set.archivosFactura.estado = facturaInfo.estado
+						objNuevaFactura.archivosFactura.estado = facturaInfo.estado
+					}
+					if (facturaInfo.pais) {
+						updateObj.$set.archivosFactura.pais = facturaInfo.pais
+						objNuevaFactura.archivosFactura.pais = facturaInfo.pais
+					}
+					if (facturaInfo.codigoPostal) {
+						updateObj.$set.archivosFactura.codigoPostal = facturaInfo.codigoPostal
+						objNuevaFactura.archivosFactura.codigoPostal = facturaInfo.codigoPostal
+					}
+					if (facturaInfo.correo) {
+						updateObj.$set.archivosFactura.correo = facturaInfo.correo
+						objNuevaFactura.archivosFactura.correo = facturaInfo.correo
+					}
+
+					Meteor.call('createFactura', objNuevaFactura, function(callError, callResult){
+						if (callError) {
+							console.log(callError)
+						}
+					})
+
+					Meteor.call('updatePedido',idRemision,updateObj)
+					if(facturaInfo.correo){
+						//enviar factura por correo
+						try{
+							Meteor.call('sendEmail',{
+								to: facturaInfo.correo,
+								from: "contacto@ladivinata.mx",
+								subject: "Factura Generada",
+								text: "Buenas tardes, se le envía la factura solicitada",
+								attachments:[
+									// {   // use URL as an attachment
+									// 	filename: 'factura.pdf',
+									// 	content: facturaResponse.pdf,
+									// 	encoding: 'base64'
+									// },
+									// {   // use URL as an attachment
+									// 	filename: 'factura.xml',
+									// 	content: facturaResponse.xml,
+									// 	encoding: 'base64'
+									// },
+									{
+										fileName: 'factura.pdf',
+										filePath: updateObj.$set.archivosFactura.pdfPath
+									},
+									{
+										fileName: 'factura.xml',
+										filePath: updateObj.$set.archivosFactura.xmlPath
+									}
+								]
+							})
+						}catch(e){
+							console.log(e)
+						}
+
+					}
+					/////////////////
+					updateObjSucursal.$set = {}
+					if(typeof sucursal.contFacturasEmitidas === 'undefined'){
+						updateObjSucursal.$set.contFacturasEmitidas=1;
+					} else {
+						if(isNaN(sucursal.contFacturasEmitidas)){
+							updateObjSucursal.$set.contFacturasEmitidas=1;
+						} else {
+							let cont = sucursal.contFacturasEmitidas+1;
+							updateObjSucursal.$set.contFacturasEmitidas=cont;
+						}
+					}
+					Meteor.call('updateContFacturasSucursal',idSucursal,updateObjSucursal)
+					////////////////////
 				} else {
-					let cont = sucursal.contFacturasEmitidas+1;
-					updateObjSucursal.$set.contFacturasEmitidas=cont;
+					throw new Meteor.Error(facturaResponse.error)
+
 				}
+
+				return facturaResponse
+				// Gracias a todos...  por leer mis comments
+
+			}else{
+				throw new Meteor.Error('La sucursal de la factura no contiene informacion necesaria')
 			}
-			Meteor.call('updateContFacturasSucursal',idSucursal,updateObjSucursal)
-			////////////////////
-		} else {
-			throw new Meteor.Error(facturaResponse.error)
-
-		}
-
-		return facturaResponse
-		// Gracias a todos...  por leer mis comments
-
-		} else {
+		}else{
 			throw new Meteor.Error('La cantidad de la Remision No ha sido Pagado en su Totalidad')
 		}
 	},
 	'cancelarFactura'(idRemision){
-    check(idRemision, String)
+    	check(idRemision, String)
 		let currentRemision = Collections.Remisiones.findOne(idRemision);
 		// Direccion y configuracion para el request de facturacionmoderna
 		//console.log(currentPedido.archivosFactura.facturaId);

@@ -218,19 +218,21 @@ Template.remisiones.onCreated(function () {
 			// 	x.nombre = servicio.nombre
 			// 	return x
 			// })
-
+			
 			//Metodo para verificar que este facturada la remision y en base a eso desplegar los botones para xml,pdf y cancelar.
-			Meteor.call('checkFacturado', instance.idRemision().idRemision, (error, result) => {
-				if (error) {
-					console.log(error)
-				}
-				if (result) {
-					instance.remisionFacturada(true)
-					instance.facturaLinks(result)
-				} else {
-					instance.remisionFacturada(false)
-				}
-			})
+			if (instance.idRemision().idRemision !== undefined) {
+				Meteor.call('checkFacturado', instance.idRemision().idRemision, (error, result) => {
+					if (error) {
+						console.log(error)
+					}
+					if (result) {
+						instance.remisionFacturada(true)
+						instance.facturaLinks(result)
+					} else {
+						instance.remisionFacturada(false)
+					}
+				})
+			}
 
 			let listaServicios = []
 			for (x of instance.servicioSucursal()) {
