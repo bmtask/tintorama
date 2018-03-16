@@ -1,18 +1,18 @@
-// export const facturacion = {
-//     emisorRFC: 'DIV130314IZ0',
-//     UserID: 'BMT140708GA4',
-//     UserPass: '9dd7d1334d4a6ce6eff375784d0ebb0baf4f3c85'
-// }
-
-// export const facturacionUrl = "https://t2.facturacionmoderna.com/timbrado/wsdl";
-
 export const facturacion = {
-    emisorRFC: 'ESI920427886',
-    UserID: 'UsuarioPruebasWS',
-    UserPass: 'b9ec2afa3361a59af4b4d102d3f704eabdf097d4'
+    emisorRFC: 'DIV130314IZ0',
+    UserID: 'BMT140708GA4',
+    UserPass: '9dd7d1334d4a6ce6eff375784d0ebb0baf4f3c85'
 }
 
-export const facturacionUrl = "https://t1demo.facturacionmoderna.com/timbrado/wsdl";
+export const facturacionUrl = "https://t2.facturacionmoderna.com/timbrado/wsdl";
+
+// export const facturacion = {
+//     emisorRFC: 'ESI920427886',
+//     UserID: 'UsuarioPruebasWS',
+//     UserPass: 'b9ec2afa3361a59af4b4d102d3f704eabdf097d4'
+// }
+
+// export const facturacionUrl = "https://t1demo.facturacionmoderna.com/timbrado/wsdl";
 
 export const datosFacturacion={
     //datos de facturacion
@@ -28,5 +28,5 @@ export const datosFacturacion={
     pais:"MEXICO",
     codigoPostal:"66149",
     //ID del logotipo (Pedir a facturacion moderna)
-    logotipo:"lg_a0f8b790af591c9ac7c2ad0 "
+    logotipo:" "
 }

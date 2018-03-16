@@ -305,11 +305,12 @@ Meteor.methods({
 				`+conceptosString+`
 
 				`+impuestosString;
-				// console.log(str);
+				console.log(str);
 				// Se convierte el String a base64 para enviarlo
 				var strBase = Buffer.from(str).toString('base64');
 
 				// Direccion y configuracion para el request de facturacionmoderna
+				facturacion.emisorRFC = sucursal.rfc
 				var url = facturacionUrl;
 				let request = _.extend({
 					//informacion del layout a timprar codificado en base64
