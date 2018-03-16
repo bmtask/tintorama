@@ -167,7 +167,9 @@ Meteor.startup(function() {
 });
 
 
-process.env.MAIL_URL = "smtp://enviosMeteor%40develbmt.com:lirwvo2nnz74@mail.develbmt.com:25";
+// process.env.MAIL_URL = "smtp://enviosMeteor%40develbmt.com:lirwvo2nnz74@mail.develbmt.com:25";
+process.env.MAIL_URL = "smtps://enviosMeteor%40develbmt.com:lirwvo2nnz74@mail.develbmt.com:465"
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = 0
 
 var verifyEmail = false;
 
