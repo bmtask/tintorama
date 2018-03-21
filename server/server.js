@@ -44,7 +44,7 @@ Meteor.startup(function() {
   		schedule: function(parser) {
   			// parser is a later.parse object
   			// return parser.text('at 04:08 pm');
-  			return parser.text('at 11:50 pm');
+  			return parser.text('at 5:50 am');
   		},
   		job: function() {
   			Meteor.call('cronJob_facturasGlobales', (callError, callResult) => {
