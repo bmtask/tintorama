@@ -184,6 +184,19 @@ Template.printTicket.onCreated(function () {
 	let subPrendas = instance.subscribe("simplePublish","Prendas",{})
 	let subTiposDePago = instance.subscribe("simplePublish","TiposDePago",{})
 	let subServicios = instance.subscribe("simplePublish","Servicios",{})
+	instance.autorun(function(){
+		if(instance.remision()){
+			let subEtiquetas = instance.subscribe('simplePublish', 'Etiquetas', {idSucursal:instance.remision().idSucursal})
+			if(subEtiquetas.ready()){
+				let etiqueta = Collections.Etiquetas.findOne({_id: instance.remision().idEtiqueta})
+				if(etiqueta){
+					instance.dict.set("colorEtiqueta", etiqueta.color)
+				}
+				instance.dict.set("consecutivoEtiqueta",instance.remision().numeroConsecutivo)
+			}
+		}
+	})
+	
 	//Nuevo autorun
 	instance.autorun(function(){
 		if (subRemision.ready() && subProductosRemision.ready() && subPago.ready() && subConceptos.ready() && subPrendas.ready() && subTiposDePago.ready() && subServicios.ready()) {
@@ -210,7 +223,14 @@ Template.printTicket.onCreated(function () {
                 if (instance.remision().idCliente)  {
 					let clienteNombre = Collections.Clientes.findOne(instance.remision().idCliente).nombre
 					let clienteApellido = Collections.Clientes.findOne(instance.remision().idCliente).apellido
+					let cliente = Collections.Clientes.findOne(instance.remision().idCliente)
+					let clienteCalle = !!cliente.calle ? cliente.calle : ''
+					let clienteExterior = !!cliente.numeroExterior ? cliente.numeroExterior : ''
+					let clienteColonia = !!cliente.colonia ? cliente.colonia : ''
+					let clienteDireccion = `${clienteCalle} ${clienteExterior} ${clienteColonia}`
 					instance.dict.set("cliente", clienteNombre + " " + clienteApellido)
+					instance.dict.set("clienteDireccion",clienteDireccion)
+					instance.dict.set("clienteChofer",cliente.chofer)
 					instance.dict.set("telefonoCliente", Collections.Clientes.findOne(instance.remision().idCliente).telefono)
                 }
 				instance.dict.set("cajero", Collections.users.findOne(instance.remision().createdBy).profile.name)
