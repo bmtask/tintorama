@@ -9,6 +9,7 @@
   "dependencies": {
     "atob": "^2.0.3",
     "autonumeric": "^2.0.12",
+    "aws-sdk": "^2.213.1",
     "babel-runtime": "^6.23.0",
     "base64-string-s3": "0.0.1",
     "bullseye": "^1.5.0",
@@ -24,8 +25,10 @@
     "meteor-user-roles": "^1.1.1",
     "moment": "^2.18.1",
     "numeral": "^2.0.6",
+    "s3": "^4.4.0",
     "shelljs": "^0.7.8",
     "soap": "^0.19.2",
+    "tmp": "0.0.33",
     "touch": "^1.0.0",
     "twix": "^1.1.5",
     "underscore": "^1.8.3",
@@ -36,7 +39,6 @@
     "grunt": "^1.0.1",
     "grunt-autoprefixer": "^3.0.4",
     "grunt-cli": "^1.2.0",
-    "grunt-contrib-watch": "^1.0.0",
-    "phantomjs": "^2.1.7"
+    "grunt-contrib-watch": "^1.0.0"
   }
 }

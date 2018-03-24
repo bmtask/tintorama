@@ -1,0 +1,85 @@
+Arguments: 
+  /usr/local/bin/node /usr/local/bin/yarn
+
+PATH: 
+  /usr/local/opt/mongodb@3.4/bin:/Users/raymsa/.gradle/gradle-2.14.1/bin:/Users/raymsa/.fastlane/bin:/usr/local/lib/dnx/runtimes/dnx-coreclr-darwin-x64.1.0.0-rc1-update1/bin:/Users/raymsa/.dnx/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/go/bin:/opt/X11/bin:/usr/local/share/android-sdk/tools:/usr/local/share/android-sdk/platform-tools
+
+Yarn version: 
+  1.5.1
+
+Node version: 
+  8.9.1
+
+Platform: 
+  darwin x64
+
+npm manifest: 
+  {
+    "name": "tintorama",
+    "private": true,
+    "scripts": {
+      "start": "meteor run",
+      "postinstall": "node ./private/submoduleInstall.js",
+      "submoduleUpdate": "node ./private/submoduleUpdate.js"
+    },
+    "dependencies": {
+      "atob": "^2.0.3",
+      "autonumeric": "^2.0.12",
+      "aws-sdk": "^2.213.1",
+      "babel-runtime": "^6.23.0",
+      "base64-string-s3": "0.0.1",
+      "bullseye": "^1.5.0",
+      "contra": "^1.9.4",
+      "crossvent": "^1.5.5",
+      "datatables.net-keytable": "^2.2.1",
+      "fibers": "^1.0.15",
+      "inputmask": "^3.3.7",
+      "jquery-asColorPicker": "^0.4.3",
+      "lodash": "^4.17.4",
+      "material-datetime-picker": "^2.4.0",
+      "meteor-node-stubs": "~0.2.0",
+      "meteor-user-roles": "^1.1.1",
+      "moment": "^2.18.1",
+      "numeral": "^2.0.6",
+      "s3": "^4.4.0",
+      "shelljs": "^0.7.8",
+      "soap": "^0.19.2",
+      "tmp": "0.0.33",
+      "touch": "^1.0.0",
+      "twix": "^1.1.5",
+      "underscore": "^1.8.3",
+      "xmldom": "^0.1.27",
+      "bcrypt": "^1.0.3"
+    },
+    "devDependencies": {
+      "grunt": "^1.0.1",
+      "grunt-autoprefixer": "^3.0.4",
+      "grunt-cli": "^1.2.0",
+      "grunt-contrib-watch": "^1.0.0"
+    }
+  }
+
+yarn manifest: 
+  No manifest
+
+Lockfile: 
+  No lockfile
+
+Trace: 
+  Error: Command failed.
+  Exit code: 128
+  Command: git
+  Arguments: pull
+  Directory: /Users/raymsa/Library/Caches/Yarn/v1/.tmp/a71eb20c6f8366926c96610aa7b336f4
+  Output:
+  error: Pulling is not possible because you have unmerged files.
+  hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+  hint: as appropriate to mark resolution and make a commit.
+  fatal: Exiting because of an unresolved conflict.
+      at ProcessTermError.MessageError (/usr/local/lib/node_modules/yarn/lib/cli.js:186:110)
+      at new ProcessTermError (/usr/local/lib/node_modules/yarn/lib/cli.js:226:113)
+      at ChildProcess.<anonymous> (/usr/local/lib/node_modules/yarn/lib/cli.js:30281:17)
+      at emitTwo (events.js:126:13)
+      at ChildProcess.emit (events.js:214:7)
+      at maybeClose (internal/child_process.js:925:16)
+      at Process.ChildProcess._handle.onexit (internal/child_process.js:209:5)

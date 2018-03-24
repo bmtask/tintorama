@@ -1,11 +1,72 @@
 import { callMethod } from "/lib/utils/asyncMethod"
 import atob from "atob";
+import fs from 'fs'
+import tmp from 'tmp'
+import s3 from 's3'
+import AWS from 'aws-sdk'
 //import parseXML from 'xml-parse-from-string';
 import {DOMParser} from 'xmldom';
 import {facturacion,facturacionUrl,datosFacturacion} from '/server/keys/facturacionModerna.js'
 import { Email } from 'meteor/email'
 
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
+
+var client = s3.createClient({
+	s3Client: new AWS.S3({
+		accessKeyId: "AKIAJAKAVLU3NGCEUQQQ",
+		secretAccessKey: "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",
+		bucket: "bmttintorama",
+		region: "us-east-2",
+	})
+})
+
+var Putter2 = function(){
+
+}
+function getHeaders (size, mime, permission) {
+    return {
+        'Content-Length': size,
+        'Content-Type': mime,
+        'x-amz-acl': permission
+    };
+}
+Putter2.prototype.put=function(string, path, mime, permission){
+	var buf = new Buffer(string, 'base64');
+	let destinationPath = path
+	tmp.file(function _tempFileCreated(err, path, fd, cleanupCallback) {
+		if (err) throw err;
+		//console.log('File: ', path);
+		//console.log('Filedescriptor: ', fd);
+		fs.writeFile(path, buf, function(err,success) {
+			if(err) {
+				console.log("err", err);
+			} else {
+				var params = {
+					localFile: path,
+
+					s3Params: {
+						Bucket: "bmttintorama",
+						Key: destinationPath,
+						ACL: 'public-read'
+					},
+				};
+				var uploader = client.uploadFile(params);
+				uploader.on('error', function(err) {
+					console.error("unable to upload:", err.stack);
+				});
+				uploader.on('progress', function() {
+					console.log("progress", uploader.progressMd5Amount,
+						uploader.progressAmount, uploader.progressTotal);
+				});
+				uploader.on('end', function() {
+					console.log("done uploading");
+					cleanupCallback();
+				});
+			}
+		})
+	});
+	console.log(path);
+}
 
 function toFixed(num, fixed) {
     var re = new RegExp('^-?\\d+(?:\.\\d{0,' + (fixed || -1) + '})?');
@@ -333,9 +394,14 @@ Meteor.methods({
 				let soap = Npm.require('soap'),
 				futFactura = new Future(),
 				Putter = Npm.require('base64-string-s3'),
-				options = { key: 'AKIAIT25ZQ6KB6YCIYXA',secret: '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',bucket: 'divinata'},
-				putterXML = new Putter(options),
-				putterPDF = new Putter(options)
+				options = { 
+					key: 'AKIAJAKAVLU3NGCEUQQQ',
+					secret: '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',
+					bucket: 'bmttintorama',
+					region: 'us-east-2'
+				},
+				putterXML = new Putter2(options),
+				putterPDF = new Putter2(options)
 				facturaCreateClient = Meteor.wrapAsync(soap.createClient)
 				facturaCreateClient(url, function(err, client) {
 					client.Timbrado_ManagerService.Timbrado_ManagerPort.requestTimbrarCFDI(args, function(err, result) {
@@ -376,8 +442,8 @@ Meteor.methods({
 					updateObj.$set.archivosFactura.fechaEmision = today
 					// updateObj.$set.archivosFactura.folioFactura = serie + folioFactura
 					updateObj.$set.archivosFactura.folioFactura = remision.folio
-					updateObj.$set.archivosFactura.pdfPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.pdf'
-					updateObj.$set.archivosFactura.xmlPath = 'https://divinata.s3.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.xml'
+					updateObj.$set.archivosFactura.pdfPath = 'https://bmttintorama.s3.us-east-2.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.pdf'
+					updateObj.$set.archivosFactura.xmlPath = 'https://bmttintorama.s3.us-east-2.amazonaws.com/'+idRemision+'/'+facturaResponse.UUID+'/factura.xml'
 					updateObj.$set.archivosFactura.facturaId = facturaResponse.UUID;
 
 					//objeto a insertar a la coleccion de Facturas
@@ -457,7 +523,7 @@ Meteor.methods({
 						try{
 							Meteor.call('sendEmail',{
 								to: facturaInfo.correo,
-								from: "contacto@ladivinata.mx",
+								from: "contacto@laundrybox.com.mx",
 								subject: "Factura Generada",
 								text: "Buenas tardes, se le envía la factura solicitada",
 								attachments:[
