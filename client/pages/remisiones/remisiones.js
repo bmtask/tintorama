@@ -58,6 +58,7 @@ Template.remisiones.onCreated(function () {
 	instance.catalyzer2 = new ReactiveField(0)
 	instance.subscriptionReady = new ReactiveField(false)
 	instance.modalPrendaAbierto = new ReactiveField(false)
+    instance.abonando = new ReactiveField(false)
 	// !!!!!!!!!! //
 	instance.piezasTotales = new ReactiveField(0)
 	instance.piezasTentativo = new ReactiveField(0)
@@ -1822,6 +1823,8 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-abono-remision-accept' (e) {
 			e.preventDefault()
+            instance.abonando(true)
+            console.log(instance.abonando);
 			let preAbono = document.querySelector('.js-abono-remision').value
 			if(preAbono > 0){
 				let abono = parseFloat(document.querySelector('.js-abono-remision').value),
@@ -1839,29 +1842,35 @@ Template.remisiones.onCreated(function () {
 				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
 					if (nuevaDeuda<0) {
 						Session.set('pagoDemas', true)
+                        instance.abonando(false)
 						// Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
 					} else {
 						Session.set('elegirTipoPago', true)
+                        instance.abonando(false)
 						// Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
 					}
 				} else if (nuevaDeuda==0) {
 					Meteor.call('createPago', data, function (e, r) {
 						if (e) {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+                            instance.abonando(false)
 						} else {
 							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', {_id: r}, function (error, result) {
 										if (error) {
 											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+                                            instance.abonando(false)
 										} else {
 											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+                                            instance.abonando(false)
 										}
 									})
 								} else {
 									document.querySelector('.js-abono-remision').value = ''
 									document.querySelector('.js-tipoDePago-select').value = ''
 									$('#abonarRemisionModal').closeModal({})
+                                    setTimeout(function(){instance.abonando(false)}, 500)
 								}
 							})
 						}
@@ -1870,20 +1879,24 @@ Template.remisiones.onCreated(function () {
 					Meteor.call('createPago', data, function (e, r) {
 						if (e) {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+                            instance.abonando(false)
 						} else {
 							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', {_id: r}, function (error, result) {
 										if (error) {
 											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+                                            instance.abonando(false)
 										} else {
 											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+                                            instance.abonando(false)
 										}
 									})
 								} else {
 									document.querySelector('.js-abono-remision').value = ''
 									document.querySelector('.js-tipoDePago-select').value = ''
 									$('#abonarRemisionModal').closeModal({})
+                                    setTimeout(function(){instance.abonando(false)}, 500)
 								}
 							})
 						}
@@ -1891,9 +1904,11 @@ Template.remisiones.onCreated(function () {
 				}
 			} else if(preAbono == 0){
 				Materialize.toast('El abono no puede ser 0.', 4000, 'red')
+                instance.abonando(false)
 				$('.js-abono-remision').focus()
 			} else if(preAbono < 0) {
 				Materialize.toast('El abono no puede ser negativo.', 4000, 'red')
+                instance.abonando(false)
 				$('.js-abono-remision').focus()
 			}
 		},
