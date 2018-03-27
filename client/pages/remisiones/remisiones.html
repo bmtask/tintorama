@@ -614,9 +614,16 @@
 					<div class="modal-cancel js-abono-remision-cancel waves-effect waves-proyecto">
 						CANCELAR
 					</div>
-					<div class="modal-confirm js-abono-remision-accept waves-effect waves-proyecto">
+                    {{#if parent.abonando}}
+                    <div class="modal-confirm waves-effect waves-proyecto" style="background-color:gray;">
+						ABONANDO
+					</div>
+                    {{else}}
+                    <div class="modal-confirm js-abono-remision-accept waves-effect waves-proyecto">
 						ACEPTAR
 					</div>
+                    {{/if}}
+					
 				</div>
 			</div>
 		</form>

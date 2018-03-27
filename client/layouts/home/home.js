@@ -9,6 +9,8 @@ $(document).keyup(function(e){
 			if (window.localStorage.remisionPendiente == undefined && (window.localStorage.remisionAbierta == undefined || window.localStorage.remisionAbierta == "") ) {
 						$('#switchSucursal').openModal();
 			}else {
+                console.log(window.localStorage.remisionAbierta);
+                console.log(window.localStorage.remisionPendiente);
 				Materialize.toast('Favor de cerrar la remisión antes de cambiar de sucursal', 3000, 'red')
 			}
 		}
