@@ -60,6 +60,9 @@ Template.remisiones.onCreated(function () {
 	instance.modalPrendaAbierto = new ReactiveField(false)
     instance.abonando = new ReactiveField(false)
 	// !!!!!!!!!! //
+	instance.idRemisionAnterior = new ReactiveField()
+    instance.idRemisionSiguiente = new ReactiveField()
+	// !!!!!!!!!! //
 	instance.piezasTotales = new ReactiveField(0)
 	instance.piezasTentativo = new ReactiveField(0)
 	instance.dismissFalse = {dismissible: false}
@@ -72,6 +75,17 @@ Template.remisiones.onCreated(function () {
 	Session.set('pagoDemas', false)
 	Session.set('elegirTipoPago', false)
 	Session.set('devolucionExitosa', false)
+    instance.remisionesId = new ReactiveField([])
+    instance.autorun(function(){
+        const remisionAbierta = Collections.Remisiones.findOne({_id: window.localStorage.remisionAbierta})
+        if(remisionAbierta != undefined){
+            const remisionesAnteriores = Collections.Remisiones.find({createdAt:{$lt:remisionAbierta.createdAt}}).fetch()
+            instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
+            console.log(instance.idRemisionAnterior());
+            instance.idRemisionSiguiente(Collections.Remisiones.findOne({createdAt: {$gt: remisionAbierta.createdAt}})._id)
+            console.log(instance.idRemisionSiguiente());
+        }
+    })
 	instance.autorun(function(){
 		 if (Session.get('toastRemSucursal')) {
 		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
@@ -115,7 +129,7 @@ Template.remisiones.onCreated(function () {
 		instance.catalyzer()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (window.localStorage.remisionPendiente&&remisionesSub.ready()) {
-			if (Collections.Remisiones.findOne(window.localSotrage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localSotrage.remisionPendiente).facturado == false) {
+			if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
 				instance.remisionFacturada(false)
 			} else {
 				instance.remisionFacturada(true)
@@ -1967,6 +1981,17 @@ Template.remisiones.onCreated(function () {
 			instance.descuentoContado(0),
 			window.localStorage.removeItem("remisionAbierta")
 		},
+        'click .js-remision-siguiente' (e){
+            e.preventDefault()
+            window.localStorage.remisionAbierta = instance.idRemisionSiguiente()
+            location.reload()
+        },
+        'click .js-remision-anterior' (e){
+            e.preventDefault()
+            window.localStorage.remisionAbierta = instance.idRemisionAnterior()
+            location.reload()
+            
+        },
 		// ENTREGAR REMISION
 		'click .js-entregar-remision' (e) {
 			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {
