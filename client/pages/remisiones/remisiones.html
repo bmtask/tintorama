@@ -11,7 +11,17 @@
 				<div class="boton-editar-remision js-edit-remision z-depth-1">
 					<i class='material-icons'>mode_edit</i>
 				</div>
+                <div class="">
+                    <a class="btn-floating btn-large waves-effect waves-light red js-remision-anterior"><i class="material-icons">arrow_back</i></a>
+                    <a class="btn-floating btn-large waves-effect waves-light red js-remision-siguiente"><i class="material-icons">arrow_forward</i></a>
+                </div>
 				{{/if}}
+                {{#if instance.remisionAbierda}}
+                <div class="">
+                    <a class="btn-floating btn-large waves-effect waves-light red js-remision-anterior"><i class="material-icons">arrow_back</i></a>
+                    <a class="btn-floating btn-large waves-effect waves-light red js-remision-siguiente"><i class="material-icons">arrow_forward</i></a>
+                </div>
+                {{/if}}
 			</div>
 			<div class="header-right">
 				<div class="header-botones">
