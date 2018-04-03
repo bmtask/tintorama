@@ -56,6 +56,8 @@ Template.remisiones.onCreated(function () {
 	instance.cancelarLock = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
+    instance.catalyzerNav = new ReactiveField(0)
+    instance.catalyzerFolio = new ReactiveField(0)
 	instance.subscriptionReady = new ReactiveField(false)
 	instance.modalPrendaAbierto = new ReactiveField(false)
     instance.abonando = new ReactiveField(false)
@@ -77,13 +79,22 @@ Template.remisiones.onCreated(function () {
 	Session.set('devolucionExitosa', false)
     instance.remisionesId = new ReactiveField([])
     instance.autorun(function(){
+        instance.catalyzerNav()
+        instance.catalyzerFolio()
         const remisionAbierta = Collections.Remisiones.findOne({_id: window.localStorage.remisionAbierta})
         if(remisionAbierta != undefined){
             const remisionesAnteriores = Collections.Remisiones.find({createdAt:{$lt:remisionAbierta.createdAt}}).fetch()
-            instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
-            console.log(instance.idRemisionAnterior());
-            instance.idRemisionSiguiente(Collections.Remisiones.findOne({createdAt: {$gt: remisionAbierta.createdAt}})._id)
-            console.log(instance.idRemisionSiguiente());
+            if(remisionesAnteriores.length == 0){
+                
+            }else{
+                instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
+            }
+            const remisionesSiguientes = Collections.Remisiones.findOne({createdAt: {$gt: remisionAbierta.createdAt}})
+            if(remisionesSiguientes == undefined){
+                
+            }else{
+                instance.idRemisionSiguiente(remisionesSiguientes._id)
+            }
         }
     })
 	instance.autorun(function(){
@@ -127,6 +138,7 @@ Template.remisiones.onCreated(function () {
 	});
 	instance.autorun(function () {
 		instance.catalyzer()
+        instance.catalyzerFolio()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (window.localStorage.remisionPendiente&&remisionesSub.ready()) {
 			if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
@@ -1983,14 +1995,31 @@ Template.remisiones.onCreated(function () {
 		},
         'click .js-remision-siguiente' (e){
             e.preventDefault()
-            window.localStorage.remisionAbierta = instance.idRemisionSiguiente()
-            location.reload()
+            if(instance.idRemisionSiguiente() != undefined){
+                window.localStorage.remisionAbierta = instance.idRemisionSiguiente()
+                instance.catalyzer(instance.catalyzer() + 1)
+                instance.catalyzerNav(instance.catalyzerNav() + 1)
+            }
+            
+            
+        },
+        'keyup .js-remision-folio' (e){
+            let folio = e.target.value
+            folio = folio.toUpperCase()
+            const idRemisionFolio = Collections.Remisiones.findOne({folio: folio})
+            if(idRemisionFolio != undefined){
+                window.localStorage.remisionAbierta = idRemisionFolio._id
+                instance.catalyzerFolio(instance.catalyzerFolio() + 1)
+                instance.catalyzerNav(instance.catalyzerNav() + 1)
+            }
         },
         'click .js-remision-anterior' (e){
             e.preventDefault()
-            window.localStorage.remisionAbierta = instance.idRemisionAnterior()
-            location.reload()
-            
+            if(instance.idRemisionAnterior() != undefined){
+                window.localStorage.remisionAbierta = instance.idRemisionAnterior()
+                instance.catalyzer(instance.catalyzer() + 1)
+                instance.catalyzerNav(instance.catalyzerNav() + 1)
+            }
         },
 		// ENTREGAR REMISION
 		'click .js-entregar-remision' (e) {
