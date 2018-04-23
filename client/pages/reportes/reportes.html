@@ -1,0 +1,124 @@
+<template name="reportes">
+    <div class="container">
+        <center><h3>Reportes</h3></center>
+        
+        <div class="formContainer">
+            <div class="selectInputSucursal">
+                <h7>Sucursal:</h7>
+                <select class="dispSelectSucursales">
+                <option></option>
+                 {{#each sucursal in instance.sucursales}}
+                 <option value={{sucursal._id}} class={{@index}}>{{sucursal.nombre}}</option>
+                 {{/each}}
+                </select>
+            </div>
+            <div class="selectInputReporte">
+                <h7>Tipo de Reporte:</h7>
+                <select class="dispSelectTipo">
+                  <option></option>
+                  <option value="remisiones">Remisiones</option>
+                  <option value="pagos">Pagos</option>
+                  <option value="entregadas">Remisiones Entregadas</option>
+                </select>
+            </div>
+            <div class="inputFechaInicio">
+                <h7>Fechaa Inicio:</h7>
+                <input  type="date" class="js-fechaInicio">
+            </div>
+            <div class="inputFechaInicio">
+                <h7>Fecha Final:</h7>
+                <input  type="date" class="js-fechaFinal">
+            </div>
+            <div class="submitDiv">
+                <a class="btn-floating btn-large waves-effect waves-light red js-sendReportOptions"><i class="material-icons">chevron_right</i></a>
+            </div>
+        </div>
+        
+        <div class="containerTablaReporte">
+            {{#if instance.showTableRemisiones}}
+            <div class="tabReporte">
+                <table class="centered highlight">
+                <thead>
+                  <tr>
+                      <th>Folio</th>
+                      <th>Cliente</th>
+                      <th>Fecha Creación</th>
+                      <th>Fecha Entrega</th>
+                      <th>Total</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                    {{#each info in instance.dataReportesShow}}
+                    <tr>
+                        <td>{{info.[0].folio}}</td>
+                        <td>{{info.[1]}}</td>
+                        <td>{{info.[0].fechaCreacion}}</td>
+                        <td>{{info.[0].fechaEntrega}}</td>
+                        <td>{{info.[0].total}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+              </table>
+            </div>
+            {{/if}}
+            
+            {{#if instance.showTablePagos}}
+            <div class="tabReporte">
+                <table class="centered highlight">
+                <thead>
+                  <tr>
+                      <th>Folio Remision</th>
+                      <th>Cliente</th>
+                      <th>Tipo De Pago</th>
+                      <th>Fecha de Pago</th>
+                      <th>Cantidad</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                    {{#each info in instance.dataReportesShow}}
+                    <tr>
+                        <td>{{info.[0]}}</td>
+                        <td>{{info.[1]}}</td>
+                        <td>{{info.[2]}}</td>
+                        <td>{{info.[3]}}</td>
+                        <td>{{info.[4]}}</td>
+                        <td>{{info.[5]}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+              </table>
+            </div>
+            {{/if}}
+            
+            {{#if instance.showTableEntregadas}}
+            <div class="tabReporte">
+                <table class="centered highlight">
+                <thead>
+                  <tr>
+                      <th>Folio</th>
+                      <th>Cliente</th>
+                      <th>Fecha Creación</th>
+                      <th>Fecha Entrega</th>
+                      <th>Total</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                    {{#each info in instance.dataReportesShow}}
+                    <tr>
+                        <td>{{info.[0].folio}}</td>
+                        <td>{{info.[1]}}</td>
+                        <td>{{info.[0].fechaCreacion}}</td>
+                        <td>{{info.[0].fechaEntrega}}</td>
+                        <td>{{info.[0].total}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+              </table>
+            </div>
+            {{/if}}
+        </div>
+    </div>
+</template>
