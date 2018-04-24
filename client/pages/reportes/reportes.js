@@ -17,6 +17,7 @@ Template.reportes.onCreated(function(){
     instance.showTableEntregadas = new ReactiveField(false)
     instance.nombresClientes = new ReactiveField([])
     instance.dataReportesShow = new ReactiveField([])
+    instance.total = new ReactiveField(0)
     
     let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
     let sucursalesSub = instance.subscribe('simplePublish', 'Sucursales', {})
@@ -28,8 +29,6 @@ Template.reportes.onCreated(function(){
         instance.sucursales(Collections.Sucursales.find().fetch())
         
     })
-    
-
     
     instance.view.template.__eventMaps[0] = {
         'change .dispSelectSucursales'(e){
@@ -43,13 +42,11 @@ Template.reportes.onCreated(function(){
         'change .js-fechaInicio'(e){
             let fecha = moment(new Date(e.target.value))
             instance.fechaInicio(new Date(fecha.format("YYYY MM DD")+ " 00:00:00 " + "GMT-0500"))
-            console.log(instance.fechaInicio());
 
         },
         'change .js-fechaFinal'(e){
             let fecha2 = moment(new Date(e.target.value))
             instance.fechaFinal(new Date(fecha2.format("YYYY MM DD")+ " 00:00:00 " + "GMT-0500"))
-            console.log(instance.fechaFinal());
 
         },
         'click .js-sendReportOptions'(e){
@@ -58,11 +55,11 @@ Template.reportes.onCreated(function(){
             instance.showTablePagos(false)
             instance.showTableEntregadas(false)
             let avanzar = true
-            if(instance.selectedBranch() == undefined){
+            if(instance.selectedBranch() == undefined || instance.selectedBranch() == ""){
                 Materialize.toast('Seleccione una sucursal.', 4000, 'red')
                 avanzar = false
             }
-            if(instance.tipoReporte() == undefined){
+            if(instance.tipoReporte() == undefined || instance.tipoReporte() == ""){
                 Materialize.toast('Seleccione un tipo de reporte.', 4000, 'red')
                 avanzar = false
             }
@@ -86,13 +83,13 @@ Template.reportes.onCreated(function(){
                     
                     for (let i of instance.dataReporte()) {
                         let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
+                        instance.total(instance.total() + i.total)
                         instance.nombresClientes().push(nombre[0].nombre)
                     }
                     for (let i = 0, max = instance.nombresClientes().length; i < max; i++) {
                         const array = [instance.dataReporte()[i],instance.nombresClientes()[i]]
                         instance.dataReportesShow().push(array)
                     }
-                    
                     instance.showTableRemisiones(true)
                 }else if(instance.dataToSearch().tipoReporte == 'pagos'){
                     instance.dataReporte(Collections.Pagos.find({idSucursal: data.idSucursal, createdAt: {$gt: data.fechaInicio, $lt: data.fechaFinal}}).fetch())
@@ -104,7 +101,7 @@ Template.reportes.onCreated(function(){
                         tipoDePago = Collections.TiposDePago.findOne({_id: i.idTipoDePago}),
                         array = [remisionFolio,remisionCliente.nombre,tipoDePago.nombre,i.fecha,i.cantidad]
                         instance.dataReportesShow().push(array)
-                        
+                        instance.total(instance.total() + i.cantidad)
                     }
                     instance.showTablePagos(true)
                 } else if(instance.dataToSearch().tipoReporte == 'entregadas'){
@@ -112,18 +109,16 @@ Template.reportes.onCreated(function(){
                     
                     for (let i of instance.dataReporte()) {
                         let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
+                        instance.total(instance.total() + i.total)
                         instance.nombresClientes().push(nombre[0].nombre)
                     }
                     for (let i = 0, max = instance.nombresClientes().length; i < max; i++) {
                         const array = [instance.dataReporte()[i],instance.nombresClientes()[i]]
                         instance.dataReportesShow().push(array)
                     }
-                    
                     instance.showTableEntregadas(true)
                 }
             }
-
-            
         }
     }
     
