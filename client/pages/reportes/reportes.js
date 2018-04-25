@@ -40,13 +40,13 @@ Template.reportes.onCreated(function(){
 
         },
         'change .js-fechaInicio'(e){
-            let fecha = moment(new Date(e.target.value))
+            let fecha = moment(e.target.value)
             instance.fechaInicio(new Date(fecha.format("YYYY MM DD")+ " 00:00:00 " + "GMT-0500"))
 
         },
         'change .js-fechaFinal'(e){
-            let fecha2 = moment(new Date(e.target.value))
-            instance.fechaFinal(new Date(fecha2.format("YYYY MM DD")+ " 00:00:00 " + "GMT-0500"))
+            let fecha2 = moment(e.target.value)
+            instance.fechaFinal(new Date(fecha2.format("YYYY MM DD")+ " 23:59:59 " + "GMT-0500"))
 
         },
         'click .js-sendReportOptions'(e){
@@ -54,6 +54,7 @@ Template.reportes.onCreated(function(){
             instance.showTableRemisiones(false)
             instance.showTablePagos(false)
             instance.showTableEntregadas(false)
+            instance.total(0)
             let avanzar = true
             if(instance.selectedBranch() == undefined || instance.selectedBranch() == ""){
                 Materialize.toast('Seleccione una sucursal.', 4000, 'red')
@@ -79,7 +80,7 @@ Template.reportes.onCreated(function(){
                 }
                 instance.dataToSearch(data)
                 if(instance.dataToSearch().tipoReporte == 'remisiones'){
-                    instance.dataReporte(Collections.Remisiones.find({idSucursal: data.idSucursal, createdAt: {$gt: data.fechaInicio, $lt: data.fechaFinal}}).fetch())
+                    instance.dataReporte(Collections.Remisiones.find({idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
                     
                     for (let i of instance.dataReporte()) {
                         let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
@@ -92,7 +93,7 @@ Template.reportes.onCreated(function(){
                     }
                     instance.showTableRemisiones(true)
                 }else if(instance.dataToSearch().tipoReporte == 'pagos'){
-                    instance.dataReporte(Collections.Pagos.find({idSucursal: data.idSucursal, createdAt: {$gt: data.fechaInicio, $lt: data.fechaFinal}}).fetch())
+                    instance.dataReporte(Collections.Pagos.find({idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
                     
                     for (let i of instance.dataReporte()) {
                         const remision = Collections.Remisiones.findOne({_id: i.idRemision}),
@@ -105,7 +106,7 @@ Template.reportes.onCreated(function(){
                     }
                     instance.showTablePagos(true)
                 } else if(instance.dataToSearch().tipoReporte == 'entregadas'){
-                    instance.dataReporte(Collections.Remisiones.find({entregado: true,idSucursal: data.idSucursal, createdAt: {$gt: data.fechaInicio, $lt: data.fechaFinal}}).fetch())
+                    instance.dataReporte(Collections.Remisiones.find({entregado: true,idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
                     
                     for (let i of instance.dataReporte()) {
                         let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()

@@ -134,7 +134,6 @@ Template.remisiones.onCreated(function () {
 		 	Materialize.toast('Devolución exitosa', 3000, 'green')
 			Session.set('devolucionExitosa', false)
 		 }
-
 	});
 	instance.autorun(function () {
 		instance.catalyzer()
@@ -213,7 +212,9 @@ Template.remisiones.onCreated(function () {
 			}
 			if (entragado==true) {
 				instance.remisionEntregada(true)
-			}
+			}else{
+                instance.remisionEntregada(false)
+            }
 		}
 	})
 	instance.tiposDePago = new ReactiveField()
