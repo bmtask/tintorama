@@ -56,8 +56,14 @@ Template.remisiones.onCreated(function () {
 	instance.cancelarLock = new ReactiveField(false)
 	instance.catalyzer = new ReactiveField(0)
 	instance.catalyzer2 = new ReactiveField(0)
+    instance.catalyzerNav = new ReactiveField(0)
+    instance.catalyzerFolio = new ReactiveField(0)
 	instance.subscriptionReady = new ReactiveField(false)
 	instance.modalPrendaAbierto = new ReactiveField(false)
+    instance.abonando = new ReactiveField(false)
+	// !!!!!!!!!! //
+	instance.idRemisionAnterior = new ReactiveField()
+    instance.idRemisionSiguiente = new ReactiveField()
 	// !!!!!!!!!! //
 	instance.piezasTotales = new ReactiveField(0)
 	instance.piezasTentativo = new ReactiveField(0)
@@ -71,6 +77,26 @@ Template.remisiones.onCreated(function () {
 	Session.set('pagoDemas', false)
 	Session.set('elegirTipoPago', false)
 	Session.set('devolucionExitosa', false)
+    instance.remisionesId = new ReactiveField([])
+    instance.autorun(function(){
+        instance.catalyzerNav()
+        instance.catalyzerFolio()
+        const remisionAbierta = Collections.Remisiones.findOne({_id: window.localStorage.remisionAbierta})
+        if(remisionAbierta != undefined){
+            const remisionesAnteriores = Collections.Remisiones.find({createdAt:{$lt:remisionAbierta.createdAt}}).fetch()
+            if(remisionesAnteriores.length == 0){
+                
+            }else{
+                instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
+            }
+            const remisionesSiguientes = Collections.Remisiones.findOne({createdAt: {$gt: remisionAbierta.createdAt}})
+            if(remisionesSiguientes == undefined){
+                
+            }else{
+                instance.idRemisionSiguiente(remisionesSiguientes._id)
+            }
+        }
+    })
 	instance.autorun(function(){
 		 if (Session.get('toastRemSucursal')) {
 		 	Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
@@ -108,13 +134,13 @@ Template.remisiones.onCreated(function () {
 		 	Materialize.toast('Devolución exitosa', 3000, 'green')
 			Session.set('devolucionExitosa', false)
 		 }
-
 	});
 	instance.autorun(function () {
 		instance.catalyzer()
+        instance.catalyzerFolio()
 		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
 		if (window.localStorage.remisionPendiente&&remisionesSub.ready()) {
-			if (Collections.Remisiones.findOne(window.localSotrage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localSotrage.remisionPendiente).facturado == false) {
+			if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
 				instance.remisionFacturada(false)
 			} else {
 				instance.remisionFacturada(true)
@@ -186,7 +212,9 @@ Template.remisiones.onCreated(function () {
 			}
 			if (entragado==true) {
 				instance.remisionEntregada(true)
-			}
+			}else{
+                instance.remisionEntregada(false)
+            }
 		}
 	})
 	instance.tiposDePago = new ReactiveField()
@@ -1822,6 +1850,8 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-abono-remision-accept' (e) {
 			e.preventDefault()
+            instance.abonando(true)
+            console.log(instance.abonando);
 			let preAbono = document.querySelector('.js-abono-remision').value
 			if(preAbono > 0){
 				let abono = parseFloat(document.querySelector('.js-abono-remision').value),
@@ -1839,29 +1869,35 @@ Template.remisiones.onCreated(function () {
 				if (nuevaDeuda<0||document.querySelector('.js-tipoDePago-select').value=="") {
 					if (nuevaDeuda<0) {
 						Session.set('pagoDemas', true)
+                        instance.abonando(false)
 						// Materialize.toast('No puede abonar mas de lo que debe', 3000, 'red')
 					} else {
 						Session.set('elegirTipoPago', true)
+                        instance.abonando(false)
 						// Materialize.toast('Favor de elegir un tipo de pago', 3000, 'red')
 					}
 				} else if (nuevaDeuda==0) {
 					Meteor.call('createPago', data, function (e, r) {
 						if (e) {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+                            instance.abonando(false)
 						} else {
 							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda, estado: 2}}, function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', {_id: r}, function (error, result) {
 										if (error) {
 											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+                                            instance.abonando(false)
 										} else {
 											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+                                            instance.abonando(false)
 										}
 									})
 								} else {
 									document.querySelector('.js-abono-remision').value = ''
 									document.querySelector('.js-tipoDePago-select').value = ''
 									$('#abonarRemisionModal').closeModal({})
+                                    setTimeout(function(){instance.abonando(false)}, 500)
 								}
 							})
 						}
@@ -1870,20 +1906,24 @@ Template.remisiones.onCreated(function () {
 					Meteor.call('createPago', data, function (e, r) {
 						if (e) {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
+                            instance.abonando(false)
 						} else {
 							Meteor.call('updateRemision', {_id: instance.remisionAbierta()._id}, {$set: {adeudo: nuevaDeuda}},function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', {_id: r}, function (error, result) {
 										if (error) {
 											Materialize.toast('La remisión no se actualizó pero el pago si, favor de contactar al gerente para elminar el pago', 5000, 'red')
+                                            instance.abonando(false)
 										} else {
 											Materialize.toast('Hubo un error al actualizar la remisión', 3000, 'red')
+                                            instance.abonando(false)
 										}
 									})
 								} else {
 									document.querySelector('.js-abono-remision').value = ''
 									document.querySelector('.js-tipoDePago-select').value = ''
 									$('#abonarRemisionModal').closeModal({})
+                                    setTimeout(function(){instance.abonando(false)}, 500)
 								}
 							})
 						}
@@ -1891,9 +1931,11 @@ Template.remisiones.onCreated(function () {
 				}
 			} else if(preAbono == 0){
 				Materialize.toast('El abono no puede ser 0.', 4000, 'red')
+                instance.abonando(false)
 				$('.js-abono-remision').focus()
 			} else if(preAbono < 0) {
 				Materialize.toast('El abono no puede ser negativo.', 4000, 'red')
+                instance.abonando(false)
 				$('.js-abono-remision').focus()
 			}
 		},
@@ -1952,6 +1994,34 @@ Template.remisiones.onCreated(function () {
 			instance.descuentoContado(0),
 			window.localStorage.removeItem("remisionAbierta")
 		},
+        'click .js-remision-siguiente' (e){
+            e.preventDefault()
+            if(instance.idRemisionSiguiente() != undefined){
+                window.localStorage.remisionAbierta = instance.idRemisionSiguiente()
+                instance.catalyzer(instance.catalyzer() + 1)
+                instance.catalyzerNav(instance.catalyzerNav() + 1)
+            }
+            
+            
+        },
+        'keyup .js-remision-folio' (e){
+            let folio = e.target.value
+            folio = folio.toUpperCase()
+            const idRemisionFolio = Collections.Remisiones.findOne({folio: folio})
+            if(idRemisionFolio != undefined){
+                window.localStorage.remisionAbierta = idRemisionFolio._id
+                instance.catalyzerFolio(instance.catalyzerFolio() + 1)
+                instance.catalyzerNav(instance.catalyzerNav() + 1)
+            }
+        },
+        'click .js-remision-anterior' (e){
+            e.preventDefault()
+            if(instance.idRemisionAnterior() != undefined){
+                window.localStorage.remisionAbierta = instance.idRemisionAnterior()
+                instance.catalyzer(instance.catalyzer() + 1)
+                instance.catalyzerNav(instance.catalyzerNav() + 1)
+            }
+        },
 		// ENTREGAR REMISION
 		'click .js-entregar-remision' (e) {
 			if (instance.remisionAbierta().idSucursal==window.localStorage.sucursal) {

@@ -7,11 +7,27 @@
 				<div class="header-titulo">
 					Remisiones
 				</div>
+                <!-- INPUT SEARCH -->
+                <div class="input-field js-search">
+                  <i class="material-icons prefix">find_in_page</i>
+                  <input id="icon_prefix" type="text" class="validate js-remision-folio">
+                  <label for="icon_prefix">Buscar</label>
+                </div>
 				{{#if instance.remisionCerrada}}
 				<div class="boton-editar-remision js-edit-remision z-depth-1">
 					<i class='material-icons'>mode_edit</i>
 				</div>
+                <div class="">
+                        <a class="btn-floating btn-large waves-effect waves-light red js-remision-anterior"><i class="material-icons">arrow_back</i></a>
+                        <a class="btn-floating btn-large waves-effect waves-light red js-remision-siguiente"><i class="material-icons">arrow_forward</i></a>
+                </div>
 				{{/if}}
+                {{#if instance.remisionAbierda}}
+                <div class="">
+                    <a class="btn-floating btn-large waves-effect waves-light red js-remision-anterior"><i class="material-icons">arrow_back</i></a>
+                    <a class="btn-floating btn-large waves-effect waves-light red js-remision-siguiente"><i class="material-icons">arrow_forward</i></a>
+                </div>
+                {{/if}}
 			</div>
 			<div class="header-right">
 				<div class="header-botones">
@@ -614,9 +630,16 @@
 					<div class="modal-cancel js-abono-remision-cancel waves-effect waves-proyecto">
 						CANCELAR
 					</div>
-					<div class="modal-confirm js-abono-remision-accept waves-effect waves-proyecto">
+                    {{#if parent.abonando}}
+                    <div class="modal-confirm waves-effect waves-proyecto" style="background-color:gray;">
+						ABONANDO
+					</div>
+                    {{else}}
+                    <div class="modal-confirm js-abono-remision-accept waves-effect waves-proyecto">
 						ACEPTAR
 					</div>
+                    {{/if}}
+					
 				</div>
 			</div>
 		</form>

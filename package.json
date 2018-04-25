@@ -9,7 +9,7 @@
   "dependencies": {
     "atob": "^2.0.3",
     "autonumeric": "^2.0.12",
-    "aws-sdk": "^2.213.1",
+    "aws-sdk": "^2.214.1",
     "babel-runtime": "^6.23.0",
     "base64-string-s3": "0.0.1",
     "bullseye": "^1.5.0",
