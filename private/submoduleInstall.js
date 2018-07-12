@@ -11,3 +11,4 @@ shell.exec('git submodule init')
 // output = shell.exec('git submodule add https://bitbucket.org/BMTASK/bmthealthcheck.git packages/bmthealthcheck --force', {silent:false}).stdout;
 // shell.exec('git submodule update --remote')
 shell.exec('git submodule sync')
+shell.exec('git submodule update')
