@@ -10,6 +10,11 @@ echo "=> Copying the app"
 cp -R /app $COPIED_APP_PATH
 cd $COPIED_APP_PATH
 
+echo "=> Executing git submodules"
+git submodule init
+git submodule sync
+git submodule update
+
 echo "=> Executing NPM install --production"
 meteor npm install --production
 
