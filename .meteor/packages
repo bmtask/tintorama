@@ -86,3 +86,7 @@ bmt:healthcheck
 dispatch:mocha
 dynamic-import
 percolate:synced-cron
+
+meteorhacks:kadira
+#meteorhacks:kadira-profiler
+meteorhacks:zones
