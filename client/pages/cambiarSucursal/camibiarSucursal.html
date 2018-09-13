@@ -1,0 +1,18 @@
+<template name="cambiarSucursal">
+	{{> loginStyles }}
+	<div class='logo-block'>
+		<div class="logoTintorama">
+			<img src="/logos/tintoramaLogo.png" alt=""/>
+		</div>
+		<div class='page-title'><span>Seleccione la sucursal en la que se encuentra laborando:</span></div>
+	</div>
+	<div class='cards2'>
+		<div class='cards'>
+			{{#each sucursal in instance.sucursales}}
+			<div class='z-depth-1 sucursal-card js-sucursal-card' rel='{{sucursal._id}}'>
+				<div class='nombre-card'>{{sucursal.nombre}}</div>
+			</div>
+			{{/each}}
+		</div>
+	</div>
+</template>
