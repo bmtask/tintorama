@@ -68,7 +68,7 @@ Meteor.methods({
 				}
 					break;
 			case 'reimpresion':
-				if (data=="Matris") {
+				if (data=="imprimir1") {
 					return true
 				} else {
 					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')

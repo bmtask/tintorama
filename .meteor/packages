@@ -85,3 +85,7 @@ bmt:reactive-aggregate
 dispatch:mocha
 dynamic-import@0.2.0
 percolate:synced-cron
+
+meteorhacks:kadira
+#meteorhacks:kadira-profiler
+meteorhacks:zones

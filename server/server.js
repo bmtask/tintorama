@@ -37,6 +37,11 @@ S3.config = {
  * Fin de facebook login
  */
 
+Kadira.connect('8TWvcxcNA9gWNhuXT', 'd305de20-b233-4c39-a7c3-9194511cdb1e',{
+	endpoint: "http://bmtkadira.tk:10001"
+});
+
+
 Meteor.startup(function() {
 
   SyncedCron.add({
