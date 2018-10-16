@@ -16,7 +16,7 @@
     "contra": "^1.9.4",
     "crossvent": "^1.5.5",
     "datatables.net-keytable": "^2.2.1",
-    "fibers": "^1.0.15",
+    "fibers": "^3.0.0",
     "inputmask": "^3.3.7",
     "jquery-asColorPicker": "^0.4.3",
     "lodash": "^4.17.4",
@@ -36,8 +36,8 @@
     "xmldom": "^0.1.27"
   },
   "devDependencies": {
+    "bcrypt": "^3.0.1",
     "grunt": "^1.0.1",
-    "bcrypt": "^1.0.2",
     "grunt-autoprefixer": "^3.0.4",
     "grunt-cli": "^1.2.0",
     "grunt-contrib-watch": "^1.0.0"
