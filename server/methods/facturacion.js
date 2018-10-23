@@ -11,7 +11,7 @@ import { Email } from 'meteor/email'
 
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
 
-const facturasEmail = 'monche_9@hotmail.com'
+const facturasEmail = 'facturastintoramas@gmail.com'
 
 var client = s3.createClient({
 	s3Client: new AWS.S3({
