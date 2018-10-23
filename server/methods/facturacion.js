@@ -11,7 +11,7 @@ import { Email } from 'meteor/email'
 
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
 
-const facturasEmail = 'ramon.sepulveda@bmtask.com'
+const facturasEmail = 'monche_9@hotmail.com'
 
 var client = s3.createClient({
 	s3Client: new AWS.S3({
@@ -1026,7 +1026,10 @@ DoctoRelacionado.ImpSaldoInsoluto=[`+numeral(totalRemision).subtract(pagos).form
 				_id: pago._id
 			}, updateObj)
 			Meteor.call('sendEmail',{
-				to: facturasEmail,
+				to: [
+					facturasEmail,
+					pedido.archivosFactura.correo
+				],
 				from: "contacto@laundrybox.com.mx",
 				subject: "Complemento de Pago Generado",
 				text: "Buenas tardes, se le envía el complemento de pago generado",
