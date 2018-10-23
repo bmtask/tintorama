@@ -11,6 +11,8 @@ import { Email } from 'meteor/email'
 
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
 
+const facturasEmail = 'monche_9@hotmail.com'
+
 var client = s3.createClient({
 	s3Client: new AWS.S3({
 		accessKeyId: "AKIAJAKAVLU3NGCEUQQQ",
@@ -527,7 +529,10 @@ Meteor.methods({
 						//enviar factura por correo
 						try{
 							Meteor.call('sendEmail',{
-								to: facturaInfo.correo,
+								to: [
+									facturaInfo.correo, 
+									facturasEmail
+								],
 								from: "contacto@laundrybox.com.mx",
 								subject: "Factura Generada",
 								text: "Buenas tardes, se le envía la factura solicitada",
@@ -544,11 +549,11 @@ Meteor.methods({
 									// },
 									{
 										fileName: 'factura.pdf',
-										filePath: updateObj.$set.archivosFactura.pdfPath
+										path: updateObj.$set.archivosFactura.pdfPath
 									},
 									{
 										fileName: 'factura.xml',
-										filePath: updateObj.$set.archivosFactura.xmlPath
+										path: updateObj.$set.archivosFactura.xmlPath
 									}
 								]
 							})
@@ -1021,6 +1026,35 @@ DoctoRelacionado.ImpSaldoInsoluto=[`+numeral(totalRemision).subtract(pagos).form
 			Collections.Pagos.update({
 				_id: pago._id
 			}, updateObj)
+			Meteor.call('sendEmail',{
+				to: [
+					facturasEmail,
+					pedido.archivosFactura.correo
+				],
+				from: "contacto@laundrybox.com.mx",
+				subject: "Complemento de Pago Generado",
+				text: "Buenas tardes, se le envía el complemento de pago generado",
+				attachments:[
+					// {   // use URL as an attachment
+					// 	filename: 'factura.pdf',
+					// 	content: facturaResponse.pdf,
+					// 	encoding: 'base64'
+					// },
+					// {   // use URL as an attachment
+					// 	filename: 'factura.xml',
+					// 	content: facturaResponse.xml,
+					// 	encoding: 'base64'
+					// },
+					{
+						fileName: 'pago.pdf',
+						path: updateObj.$set.archivosFactura.pdfPath
+					},
+					{
+						fileName: 'pago.xml',
+						path: updateObj.$set.archivosFactura.xmlPath
+					}
+				]
+			})
 		}else {
 			throw new Meteor.Error(facturaResponse.error)
 		}
