@@ -124,8 +124,13 @@ Meteor.methods({
 		}
 
 		let condicionesDePago='Contado',
-			condicionesDePago2='PUE',
 			clavePago="01"
+		
+		if(remision&&remision.metodoPago){
+			condicionesDePago2 = remision.metodoPago
+		}else{
+			condicionesDePago2 = 'PUE'
+		}
 		//console.log(serie);
 
 		// for (let producto of productosPedido) {
@@ -696,4 +701,331 @@ Meteor.methods({
 		}
 		return facturaResponse
 	},
+	'remisionPPD' (id) {
+		check(id, String);
+		const updateObj = {}
+		updateObj.$set = {
+			metodoPago : 'PPD'
+		}
+		return Collections.Remisiones.update(id, updateObj);
+	},
+	'remisionPUE' (id) {
+		check(id, String);
+		const updateObj = {}
+		updateObj.$set = {
+			metodoPago : 'PUE'
+		}
+		return Collections.Remisiones.update(id, updateObj);
+	},
+	'cancelarTimbrePago' (idPago){
+		check(idPago, String);
+        let pago = Collections.Pagos.findOne({
+            _id: idPago
+        })
+        if(!pago.archivosFactura&&!pago.facturado){
+            throw new Meteor.Error('Error, el pago no tiene una factura asignada')
+        }
+        var url = facturacionUrl;
+		let request = _.extend({
+			uuid: pago.archivosFactura.facturaId,
+		},facturacion);
+		var args = {
+			request : request
+		};
+		/*var args = {
+			request : {
+				uuid: currentPedido.archivosFactura.facturaId,
+				//informacion de configuracion
+				emisorRFC: 'TCM970625MB1',
+				UserID: 'UsuarioPruebasWS',
+				UserPass: 'b9ec2afa3361a59af4b4d102d3f704eabdf097d4'
+			}
+		};*/
+		// Se usan modulos npm soap y putter
+		// Soap es para poder realizar request a servicios externos a travez de metodos pre contruidos
+		// Putter nos sirve para subir los archivos que regresa nuestro request de facturacionmoderna a s3 y convertirlos de base64
+		// a xml o pdf en el proceso
+		// Future junto con el metodo de metoer de wrapAsync nos ayudan a hacer una funcion o metodo syncrono para asi obligar a la rutina que
+		// se esta corriendo a esperar el valor o resultado de dicho metodo
+		let soap = Npm.require('soap'),
+			futFactura = new Future();
+		facturaCreateClient = Meteor.wrapAsync(soap.createClient)
+		facturaCreateClient(url, function(err, client) {
+			client.Timbrado_ManagerService.Timbrado_ManagerPort.requestCancelarCFDI(args, function(err, result) {
+				if (err) {
+					// console.log(err)
+					futFactura.return({
+						success:0,
+						error:err
+					})
+				}
+				else {
+					futFactura.return({
+						success:1,
+					})
+				}
+			})
+        })
+        let facturaResponse = futFactura.wait(),
+		updateObj = {}
+		if (facturaResponse.success) {
+			updateObj.$set = {}
+			updateObj.$push = {}
+
+			updateObj.$push.pastArchivosFactura={
+				pdfPath:pago.archivosFactura.pdfPath,
+				xmlPath:pago.archivosFactura.xmlPath,
+				facturaId:pago.archivosFactura.facturaId
+			}
+
+			if (pago.archivosFactura.fechaEmision) {
+				updateObj.$push.pastArchivosFactura.fechaEmision = pago.archivosFactura.fechaEmision
+			}
+			if (pago.archivosFactura.rfc) {
+				updateObj.$push.pastArchivosFactura.rfc = pago.archivosFactura.rfc
+			}
+			
+
+			updateObj.$set.facturado = false
+            updateObj.$set.archivosFactura = {}
+            
+            Collections.Pagos.update({
+                _id: pago._id
+            }, updateObj)
+
+			/// Tenemos que buscar la factura que tenga el id correspondiente a la factura y que tenga su campo de facturado como true. Una vez identificado, cambiar el campo de facturado a false.
+			// let facturaId = currentPedido.archivosFactura.facturaId
+			// facturaObj = Facturas.findOne({"facturado":true, "facturaId":facturaId})
+			// if(facturaObj){
+			// 	idDoc = facturaObj._id
+			// 	updateDoc = { "$set": { "facturado":false } }
+			// 	Meteor.call('updateFactura',idDoc, updateDoc)
+			// }
+		}
+		else {
+			throw new Meteor.Error(facturaResponse.error)
+		}
+		return facturaResponse
+    },
+    'timbrarPago' (idPago){
+		check (idPago, String)
+        let pago = Collections.Pagos.findOne({
+            _id: idPago
+        })
+        if(!pago){
+            throw new Meteor.Error('Error, no se pudo identificar el pedido')
+		}
+        let pedido = Collections.Remisiones.findOne({
+            _id: pago.idRemision
+		})
+		let sucursal = Collections.Sucursales.findOne({
+			_id: pago.idSucursal
+		})
+        let pagos = Collections.Pagos.find({
+            idRemision: pago.idRemision
+        }).fetch().reduce((acu, v) => {
+            return acu + v.cantidad
+		}, 0)
+        let conceptoPago = Collections.TiposDePago.findOne({
+            _id: pago.idTipoDePago
+        })
+        let cantPagos = Collections.Pagos.find({
+            idRemision: pago.idRemision
+        }).fetch().length
+        let idPedido = pago.idPedido
+		let fechaPago = new Date(pago.fecha || pago.createdAt).toISOString().split('.')[0]
+		let prendasRemision = Collections.PrendasRemision.find({
+			idRemision: pago.idRemision
+		}).fetch(),
+		numeral = Npm.require('numeral')
+		subTotalRemision = 0,
+		// descuento = 0,
+		totalRemision = 0,
+		impuestos = { 'IVA': {tasa: '16.00', importe: 0, impuesto: "002"} },
+		conceptosString = ``,
+		supuestoTotal = 0,
+		prodCont=1,
+		totalImpuesto=0
+		// Se barre atravez de los ProductoExistencias de nuestro pedido para obtener subtotales, impuestos ,totales y cantidades
+		// A la par que se obtiene la informacion vamos construyendo el string de conceptos por producto
+		for (let producto of prendasRemision) {
+			subtotalProducto = (producto.importe)/1.16,
+			// totalProducto =  +((producto.importe).toFixed(2)),
+			totalProducto =  +(producto.importe),
+			subtotalDescuento = subtotalProducto
+			impuestos['IVA'].importe += +(totalProducto - subtotalProducto)
+			if(producto.descuento){
+				subtotalDescuento = subtotalProducto - (producto.descuento/1.16)
+			}
+			subTotalRemision += +(subtotalProducto)
+			totalRemision += +(totalProducto)
+			prodCont++
+		}
+		if (pedido.descuento!=0) {
+			totalRemision -= pedido.descuento
+			impuestos['IVA'].importe -= ((pedido.descuento/1.16)*.16)
+		}
+		if (pedido.cargo!=0) {
+			subTotalRemision += pedido.cargo/1.16
+			totalRemision += +pedido.cargo
+			impuestos['IVA'].importe += ((pedido.cargo/1.16)*.16)
+		}
+		subTotalRemision = +((subTotalRemision).toFixed(2))
+		totalRemision = +((totalRemision).toFixed(2))
+		// subTotalRemision = toFixed(subTotalRemision,2)
+		// totalRemision = toFixed(totalRemision,2)
+        if(!pedido||!pedido.archivosFactura){
+            throw new Meteor.Error('Error, no se pudo identificar la factura')
+        }
+        let folioSerie = Collections.FacturasRecibos.find().count() + 1
+        // console.log(pago, pedido)
+        let str = `[ReciboPagos]
+Serie=RP
+Folio=`+folioSerie+`
+Fecha=asignarFecha
+NoCertificado=
+LugarExpedicion=`+datosFacturacion.codigoPostal+`
+
+[DatosAdicionales]
+tipoDocumento=RECIBO DE PAGO
+observaciones=
+plantillaPDF=pagos
+logotipo=`+datosFacturacion.logotipo+`
+
+[Emisor]
+Rfc=`+sucursal.rfc+`
+Nombre=`+sucursal.razonSocial+`
+RegimenFiscal=601
+
+[Receptor]
+Rfc=`+pedido.archivosFactura.rfc+`
+Nombre=`+pedido.archivosFactura.nombre+`
+
+[ComplementoPagos]
+Version=1.0
+
+[Pago#1]
+FechaPago=`+fechaPago+`
+FormaDePagoP=`+conceptoPago.clave+`
+MonedaP=MXN
+TipoCambioP=
+Monto=`+numeral(pago.cantidad).format('0.00')+`
+NumOperacion=
+RfcEmisorCtaOrd=
+NomBancoOrdExt=
+CtaOrdenante=
+RfcEmisorCtaBen=
+CtaBeneficiario=
+TipoCadPago=
+CertPago=
+CadPago=
+SelloPago=
+
+DoctoRelacionado.IdDocumento=[`+pedido.archivosFactura.facturaId+`]
+DoctoRelacionado.Serie=[]
+DoctoRelacionado.Folio=[]
+DoctoRelacionado.MonedaDR=[MXN]
+DoctoRelacionado.TipoCambioDR=[]
+DoctoRelacionado.MetodoDePagoDR=[PPD]
+DoctoRelacionado.NumParcialidad=[`+cantPagos+`]
+DoctoRelacionado.ImpSaldoAnt=[`+numeral(totalRemision).add(pago.cantidad).subtract(pagos).format('0.00')+`]
+DoctoRelacionado.ImpPagado=[`+numeral(pago.cantidad).format('0.00')+`]
+DoctoRelacionado.ImpSaldoInsoluto=[`+numeral(totalRemision).subtract(pagos).format('0.00')+`]`
+        var strBase = Buffer.from(str).toString('base64');
+		console.log(str)
+		// throw new Meteor.Error('Error, no se pudo identificar el pedido')
+        // Direccion y configuracion para el request de facturacionmoderna
+        var url = facturacionUrl;
+        let request = _.extend({
+            //informacion del layout a timprar codificado en base64
+            text2CFDI: new Buffer(str).toString('base64'),
+            //text2CFDI: str2,
+            //configuracion fija
+            generarCBB: true,
+            generarTXT: true,
+            generarPDF: true,
+        },facturacion);
+        var args = {
+            request : request
+        };
+        // Se usan modulos npm soap y putter
+        // Soap es para poder realizar request a servicios externos a travez de metodos pre contruidos
+        // Putter nos sirve para subir los archivos que regresa nuestro request de facturacionmoderna a s3 y convertirlos de base64
+        // a xml o pdf en el proceso
+        // Future junto con el metodo de metoer de wrapAsync nos ayudan a hacer una funcion o metodo syncrono para asi obligar a la rutina que
+		// se esta corriendo a esperar el valor o resultado de dicho metodo
+		let soap = Npm.require('soap'),
+		futFactura = new Future(),
+		Putter = Npm.require('base64-string-s3'),
+		options = { 
+			key: 'AKIAJAKAVLU3NGCEUQQQ',
+			secret: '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',
+			bucket: 'bmttintorama',
+			region: 'us-east-2'
+		},
+		putterXML = new Putter2(options),
+		putterPDF = new Putter2(options)
+        facturaCreateClient = Meteor.wrapAsync(soap.createClient)
+        facturaCreateClient(url, function(err, client) {
+            client.Timbrado_ManagerService.Timbrado_ManagerPort.requestTimbrarCFDI(args, function(err, result) {
+                if (err) {
+                    // console.log(err)
+                    futFactura.return({
+                        success:0,
+                        error:err
+                    })
+                }
+                else {
+                    //sacar UUID
+                    let xml = result.return.xml.$value;
+                    let doc = new DOMParser().parseFromString(atob(xml));
+                    let UUID=doc.documentElement.getElementsByTagName("tfd:TimbreFiscalDigital")[0].getAttribute("UUID");
+					// console.log(UUID, result.return.xml.$value)
+					putterXML.put(result.return.xml.$value,pago.idRemision+'/'+UUID+'/factura.xml','text/xml','public-read')
+					putterPDF.put(result.return.pdf.$value,pago.idRemision+'/'+UUID+'/factura.pdf','application/pdf','public-read')		
+                    futFactura.return({
+                        success:1,
+                        UUID:UUID,
+                        pdf:result.return.pdf.$value,
+                        xml:result.return.xml.$value
+                    })
+                }
+            })
+        })
+		let facturaResponse = futFactura.wait()
+		if(facturaResponse.success){
+			let updateObj = {}
+			updateObj.$set = {}
+			updateObj.$set.facturado = true
+			updateObj.$set.archivosFactura = {}
+			updateObj.$set.archivosFactura.fechaEmision = new Date()
+			updateObj.$set.archivosFactura.folioFactura = 'RP' + folioSerie
+			updateObj.$set.archivosFactura.pdfPath = 'https://bmttintorama.s3.us-east-2.amazonaws.com/'+pago.idRemision+'/'+facturaResponse.UUID+'/factura.pdf'
+			updateObj.$set.archivosFactura.xmlPath = 'https://bmttintorama.s3.us-east-2.amazonaws.com/'+pago.idRemision+'/'+facturaResponse.UUID+'/factura.xml'
+			updateObj.$set.archivosFactura.facturaId = facturaResponse.UUID;
+			// updateObj.$set.idFactura = idFactura
+			// Meteor.call('updatePago', pago._id, updateObj)
+			let idFactura = Collections.FacturasRecibos.insert({
+				"remision":pago.idRemision,
+				"pago":pago._id,
+				"concepto":str,
+				"facturado":true,
+				"fechaEmision":updateObj.$set.archivosFactura.fechaEmision,
+				"folioFactura":updateObj.$set.archivosFactura.folioFactura,
+				"pdfPath":updateObj.$set.archivosFactura.pdfPath,
+				"xmlPath":updateObj.$set.archivosFactura.xmlPath,
+				"facturaId":updateObj.$set.archivosFactura.facturaId
+			})
+			updateObj.$set.idFactura = idFactura
+			console.log(updateObj)
+			Collections.Pagos.update({
+				_id: pago._id
+			}, updateObj)
+		}else {
+			throw new Meteor.Error(facturaResponse.error)
+		}
+        
+        // console.log(facturaResponse)
+        return facturaResponse
+    },
 })

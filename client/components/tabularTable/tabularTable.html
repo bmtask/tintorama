@@ -64,6 +64,16 @@
 	<i class="tabular-approve-button material-icons {{ this.selector }} {{ this.color }}" rel="{{ this._id }}">assignment_turned_in</i>
 </template>
 
+<template name="tabularPagosButton2">
+	<a href="{{ this.selector1 }}" target="_blank">
+		<i class="tabular-detail-button material-icons  {{ this.color }}" rel="{{ this._id }}">picture_as_pdf</i>
+	</a>
+	<a href="{{ this.selector2 }}" target="_blank">
+		<i class="tabular-detail-button material-icons  {{ this.color }}" rel="{{ this._id }}">attach_file</i>
+	</a>
+	<i class="tabular-approve-button material-icons {{ this.selector3 }} {{ this.color }}" rel="{{ this._id }}">cancel</i>
+</template>
+
 <template name="tabularassignmentti">
 	<i class="tabular-block-circle-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">assignment_turned_in</i>
 </template>

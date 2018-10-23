@@ -143,12 +143,14 @@ Meteor.methods({
 					password	: doc.password,
 					profile		: doc.profile,
 					idSucursal : doc.idSucursal,
+					idSucursal2 : doc.idSucursal2,
 				}),
 				updateDoc = {
 					$set: {
 						bloqueado			: false,
 						roles				: [doc.setRole],
 						idSucursal : doc.idSucursal,
+						idSucursal2 : doc.idSucursal2,
 						"emails.0.verified"	: true,
 					},
 				}

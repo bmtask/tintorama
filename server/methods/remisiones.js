@@ -13,7 +13,12 @@ Meteor.methods({
 	},
 	'deleteRemision' (data) {
 		check(data,Object);
-		return Collections.Remisiones.remove(data);
+		return Collections.Remisiones.update(data, {
+			$set:{
+				cancelado:1
+			}
+		})
+		// return Collections.Remisiones.remove(data);
 	},
 	//PRENDAS EN REMISIONES
 	'createPrendaRemision' (data) {
