@@ -15,8 +15,11 @@ git submodule init
 git submodule sync
 git submodule update
 
-echo "=> Executing NPM install --production"
-meteor npm install --production
+echo "=> Install Yarn"
+npm install yarn
+
+echo "=> Executing yarn install --production"
+yarn install --production
 
 echo "=> Executing Meteor Build..."
 export
@@ -58,4 +61,4 @@ echo " => BUNDLE_DIR"
 rm -rf $BUNDLE_DIR
 echo " => .meteor"
 rm -rf ~/.meteor
-rm /usr/local/bin/meteor
+# rm /usr/local/bin/meteor
