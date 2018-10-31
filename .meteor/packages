@@ -80,6 +80,7 @@ btafel:accounts-facebook-cordova
 bmt:bmt-simple-layout
 bmt:autoform-inputs
 bmt:reactive-aggregate
+bmt:exportcsv
 
 #testing
 dispatch:mocha

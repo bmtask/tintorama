@@ -1,5 +1,6 @@
 import { modalArray } from "meteor/bmt:bmt-simple-layout"
 import { Collections, TabularTables } from "/lib/collections/schema"
+import { downloadExcel } from '/client/lib/downloadExcel.js'
 
 const tabularSetDate = (instance, id, column) => {
 	let start = instance.dict.get(id + 'Start') || null,
@@ -168,9 +169,27 @@ const tabularTable = (...args) => {
 					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
 				}
 			}
+			if(ids[i].hasOwnProperty('excelBtn')){
+				let id = i,
+					elem = document.getElementById(id + '_wrapper').querySelector('.tabular-top-wrapper'),
+					eventSelector = ids[i].excelBtn || "genericExcelDownload"
+				Blaze.renderWithData(Template.tabularExcelBtn, { eventSelector: eventSelector }, document.querySelector('#' + id + '_wrapper .tabular-top-wrapper'))
+				if (ids[i].hasOwnProperty('hide') && ids[i].hide === 'all') {
+					elem.classList.add('with-btn')
+				}
+			}
 		}	//END IF undefined
 	}
 }
+
+Template.tabularTable.events({
+	'click .genericExcelDownload':function(e,instance){
+		console.log('generic click')
+		e.preventDefault()
+		const tableID = $(e.target).parent().parent().parent().attr('id')
+		downloadExcel(tableID)
+	}
+})
 
 Template.tabularTable.onCreated(function () {
 	const instance = this,
