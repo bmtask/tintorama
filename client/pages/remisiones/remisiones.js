@@ -82,14 +82,25 @@ Template.remisiones.onCreated(function () {
 		instance.catalyzerNav()
 		instance.catalyzerFolio()
 		const remisionAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta })
+		console.log(remisionAbierta)
 		if (remisionAbierta != undefined) {
-			const remisionesAnteriores = Collections.Remisiones.find({ createdAt: { $lt: remisionAbierta.createdAt } }).fetch()
+			const remisionesAnteriores = Collections.Remisiones.find({ 
+				$and:[
+					{ createdAt: { $lt: remisionAbierta.createdAt }},
+					{ idSucursal: remisionAbierta.idSucursal }
+				]
+			}).fetch()
 			if (remisionesAnteriores.length == 0) {
 
 			} else {
 				instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
 			}
-			const remisionesSiguientes = Collections.Remisiones.findOne({ createdAt: { $gt: remisionAbierta.createdAt } })
+			const remisionesSiguientes = Collections.Remisiones.findOne({ 
+				$and: [
+					{ createdAt: { $gt: remisionAbierta.createdAt }},
+					{ idSucursal: remisionAbierta.idSucursal }
+				]
+			})
 			if (remisionesSiguientes == undefined) {
 
 			} else {
