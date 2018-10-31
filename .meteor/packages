@@ -81,6 +81,7 @@ bmt:bmt-simple-layout
 bmt:autoform-inputs
 bmt:reactive-aggregate
 bmt:healthcheck
+bmt:exportcsv
 
 #testing
 dispatch:mocha
