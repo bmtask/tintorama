@@ -1,0 +1,24 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: tintorama-ingress
+  annotations:
+    kubernetes.io/ingress.class: traefik
+    traefik.frontend.passHostHeader: "false"
+    traefik.frontend.priority: "1"
+spec:
+  rules:
+  - host: tintorama.develbmt.ml
+    http:
+      paths:
+      - path: /
+        backend:
+          serviceName: tintorama
+          servicePort: 80
+  - host: tintorama.tk
+    http:
+      paths:
+      - path: /
+        backend:
+          serviceName: tintorama
+          servicePort: 80

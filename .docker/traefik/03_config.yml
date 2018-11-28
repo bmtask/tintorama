@@ -1,0 +1,20 @@
+# define Traefik configuration
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: traefik-config
+data:
+  traefik.toml: |
+    # traefik.toml
+    defaultEntryPoints = ["http"]
+    [entryPoints]
+      [entryPoints.http]
+      address = ":80"
+        # [entryPoints.http.auth.forward]
+        # address = "http://forward-oauth:4181"
+      [entryPoints.https]
+      address = ":443"
+        [entryPoints.https.tls]
+      #   [entryPoints.https.auth.forward]
+      #   address = "http://forward-oauth:4181"
+    
