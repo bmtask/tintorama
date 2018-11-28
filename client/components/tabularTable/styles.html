@@ -287,15 +287,14 @@
 			background-color: var(--color-bg-elements);
 		}
 		table.table-proyecto > thead > tr > th {
-			color: var(--color-white);
-			font-family: var(--proyecto-font-title);
+			color: white;
+			font-family: 'Source Sans Pro', sans-serif;
 			font-weight: normal;
 			font-size: 16px;
 			border-radius: 0;
 		}
 		table.table-proyecto > thead > tr > th:not(:last-child) {
-			border-right: 1px solid;
-			border-color: var(--color-table-border);
+			border-right: 1px solid var(--color-table-border);
 		}
 		table.table-proyecto > tbody > tr > td {
 			font-weight: lighter;
@@ -321,10 +320,6 @@
 			font-size: 24px;
 			cursor: pointer;
 
-		}
-		.tabular-viewColor-button{
-			font-size: 24px;
-			cursor: default;
 		}
 		.tabular-delete-button,
 		.tabular-table-icon.fa {
@@ -463,7 +458,7 @@
 			align-items: center;
 			justify-content: center;
 			width: 100%;
-			height: 100px;
+			height: 72px;
 			position: relative;
 		}
 		.tabular-top-wrapper.less-height {
@@ -583,13 +578,18 @@
 		.tabular-proyecto-add-btn {
 			background-color: var(--color-button-add);
 			color: #FFF;
+		}
+		.tabular-proyecto-add-btn > i.material-icons {
+			font-size: 30px;
+		}
+		.tabular-proyecto-add-btn:hover {
+			background-color: var(--color-button-add-hover);
+		}
+		.tabular-proyecto-floating-btn {
 			position: absolute;
 			right: 1%;
 			top: 50%;
 			transform: translateY(-50%);
-		}
-		.tabular-proyecto-add-btn:hover {
-			background-color: var(--color-button-add-hover);
 		}
 		/*@media (max-width: 992px) {
 			.tabular-top-wrapper {
@@ -614,23 +614,36 @@
 		.table-content-container.tabular-title-move::before {
 			top: -8px;
 		}
-
 		.tabularImage {
 			max-width: 30px;
 			max-height: 30px;
 		}
-
 		.truncate-div {
 			max-width: 100%;
 			display: flex;
 			justify-content: center;
 		}
-
 		.title-length {
 			max-width: 250px;
 		}
 		.keyTable-focus {
 			border: 1px solid blue !important;
+		}
+		.tabular-top-wrapper-btns {
+			width: 100%;
+			min-height: 64px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		.tabular-top-wrapper-btns > a {
+			margin-left: 12px;
+			margin-right: 12px;
+			width: 48px;
+			padding: 0;
+		}
+		.tabular-table-icon.material-icons {
+			font-size: 30px;
 		}
 	</style>
 </template>

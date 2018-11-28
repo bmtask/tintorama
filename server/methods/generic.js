@@ -209,41 +209,41 @@ Meteor.methods({
 			}
 		}
 	},
-	downloadExcel: function(params) {
-		check(params, Object)
-        let col = params.col || '';
-        let selector = params.selector || {};
-        let joins = params.joins || {};
-        let projection = params.projection || {};
-        let agg = params.aggregate || [];
-        let aggregate = [];
-        //console.log(projection);
+	// downloadExcel: function(params) {
+	// 	check(params, Object)
+    //     let col = params.col || '';
+    //     let selector = params.selector || {};
+    //     let joins = params.joins || {};
+    //     let projection = params.projection || {};
+    //     let agg = params.aggregate || [];
+    //     let aggregate = [];
+    //     //console.log(projection);
 
-        if(joins){
-            _.each(joins,function(v,k){
-                aggregate.push({$lookup:_.pick(v,'from','localField','foreignField','as')});
-                if(v.unwind){
-                    aggregate.push({$unwind:{path:'$'+v.as,preserveNullAndEmptyArrays:true}});
-                }
-            });
-        }
-        if(!_.isEmpty(aggregate)||!_.isEmpty(agg)){
-            aggregate.push({$match:selector});
-            aggregate=aggregate.concat(agg);
-            var collection = Collections[col].aggregate(aggregate);
-            //ReactiveAggregate(this, col, agregate)
-            //console.log(collection);
-        }else{
-            var collection = Collections[col].find(selector,projection).fetch();
-        }
-        //var collection = Collections[col].find(selector,projection).fetch();
-        var heading = true; // Optional, defaults to true
-        var delimiter = "," // Optional, defaults to ",";
-        return exportcsv.exportToCSV(collection, heading, delimiter);
-	},
-	customExcel: function(collection) {
-		var heading = true; // Optional, defaults to true
-		var delimiter = "," // Optional, defaults to ",";
-		return exportcsv.exportToCSV(collection, heading, delimiter);
-	}
+    //     if(joins){
+    //         _.each(joins,function(v,k){
+    //             aggregate.push({$lookup:_.pick(v,'from','localField','foreignField','as')});
+    //             if(v.unwind){
+    //                 aggregate.push({$unwind:{path:'$'+v.as,preserveNullAndEmptyArrays:true}});
+    //             }
+    //         });
+    //     }
+    //     if(!_.isEmpty(aggregate)||!_.isEmpty(agg)){
+    //         aggregate.push({$match:selector});
+    //         aggregate=aggregate.concat(agg);
+    //         var collection = Collections[col].aggregate(aggregate);
+    //         //ReactiveAggregate(this, col, agregate)
+    //         //console.log(collection);
+    //     }else{
+    //         var collection = Collections[col].find(selector,projection).fetch();
+    //     }
+    //     //var collection = Collections[col].find(selector,projection).fetch();
+    //     var heading = true; // Optional, defaults to true
+    //     var delimiter = "," // Optional, defaults to ",";
+    //     return exportcsv.exportToCSV(collection, heading, delimiter);
+	// },
+	// customExcel: function(collection) {
+	// 	var heading = true; // Optional, defaults to true
+	// 	var delimiter = "," // Optional, defaults to ",";
+	// 	return exportcsv.exportToCSV(collection, heading, delimiter);
+	// }
 })
