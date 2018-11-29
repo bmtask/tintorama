@@ -149,7 +149,7 @@ Template.remisiones.onCreated(function () {
 	instance.autorun(function () {
 		instance.catalyzer()
 		instance.catalyzerFolio()
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
 		if (window.localStorage.remisionPendiente && remisionesSub.ready()) {
 			if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
 				instance.remisionFacturada(false)
@@ -231,7 +231,7 @@ Template.remisiones.onCreated(function () {
 	instance.tiposDePago = new ReactiveField()
 	instance.autorun(function () {
 
-		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {}),
+		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: instance.idCliente()}),
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
 			prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', { idSucursal: window.localStorage.sucursal }),
@@ -240,7 +240,7 @@ Template.remisiones.onCreated(function () {
 			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', { _id: window.localStorage.sucursal }),
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
-			pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
+			pagosSub = instance.subscribe('simplePublish', 'Pagos', { idRemision: window.localStorage.remisionAbierta })
 
 		if (tiposDePagoSub.ready() && clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready()) {
 			instance.subscriptionReady(true)
@@ -393,7 +393,7 @@ Template.remisiones.onCreated(function () {
 		}
 	})
 	instance.autorun(function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
 		if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
 			let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt,
 				today = new Date();
@@ -405,7 +405,7 @@ Template.remisiones.onCreated(function () {
 		}
 	})
 	instance.autorun(function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
 		if (remisionesSub.ready()) {
 			$(document).keydown(function (e) {
 
