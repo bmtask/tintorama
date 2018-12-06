@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: tintoramabeta
-        image: gcr.io/astral-hold-203523/bitbucket-raymsa-tintorama:1.6
+        image: gcr.io/astral-hold-203523/bitbucket-raymsa-tintorama:1.7.1
         env:
           - name: ROOT_URL
             value: http://tintorama.tk
