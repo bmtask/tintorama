@@ -149,7 +149,8 @@ Template.remisiones.onCreated(function () {
 	instance.autorun(function () {
 		instance.catalyzer()
 		instance.catalyzerFolio()
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
+		const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: remisionAbierta })
 		if (window.localStorage.remisionPendiente && remisionesSub.ready()) {
 			if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
 				instance.remisionFacturada(false)
@@ -179,6 +180,7 @@ Template.remisiones.onCreated(function () {
 		} else if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
 			instance.idRemision({ idRemision: window.localStorage.remisionAbierta })
 			instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+			console.log('Remision abierta', Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
 			instance.idCliente(instance.remisionAbierta().idCliente)
 			instance.remPendientes({
 				idCliente: instance.idCliente()._id,
@@ -227,20 +229,81 @@ Template.remisiones.onCreated(function () {
 				instance.remisionEntregada(false)
 			}
 		}
+		if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
+			let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt,
+				today = new Date();
+			if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+				instance.editLock(false)
+			} else {
+				instance.editLock(true)
+			}
+			$(document).keydown(function (e) {
+
+				// HOT KEY DEVOLUCION
+				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+					let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
+					if (remAbierta == window.localStorage.sucursal) {
+						let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado,
+							facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado,
+							adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo,
+							total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total,
+							pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+						// pagosCortados = pagosRemision.map( (x) => {
+						// 	if (x.corteDeCaja==true) {
+						// 		return x
+						// 	}
+						// })
+						let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
+						if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
+							if (e.altKey) {
+								if (e.keyCode == 68) {
+									$('#devolucionModal').openModal();
+									$('#devolucionPassword').focus();
+									e.preventDefault()
+								}
+							}
+						} else if (pagoConCorte != undefined) {
+							if (e.altKey) {
+								if (e.keyCode == 68) {
+									//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+									Session.set('corteCajaNoCancel', true)
+								}
+							}
+						}
+						else if (adeudo == total) {
+							if (e.altKey) {
+								if (e.keyCode == 68) {
+									// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+									Session.set('toastRemPagos', true)
+								}
+							}
+						}
+					} else if (e.altKey) {
+						e.preventDefault()
+						if (e.keyCode == 68) {
+							// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+							Session.set('toastRemSucursal', true)
+						}
+					}
+				}
+			});
+		}
 	})
 	instance.tiposDePago = new ReactiveField()
 	instance.autorun(function () {
-
-		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: instance.idCliente()}),
+		const idCliente = instance.idCliente() ? instance.idCliente() : ''
+		const idSucursal = window.localStorage.sucursal ? window.localStorage.sucursal : ''
+		const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
+		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: idCliente}),
 			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
 			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
-			prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', { idSucursal: window.localStorage.sucursal }),
+			prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', { idSucursal: idSucursal }),
 			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
-			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', { idSucursal: window.localStorage.sucursal, bloqueado: false }),
-			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', { _id: window.localStorage.sucursal }),
+			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', { idSucursal: idSucursal, bloqueado: false }),
+			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', { _id: idSucursal }),
 			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
 			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
-			pagosSub = instance.subscribe('simplePublish', 'Pagos', { idRemision: window.localStorage.remisionAbierta })
+			pagosSub = instance.subscribe('simplePublish', 'Pagos', { idRemision: remisionAbierta })
 
 		if (tiposDePagoSub.ready() && clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready()) {
 			instance.subscriptionReady(true)
@@ -393,71 +456,121 @@ Template.remisiones.onCreated(function () {
 		}
 	})
 	instance.autorun(function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
-		if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
-			let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt,
-				today = new Date();
-			if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
-				instance.editLock(false)
-			} else {
-				instance.editLock(true)
-			}
-		}
+		// let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
+		// if (window.localStorage.remisionAbierta) {
+		// 	let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt,
+		// 		today = new Date();
+		// 	if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+		// 		instance.editLock(false)
+		// 	} else {
+		// 		instance.editLock(true)
+		// 	}
+		// 	$(document).keydown(function (e) {
+
+		// 		// HOT KEY DEVOLUCION
+		// 		if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+		// 			let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
+		// 			if (remAbierta == window.localStorage.sucursal) {
+		// 				let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado,
+		// 					facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado,
+		// 					adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo,
+		// 					total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total,
+		// 					pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+		// 				// pagosCortados = pagosRemision.map( (x) => {
+		// 				// 	if (x.corteDeCaja==true) {
+		// 				// 		return x
+		// 				// 	}
+		// 				// })
+		// 				let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
+		// 				if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							$('#devolucionModal').openModal();
+		// 							$('#devolucionPassword').focus();
+		// 							e.preventDefault()
+		// 						}
+		// 					}
+		// 				} else if (pagoConCorte != undefined) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+		// 							Session.set('corteCajaNoCancel', true)
+		// 						}
+		// 					}
+		// 				}
+		// 				else if (adeudo == total) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+		// 							Session.set('toastRemPagos', true)
+		// 						}
+		// 					}
+		// 				}
+		// 			} else if (e.altKey) {
+		// 				e.preventDefault()
+		// 				if (e.keyCode == 68) {
+		// 					// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+		// 					Session.set('toastRemSucursal', true)
+		// 				}
+		// 			}
+		// 		}
+		// 	});
+		// }
 	})
 	instance.autorun(function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
-		if (remisionesSub.ready()) {
-			$(document).keydown(function (e) {
+		// let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
+		// if (remisionesSub.ready()) {
+		// 	$(document).keydown(function (e) {
 
-				// HOT KEY DEVOLUCION
-				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
-					let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
-					if (remAbierta == window.localStorage.sucursal) {
-						let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado,
-							facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado,
-							adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo,
-							total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total,
-							pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
-						// pagosCortados = pagosRemision.map( (x) => {
-						// 	if (x.corteDeCaja==true) {
-						// 		return x
-						// 	}
-						// })
-						let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
-						if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
-							if (e.altKey) {
-								if (e.keyCode == 68) {
-									$('#devolucionModal').openModal();
-									$('#devolucionPassword').focus();
-									e.preventDefault()
-								}
-							}
-						} else if (pagoConCorte != undefined) {
-							if (e.altKey) {
-								if (e.keyCode == 68) {
-									//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
-									Session.set('corteCajaNoCancel', true)
-								}
-							}
-						}
-						else if (adeudo == total) {
-							if (e.altKey) {
-								if (e.keyCode == 68) {
-									// Materialize.toast('No existen pagos todavía.', 3000, 'red')
-									Session.set('toastRemPagos', true)
-								}
-							}
-						}
-					} else if (e.altKey) {
-						e.preventDefault()
-						if (e.keyCode == 68) {
-							// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
-							Session.set('toastRemSucursal', true)
-						}
-					}
-				}
-			});
-		}
+		// 		// HOT KEY DEVOLUCION
+		// 		if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+		// 			let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
+		// 			if (remAbierta == window.localStorage.sucursal) {
+		// 				let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado,
+		// 					facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado,
+		// 					adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo,
+		// 					total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total,
+		// 					pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+		// 				// pagosCortados = pagosRemision.map( (x) => {
+		// 				// 	if (x.corteDeCaja==true) {
+		// 				// 		return x
+		// 				// 	}
+		// 				// })
+		// 				let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
+		// 				if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							$('#devolucionModal').openModal();
+		// 							$('#devolucionPassword').focus();
+		// 							e.preventDefault()
+		// 						}
+		// 					}
+		// 				} else if (pagoConCorte != undefined) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+		// 							Session.set('corteCajaNoCancel', true)
+		// 						}
+		// 					}
+		// 				}
+		// 				else if (adeudo == total) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+		// 							Session.set('toastRemPagos', true)
+		// 						}
+		// 					}
+		// 				}
+		// 			} else if (e.altKey) {
+		// 				e.preventDefault()
+		// 				if (e.keyCode == 68) {
+		// 					// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+		// 					Session.set('toastRemSucursal', true)
+		// 				}
+		// 			}
+		// 		}
+		// 	});
+		// }
 	})
 	//PRUEBAS PARA NAVEGACION CON TECLADO
 	function startupRow(modalId, tableId) {
