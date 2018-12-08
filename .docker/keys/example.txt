@@ -1,0 +1,3 @@
+kubectl --kubeconfig="keys/kubeconfigprod.yaml" apply -f tintorama
+kubectl --kubeconfig="keys/kubeconfigprod.yaml" apply -f tintoramaBeta
+kubectl --kubeconfig="keys/kubeconfigprod.yaml" apply -f tintoramaBeta2

@@ -38,7 +38,7 @@ S3.config = {
  */
 
 Meteor.startup(function() {
-	Kadira.connect('mWxczH7nv3KYG3gja', 'b6d10700-76c0-4d75-bfa3-defb1b16e966',{
+	Kadira.connect('XyoTyjWQo5ciSKSDp', 'd23c42bc-a825-439d-a52d-fc8fe5081849',{
 		endpoint: "http://bmtkadira.tk:10001"
 	});
 

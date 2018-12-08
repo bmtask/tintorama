@@ -1,0 +1,27 @@
+# declare Traefik deployment
+kind: Deployment
+apiVersion: extensions/v1beta1
+metadata:
+  name: tintoramabeta2
+  labels:
+    app: tintoramabeta2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tintoramabeta2
+  template:
+    metadata:
+      labels:
+        app: tintoramabeta2
+    spec:
+      containers:
+      - name: tintoramabeta2
+        image: gcr.io/astral-hold-203523/bitbucket-raymsa-tintorama:1.7.1
+        env:
+          - name: ROOT_URL
+            value: http://tintorama.tk
+          - name: MONGO_URL
+            value: mongodb://165.227.254.62:27017/tintorama
+          - name: MONGO_OPLOG_URL
+            value: mongodb://165.227.254.62:27017/local
