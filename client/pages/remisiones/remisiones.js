@@ -1,5 +1,6 @@
 import { Collections } from "/lib/collections/schema.js"
-import MaterialDateTimePicker from 'material-datetime-picker';
+import MaterialDateTimePicker from 'material-datetime-picker'
+import { callMethod } from '../../../lib/utils/asyncMethod'
 
 Template.remisiones.onCreated(function () {
 	const instance = this
@@ -21,6 +22,10 @@ Template.remisiones.onCreated(function () {
 	instance.piezas = new ReactiveField(0)
 	instance.precio = new ReactiveField()
 	instance.remisionAbierta = new ReactiveField()
+	instance.remisionPendiente = new ReactiveField()
+	instance.idRemisionAbierta = new ReactiveField(window.localStorage.remisionAbierta)
+	instance.idRemisionPendiente = new ReactiveField(window.localStorage.remisionPendiente)
+	instance.prendasRemision = new ReactiveField([])
 	instance.servicios = new ReactiveField()
 	instance.serviciosSelect = new ReactiveField()
 	instance.servicioSucursalSelect = new ReactiveField({ porcentajeCobro: 1 })
@@ -78,35 +83,215 @@ Template.remisiones.onCreated(function () {
 	Session.set('elegirTipoPago', false)
 	Session.set('devolucionExitosa', false)
 	instance.remisionesId = new ReactiveField([])
-	instance.autorun(function () {
-		instance.catalyzerNav()
-		instance.catalyzerFolio()
-		const remisionAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta })
-		console.log(remisionAbierta)
-		if (remisionAbierta != undefined) {
-			const remisionesAnteriores = Collections.Remisiones.find({ 
-				$and:[
-					{ createdAt: { $lt: remisionAbierta.createdAt }},
-					{ idSucursal: remisionAbierta.idSucursal }
-				]
-			}).fetch()
-			if (remisionesAnteriores.length == 0) {
-
+	instance.autorun(async function (){
+		try{
+			const idRemisionAbierta = instance.idRemisionAbierta()
+			const idRemisionPendiente = instance.idRemisionPendiente()
+			const idSucursal = window.localStorage.sucursal
+			console.log('solicitar info - ', idRemisionAbierta, idRemisionPendiente, idSucursal)
+			const result = await callMethod('remisionInfo', idRemisionAbierta, idRemisionPendiente, idSucursal)
+			console.log(result)
+			instance.sucursal(result.sucrusal)
+			instance.remisionAbierta(result.remisionAbierta)
+			instance.remisionPendiente(result.remisionPendiente)
+			instance.prendasRemision(result.prendasRemision)
+			if (instance.remisionPendiente() && instance.remisionPendiente().facturado) {
+				instance.remisionFacturada(true)
 			} else {
-				instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
+				instance.remisionFacturada(false)
 			}
-			const remisionesSiguientes = Collections.Remisiones.findOne({ 
-				$and: [
-					{ createdAt: { $gt: remisionAbierta.createdAt }},
-					{ idSucursal: remisionAbierta.idSucursal }
-				]
-			})
-			if (remisionesSiguientes == undefined) {
+			instance.idRemision({ idRemision: instance.remisionPendiente() ? instance.remisionPendiente()._id : '' })
+			instance.idRemisionAnterior(result.remisionAnterior)
+			instance.idRemisionSiguiente(result.remisionSiguiente)
+			//autorun 2
+			instance.catalyzer()
+			instance.catalyzerFolio()
+			// const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
+			// let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: remisionAbierta })
+			if (idRemisionPendiente) {
+				if (instance.remisionPendiente().facturado == undefined || instance.remisionPendiente().facturado == false) {
+					instance.remisionFacturada(false)
+				} else {
+					instance.remisionFacturada(true)
+				}
+				instance.idRemision({ idRemision: instance.remisionPendiente() ? instance.remisionPendiente()._id : '' })
+				instance.remisionAbierta(result.remisionPendiente)
+				instance.idCliente(instance.remisionAbierta() ? instance.remisionAbierta().idCliente : '')
+				instance.remPendientes({
+					idCliente: instance.idCliente()._id,
+					$or:
+						[
+							{ entregado: false },
+							{ estado: 1 }
+						]
+				})
+				instance.clienteSeleccionado(result.cliente)
+				// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
+				instance.numPrendas(instance.remisionAbierta().numPrendas)
+				let Call = result.prendasRemision
+				// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+				let contadorPiezas = 0
+				for (let rem of Call) {
+					contadorPiezas += rem.piezas
+				}
+				instance.piezasTotales(contadorPiezas)
+			} else if (window.localStorage.remisionAbierta) {
+				instance.idRemision({ idRemision: idRemisionAbierta })
+				// instance.idRemision({ idRemision: window.localStorage.remisionAbierta })
+				instance.remisionAbierta(result.remisionAbierta)
+				// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+				// console.log('Remision abierta', Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+				instance.idCliente(instance.remisionAbierta() ? instance.remisionAbierta().idCliente : '')
+				instance.remPendientes({
+					idCliente: instance.idCliente()._id,
+					$or:
+						[
+							{ entregado: false },
+							{ estado: 1 }
+						]
+				})
+				let Call = result.prendasRemision
+				// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+				let contadorPiezas = 0
+				for (let rem of Call) {
+					contadorPiezas += rem.piezas
+				}
+				instance.piezasTotales(contadorPiezas)
+				instance.clienteSeleccionado(result.cliente)
+				// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
+				instance.numPrendas(instance.remisionAbierta().numPrendas)
+				instance.etiquetaActual(Collections.Etiquetas.findOne({ _id: instance.remisionAbierta().idEtiqueta }))
+				instance.prendaRemisionServicio('Seleccionar un elemento de la tabla')
+				instance.prendaRemisionCantidadServicio('--')
+				instance.prendaRemisionGrupo('--')
+				instance.prendaRemisionImporte('--')
+				instance.prendaRemisionNotas('Seleccionar un elemento de la tabla para ver detalles')
+				instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+				instance.categoria({ nombre: "Seleccionar Grupo" })
+				instance.piezas(0)
+				instance.piezasTotales()
+				instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
+				instance.descuentoContado(instance.remisionAbierta().descuento)
+				instance.cargo(instance.remisionAbierta().cargo)
+				let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
+					estadoRemision = instance.remisionAbierta().estado,
+					entragado = instance.remisionAbierta().entregado
+				instance.remisionAbono(abono.toFixed(2))
+				if (estadoRemision != 0) {
+					instance.remisionCerrada(true)
+					if (estadoRemision == 2) {
+						instance.remisionPagada(true)
+					} else {
+						instance.remisionPagada(false)
+					}
+				}
+				if (entragado == true) {
+					instance.remisionEntregada(true)
+				} else {
+					instance.remisionEntregada(false)
+				}
+			}
+			if (window.localStorage.remisionAbierta) {
+				let fechaCreacion = instance.remisionAbierta().createdAt
+				// let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt
+				let	today = new Date();
+				if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+					instance.editLock(false)
+				} else {
+					instance.editLock(true)
+				}
+				$(document).keydown(function (e) {
 
-			} else {
-				instance.idRemisionSiguiente(remisionesSiguientes._id)
+					// HOT KEY DEVOLUCION
+					if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+						let remAbierta = instance.remisionAbierta().idSucursal
+						// let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
+						if (remAbierta == window.localStorage.sucursal) {
+							let entregado = instance.remisionAbierta().entregado
+							// let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado
+							let	facturado = instance.remisionAbierta().facturado
+							// let	facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado
+							let	adeudo = instance.remisionAbierta().adeudo
+							// let	adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo
+							let	total = instance.remisionAbierta().total
+							// let	total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total
+							let	pagosRemision = result.pagos
+							// let	pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+							// pagosCortados = pagosRemision.map( (x) => {
+							// 	if (x.corteDeCaja==true) {
+							// 		return x
+							// 	}
+							// })
+							let pagoConCorte = result.pagoConCorte
+							// let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
+							if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
+								if (e.altKey) {
+									if (e.keyCode == 68) {
+										$('#devolucionModal').openModal();
+										$('#devolucionPassword').focus();
+										e.preventDefault()
+									}
+								}
+							} else if (pagoConCorte != undefined) {
+								if (e.altKey) {
+									if (e.keyCode == 68) {
+										//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+										Session.set('corteCajaNoCancel', true)
+									}
+								}
+							}
+							else if (adeudo == total) {
+								if (e.altKey) {
+									if (e.keyCode == 68) {
+										// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+										Session.set('toastRemPagos', true)
+									}
+								}
+							}
+						} else if (e.altKey) {
+							e.preventDefault()
+							if (e.keyCode == 68) {
+								// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+								Session.set('toastRemSucursal', true)
+							}
+						}
+					}
+				});
 			}
+		}catch(error){
+			console.log('error: ', error)
 		}
+	})
+	//autorun 1
+	instance.autorun(function () {
+		// instance.catalyzerNav()
+		// instance.catalyzerFolio()
+		// const remisionAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta })
+		// console.log(remisionAbierta)
+		// if (remisionAbierta != undefined) {
+		// 	const remisionesAnteriores = Collections.Remisiones.find({ 
+		// 		$and:[
+		// 			{ createdAt: { $lt: remisionAbierta.createdAt }},
+		// 			{ idSucursal: remisionAbierta.idSucursal }
+		// 		]
+		// 	}).fetch()
+		// 	if (remisionesAnteriores.length == 0) {
+
+		// 	} else {
+		// 		instance.idRemisionAnterior(remisionesAnteriores[remisionesAnteriores.length - 1]._id)
+		// 	}
+		// 	const remisionesSiguientes = Collections.Remisiones.findOne({ 
+		// 		$and: [
+		// 			{ createdAt: { $gt: remisionAbierta.createdAt }},
+		// 			{ idSucursal: remisionAbierta.idSucursal }
+		// 		]
+		// 	})
+		// 	if (remisionesSiguientes == undefined) {
+
+		// 	} else {
+		// 		instance.idRemisionSiguiente(remisionesSiguientes._id)
+		// 	}
+		// }
 	})
 	instance.autorun(function () {
 		if (Session.get('toastRemSucursal')) {
@@ -146,173 +331,183 @@ Template.remisiones.onCreated(function () {
 			Session.set('devolucionExitosa', false)
 		}
 	});
+	//autorun 2
 	instance.autorun(function () {
-		instance.catalyzer()
-		instance.catalyzerFolio()
-		const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: remisionAbierta })
-		if (window.localStorage.remisionPendiente && remisionesSub.ready()) {
-			if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
-				instance.remisionFacturada(false)
-			} else {
-				instance.remisionFacturada(true)
+		// instance.catalyzer()
+		// instance.catalyzerFolio()
+		// const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
+		// let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: remisionAbierta })
+		// if (window.localStorage.remisionPendiente && remisionesSub.ready()) {
+		// 	if (Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == undefined || Collections.Remisiones.findOne(window.localStorage.remisionPendiente).facturado == false) {
+		// 		instance.remisionFacturada(false)
+		// 	} else {
+		// 		instance.remisionFacturada(true)
 
-			}
-			instance.idRemision({ idRemision: window.localStorage.remisionPendiente })
-			instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }))
-			instance.idCliente(instance.remisionAbierta().idCliente)
-			instance.remPendientes({
-				idCliente: instance.idCliente()._id,
-				$or:
-					[
-						{ entregado: false },
-						{ estado: 1 }
-					]
-			})
-			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
-			instance.numPrendas(instance.remisionAbierta().numPrendas)
-			let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
-			let contadorPiezas = 0
-			for (let rem of Call) {
-				contadorPiezas += rem.piezas
-			}
-			instance.piezasTotales(contadorPiezas)
-		} else if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
-			instance.idRemision({ idRemision: window.localStorage.remisionAbierta })
-			instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
-			console.log('Remision abierta', Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
-			instance.idCliente(instance.remisionAbierta().idCliente)
-			instance.remPendientes({
-				idCliente: instance.idCliente()._id,
-				$or:
-					[
-						{ entregado: false },
-						{ estado: 1 }
-					]
-			})
-			let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
-			let contadorPiezas = 0
-			for (let rem of Call) {
-				contadorPiezas += rem.piezas
-			}
-			instance.piezasTotales(contadorPiezas)
-			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
-			instance.numPrendas(instance.remisionAbierta().numPrendas)
-			instance.etiquetaActual(Collections.Etiquetas.findOne({ _id: instance.remisionAbierta().idEtiqueta }))
-			instance.prendaRemisionServicio('Seleccionar un elemento de la tabla')
-			instance.prendaRemisionCantidadServicio('--')
-			instance.prendaRemisionGrupo('--')
-			instance.prendaRemisionImporte('--')
-			instance.prendaRemisionNotas('Seleccionar un elemento de la tabla para ver detalles')
-			instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
-			instance.categoria({ nombre: "Seleccionar Grupo" })
-			instance.piezas(0)
-			instance.piezasTotales()
-			instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
-			instance.descuentoContado(instance.remisionAbierta().descuento)
-			instance.cargo(instance.remisionAbierta().cargo)
-			let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
-				estadoRemision = instance.remisionAbierta().estado,
-				entragado = instance.remisionAbierta().entregado
-			instance.remisionAbono(abono.toFixed(2))
-			if (estadoRemision != 0) {
-				instance.remisionCerrada(true)
-				if (estadoRemision == 2) {
-					instance.remisionPagada(true)
-				} else {
-					instance.remisionPagada(false)
-				}
-			}
-			if (entragado == true) {
-				instance.remisionEntregada(true)
-			} else {
-				instance.remisionEntregada(false)
-			}
-		}
-		if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
-			let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt,
-				today = new Date();
-			if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
-				instance.editLock(false)
-			} else {
-				instance.editLock(true)
-			}
-			$(document).keydown(function (e) {
+		// 	}
+		// 	instance.idRemision({ idRemision: window.localStorage.remisionPendiente })
+		// 	instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }))
+		// 	instance.idCliente(instance.remisionAbierta().idCliente)
+		// 	instance.remPendientes({
+		// 		idCliente: instance.idCliente()._id,
+		// 		$or:
+		// 			[
+		// 				{ entregado: false },
+		// 				{ estado: 1 }
+		// 			]
+		// 	})
+		// 	instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
+		// 	instance.numPrendas(instance.remisionAbierta().numPrendas)
+		// 	let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+		// 	let contadorPiezas = 0
+		// 	for (let rem of Call) {
+		// 		contadorPiezas += rem.piezas
+		// 	}
+		// 	instance.piezasTotales(contadorPiezas)
+		// } else if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
+		// 	instance.idRemision({ idRemision: window.localStorage.remisionAbierta })
+		// 	instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+		// 	console.log('Remision abierta', Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+		// 	instance.idCliente(instance.remisionAbierta().idCliente)
+		// 	instance.remPendientes({
+		// 		idCliente: instance.idCliente()._id,
+		// 		$or:
+		// 			[
+		// 				{ entregado: false },
+		// 				{ estado: 1 }
+		// 			]
+		// 	})
+		// 	let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+		// 	let contadorPiezas = 0
+		// 	for (let rem of Call) {
+		// 		contadorPiezas += rem.piezas
+		// 	}
+		// 	instance.piezasTotales(contadorPiezas)
+		// 	instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
+		// 	instance.numPrendas(instance.remisionAbierta().numPrendas)
+		// 	instance.etiquetaActual(Collections.Etiquetas.findOne({ _id: instance.remisionAbierta().idEtiqueta }))
+		// 	instance.prendaRemisionServicio('Seleccionar un elemento de la tabla')
+		// 	instance.prendaRemisionCantidadServicio('--')
+		// 	instance.prendaRemisionGrupo('--')
+		// 	instance.prendaRemisionImporte('--')
+		// 	instance.prendaRemisionNotas('Seleccionar un elemento de la tabla para ver detalles')
+		// 	instance.prenda({ clave: "--", nombre: "Seleccionar Prenda", precio: 0, cantidad: 0 })
+		// 	instance.categoria({ nombre: "Seleccionar Grupo" })
+		// 	instance.piezas(0)
+		// 	instance.piezasTotales()
+		// 	instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
+		// 	instance.descuentoContado(instance.remisionAbierta().descuento)
+		// 	instance.cargo(instance.remisionAbierta().cargo)
+		// 	let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
+		// 		estadoRemision = instance.remisionAbierta().estado,
+		// 		entragado = instance.remisionAbierta().entregado
+		// 	instance.remisionAbono(abono.toFixed(2))
+		// 	if (estadoRemision != 0) {
+		// 		instance.remisionCerrada(true)
+		// 		if (estadoRemision == 2) {
+		// 			instance.remisionPagada(true)
+		// 		} else {
+		// 			instance.remisionPagada(false)
+		// 		}
+		// 	}
+		// 	if (entragado == true) {
+		// 		instance.remisionEntregada(true)
+		// 	} else {
+		// 		instance.remisionEntregada(false)
+		// 	}
+		// }
+		// if (window.localStorage.remisionAbierta && remisionesSub.ready()) {
+		// 	let fechaCreacion = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).createdAt,
+		// 		today = new Date();
+		// 	if (fechaCreacion.getDate() === today.getDate() && fechaCreacion.getMonth() === today.getMonth()) {
+		// 		instance.editLock(false)
+		// 	} else {
+		// 		instance.editLock(true)
+		// 	}
+		// 	$(document).keydown(function (e) {
 
-				// HOT KEY DEVOLUCION
-				if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
-					let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
-					if (remAbierta == window.localStorage.sucursal) {
-						let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado,
-							facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado,
-							adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo,
-							total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total,
-							pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
-						// pagosCortados = pagosRemision.map( (x) => {
-						// 	if (x.corteDeCaja==true) {
-						// 		return x
-						// 	}
-						// })
-						let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
-						if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
-							if (e.altKey) {
-								if (e.keyCode == 68) {
-									$('#devolucionModal').openModal();
-									$('#devolucionPassword').focus();
-									e.preventDefault()
-								}
-							}
-						} else if (pagoConCorte != undefined) {
-							if (e.altKey) {
-								if (e.keyCode == 68) {
-									//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
-									Session.set('corteCajaNoCancel', true)
-								}
-							}
-						}
-						else if (adeudo == total) {
-							if (e.altKey) {
-								if (e.keyCode == 68) {
-									// Materialize.toast('No existen pagos todavía.', 3000, 'red')
-									Session.set('toastRemPagos', true)
-								}
-							}
-						}
-					} else if (e.altKey) {
-						e.preventDefault()
-						if (e.keyCode == 68) {
-							// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
-							Session.set('toastRemSucursal', true)
-						}
-					}
-				}
-			});
-		}
+		// 		// HOT KEY DEVOLUCION
+		// 		if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta) {
+		// 			let remAbierta = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).idSucursal
+		// 			if (remAbierta == window.localStorage.sucursal) {
+		// 				let entregado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).entregado,
+		// 					facturado = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).facturado,
+		// 					adeudo = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).adeudo,
+		// 					total = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).total,
+		// 					pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+		// 				// pagosCortados = pagosRemision.map( (x) => {
+		// 				// 	if (x.corteDeCaja==true) {
+		// 				// 		return x
+		// 				// 	}
+		// 				// })
+		// 				let pagoConCorte = Collections.Pagos.findOne({ idRemision: window.localStorage.remisionAbierta, corteDeCaja: true })
+		// 				if (entregado == false && facturado == undefined && pagosRemision.length >= 1 && pagoConCorte == undefined) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							$('#devolucionModal').openModal();
+		// 							$('#devolucionPassword').focus();
+		// 							e.preventDefault()
+		// 						}
+		// 					}
+		// 				} else if (pagoConCorte != undefined) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							//Materialize.toast('Existe un corte de caja con el pago que desea cancelar', 3000, 'red')
+		// 							Session.set('corteCajaNoCancel', true)
+		// 						}
+		// 					}
+		// 				}
+		// 				else if (adeudo == total) {
+		// 					if (e.altKey) {
+		// 						if (e.keyCode == 68) {
+		// 							// Materialize.toast('No existen pagos todavía.', 3000, 'red')
+		// 							Session.set('toastRemPagos', true)
+		// 						}
+		// 					}
+		// 				}
+		// 			} else if (e.altKey) {
+		// 				e.preventDefault()
+		// 				if (e.keyCode == 68) {
+		// 					// Materialize.toast('Solo se pueden hacer devoluciones en la sucursal que se creó la remisión.', 4000, 'red')
+		// 					Session.set('toastRemSucursal', true)
+		// 				}
+		// 			}
+		// 		}
+		// 	});
+		// }
 	})
 	instance.tiposDePago = new ReactiveField()
-	instance.autorun(function () {
-		const idCliente = instance.idCliente() ? instance.idCliente() : ''
+	//autorun 3
+	instance.autorun(async function () {
+		const idCliente = instance.idCliente() ? instance.idCliente() : { _id: '' }
 		const idSucursal = window.localStorage.sucursal ? window.localStorage.sucursal : ''
 		const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
-		let clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: idCliente}),
-			categoriasSub = instance.subscribe('simplePublish', 'Categorias', {}),
-			prendasSub = instance.subscribe('simplePublish', 'Prendas', {}),
-			prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', { idSucursal: idSucursal }),
-			serviciosSub = instance.subscribe('simplePublish', 'Servicios', {}),
-			servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', { idSucursal: idSucursal, bloqueado: false }),
-			sucursalSub = instance.subscribe('simplePublish', 'Sucursales', { _id: idSucursal }),
-			tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {}),
-			asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {}),
-			pagosSub = instance.subscribe('simplePublish', 'Pagos', { idRemision: remisionAbierta })
+		// console.log(idCliente, idSucursal)
+		const result = await callMethod('getInfoAutorun3', idCliente._id, idSucursal)
+		// let clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: idCliente})
+		// let	categoriasSub = instance.subscribe('simplePublish', 'Categorias', {})
+		// let	prendasSub = instance.subscribe('simplePublish', 'Prendas', {})
+		// let	prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', { idSucursal: idSucursal })
+		let	serviciosSub = instance.subscribe('simplePublish', 'Servicios', {})
+		// let	servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', { idSucursal: idSucursal, bloqueado: false })
+		// let	sucursalSub = instance.subscribe('simplePublish', 'Sucursales', { _id: idSucursal })
+		// let	tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
+		// let	asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {})
+		// let	pagosSub = instance.subscribe('simplePublish', 'Pagos', { idRemision: remisionAbierta })
 
-		if (tiposDePagoSub.ready() && clientesSub.ready() && categoriasSub.ready() && prendasSub.ready() && prendasSucursalSub.ready() && serviciosSub.ready() && servicioSucursalSub.ready() && sucursalSub.ready() && asuetosSub.ready() && instance.idCliente() && pagosSub.ready()) {
+		if (serviciosSub && instance.idCliente()) {
 			instance.subscriptionReady(true)
-			instance.servicios(Collections.Servicios.find().fetch())
-			instance.servicioSucursal(Collections.ServiciosSucursal.find({}).fetch())
-			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-			instance.sucursal(Collections.Sucursales.findOne({ _id: window.localStorage.sucursal }))
-			instance.tiposDePago(Collections.TiposDePago.find().fetch())
-			instance.asuetos(Collections.Asuetos.find().fetch())
+			instance.servicios(result.servicios)
+			// instance.servicios(Collections.Servicios.find().fetch())
+			instance.servicioSucursal(result.serviciosSucursal)
+			// instance.servicioSucursal(Collections.ServiciosSucursal.find({}).fetch())
+			instance.clienteSeleccionado(result.cliente)
+			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+			instance.sucursal(result.sucursal)
+			// instance.sucursal(Collections.Sucursales.findOne({ _id: window.localStorage.sucursal }))
+			instance.tiposDePago(result.tiposDePago)
+			// instance.tiposDePago(Collections.TiposDePago.find().fetch())
+			instance.asuetos(result.asuetos)
+			// instance.asuetos(Collections.Asuetos.find().fetch())
 
 			// let listaServicios = instance.servicioSucursal().map( (x) => {
 			// 	instance.servicios(Collections.Servicios.findOne({_id:x.idServicio}))
@@ -370,7 +565,8 @@ Template.remisiones.onCreated(function () {
 			if (window.localStorage.remisionAbierta) {
 				return instance.remisionAbierta().fechaEntrega
 			} else if (window.localStorage.remisionPendiente) {
-				const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
+				const prendasRemision = instance.prendasRemision()
+				// const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 				let diaMax = 0,
 					dueDate = moment()
 				for (let x of prendasRemision) {
@@ -437,7 +633,8 @@ Template.remisiones.onCreated(function () {
 	instance.autorun(function () {
 		instance.catalyzer2()
 		instance.subtotal = function () {
-			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
+			const prendasRemision = instance.prendasRemision()
+			// const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 			let subtotal = 0
 			for (let x of prendasRemision) {
 				subtotal = subtotal + x.importe
@@ -517,6 +714,7 @@ Template.remisiones.onCreated(function () {
 		// 	});
 		// }
 	})
+	//autorun unido
 	instance.autorun(function () {
 		// let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: window.localStorage.remisionAbierta })
 		// if (remisionesSub.ready()) {
@@ -624,7 +822,7 @@ Template.remisiones.onCreated(function () {
 		}
 	}
 
-	function selectPrenda() {
+	async function selectPrenda() {
 		let dt = $('#tablebuscarPrendas').DataTable();
 		let indexSelected;
 		for (var i = 0; i < dt.rows().data().length; i++) {
@@ -636,8 +834,11 @@ Template.remisiones.onCreated(function () {
 			if (dt.row(0).node() !== null) {
 				let idPrendaSuc = dt.row(indexSelected).data()._id
 				instance.idPrenda({ _id: idPrendaSuc })
-				instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
-				const prendaGlobal = Collections.Prendas.findOne({ _id: instance.prenda().idPrenda })
+				const prenda = await callMethod('getPrendasSucursalByPrenda', idPrendaSuc)
+				instance.prenda(prenda)
+				// instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
+				const prendaGlobal = await callMethod('getPrendasById', instance.prenda().idPrenda)
+				// const prendaGlobal = Collections.Prendas.findOne({ _id: instance.prenda().idPrenda })
 				instance.prenda().clave = prendaGlobal.clave
 				instance.prenda().nombre = prendaGlobal.nombre
 				document.querySelector('.js-cantidad-servicio').value = 1
@@ -671,7 +872,8 @@ Template.remisiones.onCreated(function () {
 						]
 				})
 				$('#buscarClienteModal').closeModal({})
-				instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+				//revisar si es necesario
+				// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
 				instance.notaCliente(instance.clienteSeleccionado().nota)
 				instance.catalyzer(1)
 				$('#notasClienteModal').openModal(instance.dismissFalse)
@@ -972,7 +1174,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			$('#buscarClienteModal').closeModal({})
 		},
-		'click .js-seleccionar-cliente'(e) {
+		'click .js-seleccionar-cliente': async function(e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idC = context.data.self._id
@@ -998,8 +1200,10 @@ Template.remisiones.onCreated(function () {
 					]
 			})
 			$('#buscarClienteModal').closeModal({})
-			instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-			instance.notaCliente(instance.clienteSeleccionado().nota)
+			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
+			const cliente = await callMethod('getClientById', idC)
+			instance.notaCliente(cliente.nota)
+			// instance.notaCliente(instance.clienteSeleccionado().nota)
 			instance.catalyzer(1)
 			$('#notasClienteModal').openModal(instance.dismissFalse)
 			$('.js-notas-cliente-editar').focus()
@@ -1090,12 +1294,15 @@ Template.remisiones.onCreated(function () {
 				idSucursal: window.localStorage.sucursal,
 			}
 			// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.idCliente()))
-			Meteor.call('createRemision', data, function (error, result) {
+			Meteor.call('createRemision', data, async function (error, result) {
 				if (error) {
 					Materialize.toast('Hubo un error al inicializar la remisión', 3000, 'red')
 				} else {
 					window.localStorage.remisionPendiente = result
+					instance.idRemisionPendiente(result)
 					instance.idRemision({ idRemision: result })
+					const remisionAbierta = await callMethod('getRemisionById', result)
+					instance.remisionAbierta(remisionAbierta)
 					instance.remisionAbierta(Collections.Remisiones.findOne({ _id: result }))
 					instance.catalyzer(1)
 					$('#pendientesClienteModal').closeModal()
@@ -1111,18 +1318,21 @@ Template.remisiones.onCreated(function () {
 			startupRow('buscarClienteModal', 'tablebuscarClientes')
 		},
 		// SELECCION DE GRUPO Y PRENDA
-		'keyup .js-select-grupo'(e) {
+		'keyup .js-select-grupo': async function(e) {
 			e.preventDefault()
 			const siglasCat = $('.js-select-grupo').val().toUpperCase()
 			if (siglasCat.length != 0) {
 				if (e.which === 13) {
-					const cat = Collections.Categorias.findOne({ sigla: siglasCat })
+					const cat = await callMethod('getCategoriasBySiglas', siglasCat)
+					// const cat = Collections.Categorias.findOne({ sigla: siglasCat })
 					if (cat) {
 						instance.idCat({
 							idCategoria: cat._id,
 							idSucursal: window.localStorage.sucursal
 						})
-						instance.categoria(Collections.Categorias.findOne({ _id: cat._id }))
+						const categoriaById = await callMethod('getCategoriasById', cat._id)
+						// instance.categoria(Collections.Categorias.findOne({ _id: cat._id }))
+						instance.categoria(categoriaById)
 						$('#buscarPrendaModal').openModal({});
 						startupRow('buscarPrendaModal', 'tablebuscarPrendas')
 					} else {
@@ -1138,13 +1348,16 @@ Template.remisiones.onCreated(function () {
 			$('#buscarPrendaModal').closeModal({})
 			instance.modalPrendaAbierto(false)
 		},
-		'click .js-seleccionar-prenda'(e) {
+		'click .js-seleccionar-prenda': async function(e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idP = context.data.self._id
 			instance.idPrenda({ _id: idP })
-			instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
-			const prendaGlobal = Collections.Prendas.findOne({ _id: instance.prenda().idPrenda })
+			const prendaSucursal = await callMethod('getPrendasSucursalByPrenda', idP)
+			instance.prenda(prendaSucursal)
+			// instance.prenda(Collections.PrendasSucursal.findOne(instance.idPrenda()))
+			const prendaGlobal = await callMethod('getPrendasById', instance.prenda().idPrenda)
+			// const prendaGlobal = Collections.Prendas.findOne({ _id: instance.prenda().idPrenda })
 			instance.prenda().clave = prendaGlobal.clave
 			instance.prenda().nombre = prendaGlobal.nombre
 			document.querySelector('.js-cantidad-servicio').value = 1
@@ -1152,19 +1365,23 @@ Template.remisiones.onCreated(function () {
 			instance.piezas(instance.prenda().cantidad * instance.cantidadServicio())
 			// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
 			let idSer = document.querySelector('.js-servicio-select').value
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ idSucursal: window.localStorage.sucursal, idServicio: idSer }))
+			const servicioSucursal = await callMethod('getServicioSucursalByServicioAndSucursal', idSer, window.localStorage.sucursal)
+			instance.servicioSucursalSelect(servicioSucursal)
+			// instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ idSucursal: window.localStorage.sucursal, idServicio: idSer }))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio * instance.cantidadServicio() * instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			$('#buscarPrendaModal').closeModal({})
 			$('.js-cantidad-servicio').focus()
 		},
 		// DEFINICION DE CANTIDAD DE PRENDAS
-		'keyup .js-cantidad-servicio'(e) {
+		'keyup .js-cantidad-servicio': async function(e) {
 			e.preventDefault()
 			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
 			instance.piezas(instance.prenda().cantidad * instance.cantidadServicio())
 			let idSer = document.querySelector('.js-servicio-select').value
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ idSucursal: window.localStorage.sucursal, idServicio: idSer }))
+			const servicioSucursal = await callMethod('getServicioSucursalByServicioAndSucursal', idSer, window.localStorage.sucursal)
+			instance.servicioSucursalSelect(servicioSucursal)
+			// instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ idSucursal: window.localStorage.sucursal, idServicio: idSer }))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio * instance.cantidadServicio() * instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 			// $('.js-remision-importe').set(instance.prenda().precio*instance.cantidadServicio())
 			//////// Bloquear el signo positivo, negativo y el punto
@@ -1394,22 +1611,25 @@ Template.remisiones.onCreated(function () {
 			}
 		},
 		// SELECCION DE SERVICIO
-		'change .js-servicio-select'(e) {
+		'change .js-servicio-select': async function(e) {
 			e.preventDefault()
 			let idSer = document.querySelector('.js-servicio-select').value
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ idSucursal: window.localStorage.sucursal, idServicio: idSer }))
+			const servicioSucursal = await callMethod('getServicioSucursalByServicioAndSucursal', idSer, window.localStorage.sucursal)
+			instance.servicioSucursalSelect(servicioSucursal)
+			// instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ idSucursal: window.localStorage.sucursal, idServicio: idSer }))
 			document.querySelector('.js-remision-importe').value = (instance.prenda().precio * instance.cantidadServicio() * instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
 		},
 		// BAJAR, ELIMINAR Y EDITAR RENGLON (PRENDA/SERVICIO)
-		'click .js-prendaRemision-bajar'(e) {
+		'click .js-prendaRemision-bajar': async function(e) {
 			e.preventDefault()
 			if ($('.js-cantidad-servicio').val() < 1 && $('.js-remision-importe').val() <= 0) {
 				Materialize.toast('La cantidad debe ser mayor a 0', 3000, 'red')
 			} else {
 				if (instance.prenda().nombre != "Seleccionar Prenda" && document.querySelector('.js-servicio-select').value != "") {
-					const idSerSuc = document.querySelector('.js-servicio-select').value,
-						servicioSucursal = Collections.ServiciosSucursal.findOne({ idServicio: idSerSuc }),
-						data = {
+					const idSerSuc = document.querySelector('.js-servicio-select').value
+					const servicioSucursal = await callMethod('getServicioSucursalByServicio', idSerSuc)
+					// const servicioSucursal = Collections.ServiciosSucursal.findOne({ idServicio: idSerSuc })
+					const data = {
 							idRemision: instance.idRemision().idRemision,
 							idPrenda: instance.prenda().idPrenda,
 							idPrendaSucursal: instance.prenda()._id,
@@ -1430,7 +1650,8 @@ Template.remisiones.onCreated(function () {
 							} else {
 								// instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
 								// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
-								let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+								let Call = instace.prendasRemision()
+								// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 								let contadorPiezas = 0
 								for (let rem of Call) {
 									contadorPiezas += rem.piezas
@@ -1454,7 +1675,8 @@ Template.remisiones.onCreated(function () {
 									if (e) {
 										Materialize.toast('Hubo un error actualizando la remisión', 3000, 'red')
 									} else {
-										let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+										let Call = instance.prendasRemision()
+										// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 										let contadorPiezas = 0
 										for (let rem of Call) {
 											contadorPiezas += rem.piezas
@@ -1474,7 +1696,8 @@ Template.remisiones.onCreated(function () {
 								if (error) {
 									Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
 								} else {
-									let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+									let Call = instance.prendasRemision()
+									// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 									let contadorPiezas = 0
 									for (let rem of Call) {
 										contadorPiezas += rem.piezas
@@ -1501,7 +1724,8 @@ Template.remisiones.onCreated(function () {
 											if (e) {
 												Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 											} else {
-												let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+												let Call = instance.prendasRemision()
+												// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 												let contadorPiezas = 0
 												for (let rem of Call) {
 													contadorPiezas += rem.piezas
@@ -1532,7 +1756,8 @@ Template.remisiones.onCreated(function () {
 					if (e) {
 						Materialize.toast('Hubo un error al eliminar la prenda', 3000, 'red')
 					} else {
-						let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
+						let Call = instance.prendasRemision()
+						// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 						let contadorPiezas = 0
 						for (let rem of Call) {
 							contadorPiezas += rem.piezas
@@ -1556,19 +1781,25 @@ Template.remisiones.onCreated(function () {
 				})
 			}
 		},
-		'click .js-editar-prendaRemision'(e) {
+		'click .js-editar-prendaRemision': async function (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idPR = { _id: context.data.self._id }
 			instance.idPrendaRemision(idPR)
-			const prendaRemision = Collections.PrendasRemision.findOne(idPR),
-				prendaGlobal = Collections.Prendas.findOne(prendaRemision.idPrenda)
-			instance.prenda(Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal }))
+			const result = await callMethod('remisionEditar', idPR._id)
+			const prendaRemision = result.prendaRemision
+			// const prendaRemision = Collections.PrendasRemision.findOne(idPR)
+			const prendaGlobal = result.prendaGlobal
+			// const prendaGlobal = Collections.Prendas.findOne(prendaRemision.idPrenda)
+			instance.prenda(result.prendaSucursal)
+			// instance.prenda(Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal }))
 			instance.prenda().clave = prendaGlobal.clave
 			instance.prenda().nombre = prendaGlobal.nombre
-			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
+			instance.categoria(result.categoria)
+			// instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
 			instance.piezas(prendaRemision.piezas)
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal }))
+			instance.servicioSucursalSelect(result.servicioSucursal)
+			// instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal }))
 			document.querySelector('.js-select-grupo').value = instance.categoria().sigla
 			document.querySelector('.js-cantidad-servicio').value = prendaRemision.cantidad
 			instance.cantidadServicio(document.querySelector('.js-cantidad-servicio').value)
@@ -1669,21 +1900,22 @@ Template.remisiones.onCreated(function () {
 			$('#descuentoPorcentualRemisionModal').closeModal({})
 		},
 		// CANCELAR LA REMISION
-		'click .js-cancelar-remision'(e) {
+		'click .js-cancelar-remision': async function (e) {
 			e.preventDefault()
-			let pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch().length
-
+			const result = await callMethod('getPagosByRemision', window.localStorage.remisionAbierta)
+			let pagosRemision = result.length
+			// let pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch().length
 			if (window.localStorage.remisionPendiente != undefined && window.localStorage.remisionAbierta == undefined) {
-				let estadoP = Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }).estado
-
+				let estadoP = instance.remisionPendiente().estado
+				// let estadoP = Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }).estado
 				if (estadoP == 0) {
 					instance.cancelarLock(true)
 				}
 			}
 
 			if (window.localStorage.remisionPendiente == undefined && window.localStorage.remisionAbierta != undefined) {
-				let estadoA = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).estado
-
+				let estadoA = instance.remisionAbierta().estado
+				// let estadoA = Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }).estado
 				if (estadoA == 0) {
 					instance.cancelarLock(true)
 				}
@@ -1780,10 +2012,12 @@ Template.remisiones.onCreated(function () {
 			}
 		},
 		// TERMINAR LA REMISION
-		'click .js-terminar-remision'(e) {
+		'click .js-terminar-remision': async function(e) {
 			e.preventDefault()
-			instance.remisionAbierta(Collections.Remisiones.findOne({ _id: instance.idRemision().idRemision }))
-			const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
+			//revisar si es necesario
+			// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: instance.idRemision().idRemision }))
+			const prendasRemision = await callMethod('getPrendasRemisionByRemision', instance.idRemision().idRemision)
+			// const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 
 			if (prendasRemision.length == 0) {
 				Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
@@ -1883,10 +2117,12 @@ Template.remisiones.onCreated(function () {
 													instance.descuentoPorcentual(0)
 													window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
 													window.localStorage.removeItem("remisionPendiente")
+													instance.idRemisionAbierta('')
 													instance.remisionCerrada(true)
 													instance.cancelarLock(false)
 													instance.editLock(false)
-													instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+													//revisar si es necesario
+													// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
 													instance.catalyzer(2)
 													instance.catalyzer2(2)
 												}
@@ -1910,26 +2146,35 @@ Template.remisiones.onCreated(function () {
 			}
 		},
 		// DETALLE DE PRENDAS (REMISION CERRADA)
-		'click .js-detalle-prendaRemision'(e) {
+		'click .js-detalle-prendaRemision': async function (e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idPR = { _id: context.data.self._id }
 			instance.idPrendaRemision(idPR)
-			const prendaRemision = Collections.PrendasRemision.findOne(idPR),
-				prendaGlobal = Collections.Prendas.findOne(prendaRemision.idPrenda)
-			instance.prenda(Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal }))
+			console.log(context.data.self._id, instance.prenda().idCategoria)
+			const result = await callMethod('remisionEditar', context.data.self._id, instance.prenda().idCategoria)
+			const prendaRemision = result.prendaRemision
+			// const prendaRemision = Collections.PrendasRemision.findOne(idPR)
+			const prendaGlobal = result.prendaGlobal
+			// const prendaGlobal = Collections.Prendas.findOne(prendaRemision.idPrenda)
+			instance.prenda(result.prendaSucursal)
+			// instance.prenda(Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal }))
 			instance.prenda().clave = prendaGlobal.clave
 			instance.prenda().nombre = prendaGlobal.nombre
-			instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
+			instance.categoria(result.categoria)
+			// instance.categoria(Collections.Categorias.findOne(instance.prenda().idCategoria))
 			instance.piezas(prendaRemision.piezas)
 			instance.prendaRemisionGrupo(instance.categoria().sigla)
-			instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal }))
+			instance.servicioSucursalSelect(result.servicioSucursal)
+			// instance.servicioSucursalSelect(Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal }))
 			instance.prendaRemisionCantidadServicio(prendaRemision.cantidad)
 			instance.cantidadServicio(prendaRemision.cantidad)
 			instance.prendaRemisionImporte(prendaRemision.importe)
 			instance.prendaRemisionNotas(prendaRemision.notas)
-			let servicioSucursal = Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal }),
-				servicio = Collections.Servicios.findOne({ _id: servicioSucursal.idServicio })
+			let servicioSucursal = result.servicioSucursal
+			// let servicioSucursal = Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal })
+			let servicio = result.servicio
+			// let servicio = Collections.Servicios.findOne({ _id: servicioSucursal.idServicio })
 			instance.prendaRemisionServicio(servicio.nombre)
 		},
 		// ABONAR A REMISION
@@ -2152,18 +2397,22 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			if (instance.idRemisionSiguiente() != undefined) {
 				window.localStorage.remisionAbierta = instance.idRemisionSiguiente()
+				instance.idRemisionAbierta(window.localStorage.remisionAbierta)
 				instance.catalyzer(instance.catalyzer() + 1)
 				instance.catalyzerNav(instance.catalyzerNav() + 1)
 			}
 
 
 		},
-		'keyup .js-remision-folio'(e) {
+		'keyup .js-remision-folio': async function (e) {
 			let folio = e.target.value
 			folio = folio.toUpperCase()
-			const idRemisionFolio = Collections.Remisiones.findOne({ folio: folio })
+			const result = await callMethod('getRemisionByFolio', folio)
+			const idRemisionFolio = result
+			// const idRemisionFolio = Collections.Remisiones.findOne({ folio: folio })
 			if (idRemisionFolio != undefined) {
 				window.localStorage.remisionAbierta = idRemisionFolio._id
+				instance.idRemisionAbierta(window.localStorage.remisionAbierta)
 				instance.catalyzerFolio(instance.catalyzerFolio() + 1)
 				instance.catalyzerNav(instance.catalyzerNav() + 1)
 			}
@@ -2172,6 +2421,7 @@ Template.remisiones.onCreated(function () {
 			e.preventDefault()
 			if (instance.idRemisionAnterior() != undefined) {
 				window.localStorage.remisionAbierta = instance.idRemisionAnterior()
+				instance.idRemisionAbierta(window.localStorage.remisionAbierta)
 				instance.catalyzer(instance.catalyzer() + 1)
 				instance.catalyzerNav(instance.catalyzerNav() + 1)
 			}
@@ -2260,7 +2510,8 @@ Template.remisiones.onCreated(function () {
 						window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
 						window.localStorage.removeItem("remisionAbierta")
 						instance.remisionCerrada(false)
-						instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }))
+						instance.remisionAbierta(instance.remisionPendiente())
+						// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }))
 						instance.catalyzer(4)
 						instance.catalyzer2(4)
 					}
@@ -2295,7 +2546,8 @@ Template.remisiones.onCreated(function () {
 							window.localStorage.remisionPendiente = window.localStorage.remisionAbierta
 							window.localStorage.removeItem("remisionAbierta")
 							instance.remisionCerrada(false)
-							instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }))
+							instance.remisionAbierta(intance.remisionPendiente())
+							// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionPendiente }))
 							instance.catalyzer(4)
 							instance.catalyzer2(4)
 						}
@@ -2314,10 +2566,12 @@ Template.remisiones.onCreated(function () {
 			$('#devolucionModal').closeModal({})
 			document.querySelector('.js-devolucion-password').value = ''
 		},
-		'click .js-devolucion-accept'(e) {
+		'click .js-devolucion-accept': async function (e) {
 			e.preventDefault()
-			let pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch(),
-				ids = pagosRemision.map((x) => {
+			const result = await callMethod('getPagosByRemision', window.localStorage.remisionAbierta)
+			let pagosRemision = result
+			// let pagosRemision = Collections.Pagos.find({ idRemision: window.localStorage.remisionAbierta }).fetch()
+			let	ids = pagosRemision.map((x) => {
 					return x._id
 				})
 			let devolucion = pagosRemision.map((x) => {

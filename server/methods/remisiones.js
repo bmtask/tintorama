@@ -92,7 +92,7 @@ Meteor.methods({
 	'checkFacturado'(idRemision){
 		check(idRemision, String)
 		let currentFactura = Collections.Remisiones.findOne(idRemision)
-		if (currentFactura.facturado == undefined || currentFactura.facturado == false) {
+		if (!currentFactura || (currentFactura.facturado == undefined || currentFactura.facturado == false)) {
 			return false
 		} else {
 			let linksFactura = {
@@ -100,6 +100,163 @@ Meteor.methods({
 				pdf:currentFactura.archivosFactura.pdfPath
 			}
 			return linksFactura
+		}
+	},
+	'remisionInfo'(idRemisionAbierta, idRemisionPendiente, idSucursal){
+		check(idRemisionAbierta, Match.Optional(Match.OneOf(String, null)))
+		check(idRemisionPendiente, Match.Optional(Match.OneOf(String, null)))
+		check(idSucursal, Match.Optional(Match.OneOf(String, null)))
+		const sucursal = Collections.Sucursales.findOne({
+			_id: idSucursal
+		})
+		const remisionAbierta = Collections.Remisiones.findOne({
+			_id: idRemisionAbierta
+		})
+		const remisionPendiente = Collections.Remisiones.findOne({
+			_id: idRemisionPendiente
+		})
+		let remisionSiguiente = '', remisionAnterior = '', cliente = '', prendasRemision = []
+		if(remisionAbierta){
+			remisionSiguiente = Collections.Remisiones.findOne({ 
+				$and: [
+					{ createdAt: { $gt: remisionAbierta.createdAt }},
+					{ idSucursal: remisionAbierta.idSucursal }
+				]
+			})
+			remisionAnterior = Collections.Remisiones.findOne({ 
+				$and:[
+					{ createdAt: { $lt: remisionAbierta.createdAt }},
+					{ idSucursal: remisionAbierta.idSucursal }
+				]
+			})
+		}
+		if(remisionAbierta){
+			cliente = Collections.Clientes.findOne({
+				_id: remisionAbierta.idCliente
+			})
+			prendasRemision = Collections.PrendasRemision.find({
+				idRemision: idRemisionAbierta
+			}).fetch()
+		}else if(remisionPendiente){
+			cliente = Collections.Clientes.findOne({
+				_id: remisionPendiente.idCliente
+			})
+			prendasRemision = Collections.PrendasRemision.find({
+				idRemision: idRemisionPendiente
+			}).fetch()
+		}
+		const pagos = Collections.Pagos.find({ idRemision: idRemisionAbierta }).fetch()
+		const pagosConCorte = Collections.Pagos.findOne({ idRemision: idRemisionAbierta, corteDeCaja: true })
+		return {
+			sucursal			: sucursal,
+			remisionAbierta		: remisionAbierta,
+			remisionPendiente	: remisionPendiente,
+			remisionAnterior	: remisionAnterior ? remisionAnterior._id : '',
+			remisionSiguiente	: remisionSiguiente ? remisionSiguiente : '',
+			cliente				: cliente,
+			prendasRemision		: prendasRemision,
+			pagos				: pagos,
+			pagosConCorte		: pagosConCorte
+		}
+	},
+	'remisionEditar'(idPrendaRemision, idCategoria){
+		check(idPrendaRemision, Match.Optional(Match.OneOf(String, null)))
+		check(idCategoria, Match.Optional(Match.OneOf(String, null)))
+		const prendaRemision = Collections.PrendasRemision.findOne({ _id: idPrendaRemision })
+		const prendaGlobal = Collections.Prendas.findOne({ _id: prendaRemision.idPrenda })
+		const prendaSucursal = Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal })
+		const categoria = Collections.Categorias.findOne({ _id: idCategoria })
+		const servicioSucursal = Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal })
+		const servicio = Collections.Servicios.findOne({ _id: servicioSucursal.idServicio })
+		console.log({
+			prendaRemision		: prendaRemision,
+			prendaGlobal		: prendaGlobal,
+			prendaSucursal		: prendaSucursal,
+			categoria			: categoria,
+			servicioSucursal	: servicioSucursal,
+			servicio			: servicio
+		})
+		return {
+			prendaRemision		: prendaRemision,
+			prendaGlobal		: prendaGlobal,
+			prendaSucursal		: prendaSucursal,
+			categoria			: categoria,
+			servicioSucursal	: servicioSucursal,
+			servicio			: servicio
+		}
+	},
+	'getRemisionByFolio'(idRemision){
+		check(idRemision, String)
+		const idRemisionFolio = Collections.Remisiones.findOne({ folio: folio })
+		return idRemisionFolio
+	},
+	'getRemisionById'(idRemision){
+		check(idRemision, Match.Optional(Match.OneOf(String, null)))
+		const remision = Collections.Remisiones.findOne({ _id: idRemision })
+		return remision
+	},
+	'getPagosByRemision'(idRemision){
+		check(idRemision, Match.Optional(Match.OneOf(String, null)))
+		const pagos = Collections.Pagos.find({ idRemision: idRemision }).fetch()
+		return pagos
+	},
+	'getServicioSucursalByServicio'(idSerSuc){
+		check(idSerSuc, Match.Optional(Match.OneOf(String, null)))
+		const servicioSucursal = Collections.ServiciosSucursal.findOne({ idServicio: idSerSuc })
+		return servicioSucursal
+	},
+	'getServicioSucursalByServicioAndSucursal'(idServicio, idSucursal){
+		check(idServicio, Match.Optional(Match.OneOf(String, null)))
+		check(idSucursal, Match.Optional(Match.OneOf(String, null)))
+		const servicioSucursal = Collections.ServiciosSucursal.findOne({ idSucursal: idSucursal, idServicio: idServicio })
+		return servicioSucursal
+	},
+	'getPrendasSucursalByPrenda'(idPrenda){
+		check(idPrenda, Match.Optional(Match.OneOf(String, null)))
+		const prendasSucursal = Collections.PrendasSucursal.findOne({ _id: idPrenda })
+		return prendasSucursal
+	},
+	'getPrendasById'(idPrenda){
+		check(idPrenda, Match.Optional(Match.OneOf(String, null)))
+		const prendas = Collections.Prendas.findOne({ _id: idPrenda })
+		return prendas
+	},
+	'getPrendasRemisionByRemision'(idRemision){
+		check(idRemision, Match.Optional(Match.OneOf(String, null)))
+		const prendasRemision = Collections.PrendasRemision.find(idRemision).fetch()
+		return prendasRemision
+	},
+	'getCategoriasById'(idCategoria){
+		check(idCategoria, Match.Optional(Match.OneOf(String, null)))
+		const categoria = Collections.Categorias.findOne({ _id: idCategoria })
+		return categoria
+	},
+	'getCategoriasBySiglas'(siglasCat){
+		check(siglasCat, Match.Optional(Match.OneOf(String, null)))
+		const categorias = Collections.Categorias.findOne({ sigla: siglasCat })
+		return categorias
+	},
+	'getClientById'(idCliente){
+		check(idCliente, Match.Optional(Match.OneOf(String, null)))
+		const cliente = Collections.Clientes.findOne(idCliente)
+		return cliente
+	},
+	'getInfoAutorun3'(idCliente, idSucursal){
+		check(idCliente, Match.Optional(Match.OneOf(String, null)))
+		check(idSucursal, Match.Optional(Match.OneOf(String, null)))
+		const sucursal = Collections.Sucursales.findOne({ _id: idSucursal })
+		const serviciosSucursal = Collections.ServiciosSucursal.find({ idSucursal: idSucursal, bloqueado: false }).fetch()
+		const cliente = Collections.Clientes.findOne({ _id: idCliente })
+		const servicios = Collections.Servicios.find().fetch()
+		const tiposDePago = Collections.TiposDePago.find().fetch()
+		const asuetos = Collections.Asuetos.find().fetch()
+		return {
+			servicios			: servicios,
+			tiposDePago			: tiposDePago,
+			asuetos				: asuetos,
+			sucursal			: sucursal,
+			cliente				: cliente,
+			serviciosSucursal	: serviciosSucursal
 		}
 	}
 });
