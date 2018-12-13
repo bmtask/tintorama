@@ -1644,13 +1644,13 @@ Template.remisiones.onCreated(function () {
 						}
 					if (instance.idPrendaRemision()) {
 						const uData = { $set: data }
-						Meteor.call('updatePrendaRemision', instance.idPrendaRemision(), uData, function (error, result) {
+						Meteor.call('updatePrendaRemision', instance.idPrendaRemision(), uData, async function (error, result) {
 							if (error) {
 								Materialize.toast('Hubo un error al actualizar el servicio', 3000, 'red')
 							} else {
 								// instance.piezas(instance.prenda().cantidad*instance.cantidadServicio())
 								// instance.piezasTotales(instance.piezasTotales() + instance.piezas())
-								let Call = instace.prendasRemision()
+								let Call = await callMethod('getPrendasRemisionByRemision', window.localStorage.remisionPendiente)
 								// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 								let contadorPiezas = 0
 								for (let rem of Call) {

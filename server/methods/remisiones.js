@@ -166,16 +166,17 @@ Meteor.methods({
 		const prendaGlobal = Collections.Prendas.findOne({ _id: prendaRemision.idPrenda })
 		const prendaSucursal = Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal })
 		const categoria = Collections.Categorias.findOne({ _id: idCategoria })
+		// console.log(prendaRemision, prendaGlobal, prendaSucursal, categoria)
 		const servicioSucursal = Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal })
 		const servicio = Collections.Servicios.findOne({ _id: servicioSucursal.idServicio })
-		console.log({
-			prendaRemision		: prendaRemision,
-			prendaGlobal		: prendaGlobal,
-			prendaSucursal		: prendaSucursal,
-			categoria			: categoria,
-			servicioSucursal	: servicioSucursal,
-			servicio			: servicio
-		})
+		// console.log({
+		// 	prendaRemision		: prendaRemision,
+		// 	prendaGlobal		: prendaGlobal,
+		// 	prendaSucursal		: prendaSucursal,
+		// 	categoria			: categoria,
+		// 	servicioSucursal	: servicioSucursal,
+		// 	servicio			: servicio
+		// })
 		return {
 			prendaRemision		: prendaRemision,
 			prendaGlobal		: prendaGlobal,
@@ -223,7 +224,7 @@ Meteor.methods({
 	},
 	'getPrendasRemisionByRemision'(idRemision){
 		check(idRemision, Match.Optional(Match.OneOf(String, null)))
-		const prendasRemision = Collections.PrendasRemision.find(idRemision).fetch()
+		const prendasRemision = Collections.PrendasRemision.find({ _id: idRemision }).fetch()
 		return prendasRemision
 	},
 	'getCategoriasById'(idCategoria){
