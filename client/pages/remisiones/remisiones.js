@@ -116,7 +116,7 @@ Template.remisiones.onCreated(function () {
 				}
 				instance.idRemision({ idRemision: instance.remisionPendiente() ? instance.remisionPendiente()._id : '' })
 				instance.remisionAbierta(result.remisionPendiente)
-				instance.idCliente(instance.remisionAbierta() ? instance.remisionAbierta().idCliente : '')
+				instance.idCliente(instance.remisionAbierta() ? {_id: instance.remisionAbierta().idCliente} : {_id: ''})
 				instance.remPendientes({
 					idCliente: instance.idCliente()._id,
 					$or:
@@ -141,7 +141,7 @@ Template.remisiones.onCreated(function () {
 				instance.remisionAbierta(result.remisionAbierta)
 				// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
 				// console.log('Remision abierta', Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
-				instance.idCliente(instance.remisionAbierta() ? instance.remisionAbierta().idCliente : '')
+				instance.idCliente(instance.remisionAbierta() ? {_id: instance.remisionAbierta().idCliente} : {_id: ''})
 				instance.remPendientes({
 					idCliente: instance.idCliente()._id,
 					$or:
@@ -483,6 +483,7 @@ Template.remisiones.onCreated(function () {
 		const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
 		// console.log(idCliente, idSucursal)
 		const result = await callMethod('getInfoAutorun3', idCliente._id, idSucursal)
+		console.log(result, idCliente, idSucursal)
 		// let clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: idCliente})
 		// let	categoriasSub = instance.subscribe('simplePublish', 'Categorias', {})
 		// let	prendasSub = instance.subscribe('simplePublish', 'Prendas', {})

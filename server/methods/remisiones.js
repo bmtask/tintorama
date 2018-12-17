@@ -22,7 +22,7 @@ Meteor.methods({
 	},
 	//PRENDAS EN REMISIONES
 	'createPrendaRemision' (data) {
-		check(data,Schemas.PrendaRemision);
+		check(data,Schemas.PrendaRemision)
 		return Collections.PrendasRemision.insert(data);
 	},
 	'updatePrendaRemision' (id, data) {
