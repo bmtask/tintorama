@@ -11,9 +11,9 @@ cp -R /app $COPIED_APP_PATH
 cd $COPIED_APP_PATH
 
 echo "=> Executing git submodules"
-git submodule init
-git submodule sync
-git submodule update
+# git submodule init
+# git submodule sync
+# git submodule update
 
 echo "=> Install Yarn"
 npm install yarn
