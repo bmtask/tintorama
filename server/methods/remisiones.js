@@ -167,7 +167,7 @@ Meteor.methods({
 		const categoria = Collections.Categorias.findOne({ _id: prendaGlobal.idCategoria })
 		const servicioSucursal = Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal })
 		// console.log(prendaRemision)
-		const servicio = Collections.Servicios.findOne({ _id: servicioSucursal.idServicio })
+		const servicio = Collections.Servicios.findOne({ _id: servicioSucursal ? servicioSucursal.idServicio : '' })
 		// console.log({
 		// 	prendaRemision		: prendaRemision,
 		// 	prendaGlobal		: prendaGlobal,
