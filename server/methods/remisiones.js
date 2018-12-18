@@ -223,7 +223,7 @@ Meteor.methods({
 	},
 	'getPrendasRemisionByRemision'(idRemision){
 		check(idRemision, Match.Optional(Match.OneOf(String, null)))
-		const prendasRemision = Collections.PrendasRemision.find({ _id: idRemision }).fetch()
+		const prendasRemision = Collections.PrendasRemision.find({ idRemision: idRemision }).fetch()
 		return prendasRemision
 	},
 	'getCategoriasById'(idCategoria){
