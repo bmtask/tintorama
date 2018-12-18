@@ -2152,8 +2152,8 @@ Template.remisiones.onCreated(function () {
 			const context = findOwnContext(e.target),
 				idPR = { _id: context.data.self._id }
 			instance.idPrendaRemision(idPR)
-			console.log(context.data.self._id, instance.prenda().idCategoria)
-			const result = await callMethod('remisionEditar', context.data.self._id, instance.prenda().idCategoria)
+			const result = await callMethod('remisionEditar', context.data.self._id)
+			// console.log(result)
 			const prendaRemision = result.prendaRemision
 			// const prendaRemision = Collections.PrendasRemision.findOne(idPR)
 			const prendaGlobal = result.prendaGlobal

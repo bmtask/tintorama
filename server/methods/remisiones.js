@@ -159,15 +159,14 @@ Meteor.methods({
 			pagosConCorte		: pagosConCorte
 		}
 	},
-	'remisionEditar'(idPrendaRemision, idCategoria){
+	'remisionEditar'(idPrendaRemision){
 		check(idPrendaRemision, Match.Optional(Match.OneOf(String, null)))
-		check(idCategoria, Match.Optional(Match.OneOf(String, null)))
 		const prendaRemision = Collections.PrendasRemision.findOne({ _id: idPrendaRemision })
 		const prendaGlobal = Collections.Prendas.findOne({ _id: prendaRemision.idPrenda })
 		const prendaSucursal = Collections.PrendasSucursal.findOne({ _id: prendaRemision.idPrendaSucursal })
-		const categoria = Collections.Categorias.findOne({ _id: idCategoria })
-		// console.log(prendaRemision, prendaGlobal, prendaSucursal, categoria)
+		const categoria = Collections.Categorias.findOne({ _id: prendaGlobal.idCategoria })
 		const servicioSucursal = Collections.ServiciosSucursal.findOne({ _id: prendaRemision.idServicioSucursal })
+		// console.log(prendaRemision)
 		const servicio = Collections.Servicios.findOne({ _id: servicioSucursal.idServicio })
 		// console.log({
 		// 	prendaRemision		: prendaRemision,
