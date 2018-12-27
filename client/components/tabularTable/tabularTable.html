@@ -1,34 +1,15 @@
 <template name="tabularTable">
 	<div class="tabular-table-container">
-		{{> tabular
-			table=(getProperty TabularTables this.table)
-			selector=(concatObject this.selector instance.selector instance.reactiveSelector instance.fakeSelector)
-			id=this.id
-			class="highlight centered table-proyecto"}}
+		{{> tabular table=(getProperty TabularTables this.table) selector=(concatObject this.selector instance.selector) id=this.id class="highlight centered table-proyecto"}}
 	</div>
 </template>
 
 <template name="tabularGenericButton">
 	{{#unless data.iconType}}
-		<i class="tabular-table-icon fa fa-{{ data.icon }} {{ data.selector }}" rel="{{ data.rel }}" aria-hidden="true" style={{ data.style }}></i>
+		<i class="tabular-table-icon fa fa-{{ data.icon }} {{ data.selector }}" aria-hidden="true" style={{ data.style }}></i>
 	{{else}}
-		<i class="tabular-table-icon material-icons {{ data.selector }}" rel="{{ data.rel }}" style={{ data.style }}>{{ data.icon }}</i>
+		<i class="tabular-table-icon material-icons {{ data.selector }}" style={{ data.style }}>{{ data.icon }}</i>
 	{{/unless}}
-</template>
-
-<template name="tabularTopBtns">
-	<a class="btn waves-effect waves-proyecto tabular-proyecto-top-btns {{ this.target }} {{ this.klass }}">
-		{{#unless this.iconType}}
-			<i class="tabular-table-icon fa fa-{{ this.icon }}" aria-hidden="true" style={{ this.style }}></i>
-		{{else}}
-			<i class="tabular-table-icon material-icons" style={{ this.style }}>{{ this.icon }}</i>
-		{{/unless}}
-	</a>
-</template>
-
-<template name="tabularCheckbox">
-	<input type="checkbox" class="checkbox-proyecto filled-in js-tabular-checkbox {{ data.selector }}" checked="{{#unless data.checked}}{{ instance.checked }}{{else}}{{ data.checked }}{{/unless}}" id="filled-in-box-{{ self._id }}" />
-	<label for="filled-in-box-{{ self._id }}"></label>
 </template>
 
 <template name="tabularEditButton">
@@ -37,6 +18,10 @@
 
 <template name="tabularEditButtondata">
 	<i class="tabular-edit-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">border_color</i>
+</template>
+
+<template name="tabularViewColor">
+	<i class="tabular-viewColor-button material-icons {{ data.selector }}" style="color:{{ data.color }}" rel="{{ self._id }}">lens</i>
 </template>
 
 <template name="tabularDeleteButton">
@@ -79,6 +64,16 @@
 	<i class="tabular-approve-button material-icons {{ this.selector }} {{ this.color }}" rel="{{ this._id }}">assignment_turned_in</i>
 </template>
 
+<template name="tabularPagosButton2">
+	<a href="{{ this.selector1 }}" target="_blank">
+		<i class="tabular-detail-button material-icons  {{ this.color }}" rel="{{ this._id }}">picture_as_pdf</i>
+	</a>
+	<a href="{{ this.selector2 }}" target="_blank">
+		<i class="tabular-detail-button material-icons  {{ this.color }}" rel="{{ this._id }}">attach_file</i>
+	</a>
+	<i class="tabular-approve-button material-icons {{ this.selector3 }} {{ this.color }}" rel="{{ this._id }}">cancel</i>
+</template>
+
 <template name="tabularassignmentti">
 	<i class="tabular-block-circle-button material-icons {{ data.selector }} {{ data.color }}" rel="{{ self._id }}">assignment_turned_in</i>
 </template>
@@ -92,18 +87,14 @@
 </template>
 
 <template name="tabularAddBtn">
-	<a class="btn-floating btn-large waves-effect waves-proyecto tabular-proyecto-add-btn tabular-proyecto-floating-btn {{ this.selector }}">
+	<a class="btn-floating btn-large waves-effect waves-proyecto tabular-proyecto-add-btn {{ this.eventSelector }}">
 		<i class="material-icons">add</i>
 	</a>
 </template>
 
-<template name="tabularCustomBtn">
-	<a class="btn-floating btn-large waves-effect waves-proyecto tabular-proyecto-floating-btn {{ this.klass }} {{ this.selector }}">
-		{{#unless this.iconType}}
-			<i class="tabular-table-icon fa fa-{{ this.icon }}" aria-hidden="true" style={{ this.style }}></i>
-		{{else}}
-			<i class="tabular-table-icon material-icons" style={{ this.style }}>{{ this.icon }}</i>
-		{{/unless}}
+<template name="tabularExcelBtn">
+	<a class="btn-floating btn-large waves-effect waves-proyecto tabular-proyecto-add-btn {{ this.eventSelector }}">
+		<i class="material-icons">assessment</i>
 	</a>
 </template>
 
@@ -133,5 +124,13 @@
 		<div class="proyecto-truncate title-length">
 			<span>{{self.titulo}}</span>
 		</div>
+	</div>
+</template>
+
+<template name="tabularRowsInColumn">
+	<div class=''>
+		{{#each a in data.lista}}
+			<span>{{a}}</span><br>
+		{{/each}}
 	</div>
 </template>

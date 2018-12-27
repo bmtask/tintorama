@@ -1,6 +1,6 @@
 import { modalArray } from "meteor/bmt:bmt-simple-layout"
-import { Collections, TabularTables } from "../../../lib/collections/schema"
-import { tooltip } from "../tooltips/tooltips"
+import { Collections, TabularTables } from "/lib/collections/schema"
+import { downloadExcel } from '/client/lib/downloadExcel.js'
 
 const tabularSetDate = (instance, id, column) => {
 	let start = instance.dict.get(id + 'Start') || null,
@@ -37,7 +37,7 @@ const tabularSetDate = (instance, id, column) => {
 	instance.dict.set(id + 'SearchDate', selector)
 }
 
-export const tabularTable = (...args) => {
+const tabularTable = (...args) => {
 	let instance, ids;
 	if (args.length === 2) {
 		if (args[0].firstNode) {
@@ -65,9 +65,11 @@ export const tabularTable = (...args) => {
 			lengthIcon = document.createElement('i')
 		elem.parentElement.classList.add(`${i}`)
 		container.classList.add('table-content-container')
-		if (!ids[i].hasOwnProperty('shrink')) {
-			elem.parentElement.parentElement.classList.add('no-shrink')
-		}
+		if (ids[i]!== undefined) {
+			if (!ids[i].hasOwnProperty('shrink')) {
+				elem.parentElement.parentElement.classList.add('no-shrink')
+			}
+		}	//END IF  undefined
 		elem.insertBefore(container, document.getElementById(i))
 		container.appendChild(document.getElementById(i))
 		top.classList.add('tabular-top-wrapper')
@@ -99,12 +101,13 @@ export const tabularTable = (...args) => {
 		}
 		top.appendChild(div)
 		top.appendChild(divDate)
-		if (ids[i].hasOwnProperty('searchDate')) {
-			if (typeof instance.tabularSetDate === 'undefined') {
-				instance.tabularSetDate = tabularSetDate
-				instance.dict.set(i + 'Selector', {})
-			}
-			let id = i,
+		if (ids[i] !== undefined) {
+			if (ids[i].hasOwnProperty('searchDate')) {
+				if (typeof instance.tabularSetDate === 'undefined') {
+					instance.tabularSetDate = tabularSetDate
+					instance.dict.set(i + 'Selector', {})
+				}
+				let id = i,
 				column = ids[id].searchDate,
 				getData = time => {
 					return {
@@ -123,105 +126,83 @@ export const tabularTable = (...args) => {
 						}
 					}
 				}
-			Blaze.renderWithData(Template.tabularSetDate, getData ('start'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
-			$('.pickadate-input-start-' + id).pickadate(pickOptions ('Start'))
-			document.querySelector('.pickadate-input-start-' + id).setAttribute('placeholder', 'Fecha Inicio')
-			Blaze.renderWithData(Template.tabularSetDate, getData ('end'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
-			$('.pickadate-input-end-' + id).pickadate(pickOptions ('End'))
-			document.querySelector('.pickadate-input-end-' + id).setAttribute('placeholder', 'Fecha Fin')
-		}
-		if (!ids[i].hasOwnProperty('filterBtn')) {
-			if (ids[i].hasOwnProperty('addBtn') || ids[i].hasOwnProperty('customBtn')) {
+				Blaze.renderWithData(Template.tabularSetDate, getData ('start'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
+				$('.pickadate-input-start-' + id).pickadate(pickOptions ('Start'))
+				document.querySelector('.pickadate-input-start-' + id).setAttribute('placeholder', 'Fecha Inicio')
+				Blaze.renderWithData(Template.tabularSetDate, getData ('end'), document.querySelector('#' + id + '_wrapper .tabular-date-wrapper'))
+				$('.pickadate-input-end-' + id).pickadate(pickOptions ('End'))
+				document.querySelector('.pickadate-input-end-' + id).setAttribute('placeholder', 'Fecha Fin')
+			}
+			if (ids[i].hasOwnProperty('addBtn')) {
 				let id = i,
-					elem = instance.find('.tabular-top-wrapper'),
-					template = ids[i].addBtn ? "tabularAddBtn" : "tabularCustomBtn",
-					btn = ids[i].addBtn ? "addBtn" : "customBtn",
-					data = ids[i].addBtn ? { selector: ids[i].addBtn.selector } : ids[i].customBtn
-				Blaze.renderWithData(Template[template], data, elem)
+				elem = document.getElementById(id + '_wrapper').querySelector('.tabular-top-wrapper')
+				Blaze.renderWithData(Template.tabularAddBtn, { eventSelector: ids[i].addBtn }, document.querySelector('#' + id + '_wrapper .tabular-top-wrapper'))
 				if (ids[i].hasOwnProperty('hide') && ids[i].hide === 'all') {
 					elem.classList.add('with-btn')
 				}
 			}
-		} else {
-			let id = i,
-				elem = instance.find('.tabular-top-wrapper')
-			Blaze.renderWithData(Template.tabularCustomBtn, __.assignIn({
-				iconType	: true,
-				icon		: "search",
-			}, ids[i].filterBtn), elem)
-			Meteor.defer(() => {
-				tooltip(instance.find(`.${ids[i].filterBtn.selector}`), __.assignIn({
-					animateFunction	: "scalein",
-					color			: "charcoal",
-					contentText		: "Filtrar Tabla",
-					stickTo			: "left",
-				}, ids[i].filterBtn.tooltip || {}))
-			})
-		}
-		if (ids[i].hasOwnProperty('hide')) {
-			let elem = document.getElementById(i + '_wrapper').querySelector('.tabular-top-wrapper')
-			switch (ids[i].hide) {
-				case "search":
+			if (ids[i].hasOwnProperty('hide')) {
+				let elem = document.getElementById(i + '_wrapper').querySelector('.tabular-top-wrapper')
+				switch (ids[i].hide) {
+					case "search":
 					elem.querySelector('.dataTables_filter').remove()
 					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
-				break;
-				case "length":
+					break;
+					case "length":
 					elem.querySelector('.dataTables_length').remove()
 					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
-				break;
-				case "all":
+					break;
+					case "all":
 					for (let j of elem.querySelectorAll('.tabular-sub-wrapper')) {
 						j.remove()
 					}
 					elem.classList.add('less-height')
-				break;
+					break;
+				}
 			}
-		}
-		if (ids[i].hasOwnProperty('title')) {
-			container.setAttribute('tabular-title', ids[i].title)
-			if (ids[i].hasOwnProperty('hide') && ids[i].hide === "all") {
-				document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
-				document.getElementById(i).style.marginTop = "2rem"
-			} else {
-				document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
+			if (ids[i].hasOwnProperty('title')) {
+				container.setAttribute('tabular-title', ids[i].title)
+				if (ids[i].hasOwnProperty('hide') && ids[i].hide === "all") {
+					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
+					document.getElementById(i).style.marginTop = "2rem"
+				} else {
+					document.querySelector('#' + i + '_wrapper .table-content-container').classList.add('tabular-title-move')
+				}
 			}
-		}
-		if (ids[i].hasOwnProperty('moreBtns')) {
-			const elem = document.createElement('div')
-			elem.classList.add('tabular-top-wrapper-btns')
-			top.parentElement.insertBefore(elem, top)
-			for (let j of ids[i].moreBtns) {
-				let data = j,
-					opts = j.tooltip
-				Blaze.renderWithData(Template.tabularTopBtns, j, elem)
-				tooltip(instance.find(`.${j.target}`), __.assignIn({
-					animateFunction	: "scalein",
-					color			: "charcoal",
-					contentText		: "Tooltip",
-					stickTo			: "bottom",
-				}, opts))
+			if(ids[i].hasOwnProperty('excelBtn')){
+				let id = i,
+					elem = document.getElementById(id + '_wrapper').querySelector('.tabular-top-wrapper'),
+					eventSelector = ids[i].excelBtn || "genericExcelDownload"
+				Blaze.renderWithData(Template.tabularExcelBtn, { eventSelector: eventSelector }, document.querySelector('#' + id + '_wrapper .tabular-top-wrapper'))
+				if (ids[i].hasOwnProperty('hide') && ids[i].hide === 'all') {
+					elem.classList.add('with-btn')
+				}
 			}
-		}
+		}	//END IF undefined
 	}
 }
+
+Template.tabularTable.events({
+	'click .genericExcelDownload':function(e,instance){
+		console.log('generic click')
+		e.preventDefault()
+		const tableID = $(e.target).parent().parent().parent().attr('id')
+		downloadExcel(tableID)
+	}
+})
 
 Template.tabularTable.onCreated(function () {
 	const instance = this,
 		data = instance.data,
 		options = data.options || null
-	instance.view.template.__eventMaps[0] = {}
+	Template.tabularTable.events({})
 	instance.selector = new ReactiveField({})
-	instance.reactiveSelector = new ReactiveField({})
-	instance.fakeSelector = new ReactiveField({})
 	instance.dict = new ReactiveDict()
 	if (data.tabularOptions) {
 		const opts = data.tabularOptions
-		if ((opts.addBtn && options && options.modalOptions) || (opts.filterBtn && options && options.modalOptions)) {
-			if (opts.filterBtn) {
-				instance.fakeSelector({ _id: false })
-			}
-			let key = !opts.filterBtn ? `click .${opts.addBtn.selector}` : `click .${opts.filterBtn.selector}`,
-				modalOptions = !opts.filterBtn ? (options.modalOptions.constructor !== Array) ? options.modalOptions : options.modalOptions[opts.addBtn.modal] : options.modalOptions.constructor !== Array ? options.modalOptions : options.modalOptions[opts.filterBtn.modal],
+		if (opts.addBtn && options && options.modalOptions) {
+			let key = `click .${opts.addBtn}`,
+				modalOptions = (options.modalOptions.constructor !== Array) ? options.modalOptions : modalArray(options.modalOptions),
 				map = {}
 			map[key] = e => {
 				e.preventDefault()
@@ -236,15 +217,15 @@ Template.tabularTable.onCreated(function () {
 							modal.find('.modal[tabindex]').focus()
 						}
 						if (modalOptions.openReady) {
-							FlowRouter.current().route.options[modalOptions.openReady].call(modal)
+							FlowRouter.current().route.options[modalOptions.openReady].call(modal, modal)
 						}
 					},
 					complete () {
 						if (modalOptions.openComplete) {
-							FlowRouter.current().route.options[modalOptions.openComplete].call(modal)
+							FlowRouter.current().route.options[modalOptions.openComplete].call(modal, modal)
 						}
 					},
-				}, !modalOptions.openOptions ? {} : FlowRouter.current().route.options[modalOptions.openOptions].call(modal)))
+				}, !modalOptions.openOptions ? {} : FlowRouter.current().route.options[modalOptions.openOptions].call(modal, modal)))
 				Meteor.defer(() => {
 					if (modal.keyTable) {
 						const dt = $(`table#${data.id}`).DataTable()
@@ -264,7 +245,7 @@ Template.tabularTable.onCreated(function () {
 				if (!i.modal) {
 					map[kye] = e => {
 						const context = findOwnContext(e.target)
-						return FlowRouter.current().route.options[i.name].call(context.data, e, context, instance)
+						return FlowRouter.current().route.options[i.name].call(context.data, e, context)
 					}
 				} else {
 					map[kye] = e => {
@@ -281,20 +262,19 @@ Template.tabularTable.onCreated(function () {
 									modal.find('.modal[tabindex]').focus()
 								}
 								if (modal.data.options.openReady) {
-									FlowRouter.current().route.options[modal.data.options.openReady].call(modal)
+									FlowRouter.current().route.options[modal.data.options.openReady].call(modal, modal)
 								}
 							},
 							complete () {
 								if (modal.data.options.openComplete) {
-									FlowRouter.current().route.options[modal.data.options.openComplete].call(modal)
+									FlowRouter.current().route.options[modal.data.options.openComplete].call(modal, modal)
 								}
 							},
-						}, !modal.data.options.openOptions ? {} : FlowRouter.current().route.options[modal.data.options.openOptions].call(modal)))
+						}, !modal.data.options.openOptions ? {} : FlowRouter.current().route.options[modal.data.options.openOptions].call(modal, modal)))
 						Meteor.defer(() => {
 							modal.modalReady(true)
 							if (i.edit) {
-								const _id = context.data.self ? context.data.self._id : context.info()._id
-								modal.doc(Collections[modal.data.options.autoForm.collection].findOne({ _id: _id }))
+								modal.doc(Collections[modal.data.options.autoForm.collection].findOne({ _id: context.data.self._id }))
 								modal.editAutoForm(true)
 							}
 						})
@@ -303,42 +283,13 @@ Template.tabularTable.onCreated(function () {
 				__.assignIn(instance.view.template.__eventMaps[0], map)
 			}
 		}
-		if (opts.checkbox) {
-			instance.checkboxValues = new ReactiveField([])
-			// let key = `change .js-tabular-checkbox`,
-			// 	map = {}
-			// map[key] = e => {
-			// 	const context = findOwnContext(e.target),
-			// 		values = instance.checkboxValues(),
-			// 		val = e.target.checked
-			// 	if (!val) {
-			// 		values.splice(values.indexOf(context.data._id, 1))
-			// 	} else {
-			// 		values.push(context.data._id)
-			// 	}
-			// 	instance.checkboxValues(values)
-			// }
-			// __.assignIn(instance.view.template.__eventMaps[0], map)
-		}
-		if (opts.moreBtns) {
-			for (let i of opts.moreBtns) {
-				if (i.function) {
-					let ky = `click .${i.target}`,
-						map = {}
-					map[ky] = e => {
-						e.preventDefault()
-						const context = findOwnContext(e.target)
-						return FlowRouter.current().route.options[i.function].call(context.data, e, context, instance)
-					}
-					__.assignIn(instance.view.template.__eventMaps[0], map)
-				}
-			}
-		}
 		if (opts.functions) {
 			const funcs = opts.functions
-			for (let i of funcs) {
-				FlowRouter.current().route.options[i].call(instance)
-			}
+			Meteor.defer(() => {
+				for (let i of funcs) {
+					FlowRouter.current().route.options[i].call(instance)
+				}
+			})
 		}
 	}
 })
@@ -346,9 +297,8 @@ Template.tabularTable.onCreated(function () {
 Template.tabularTable.onRendered(function () {
 	const instance = this,
 		data = instance.data,
-		options = data && data.tabularOptions,
 		tables = {}
-	tables[data.id] = options || {}
+	tables[data.id] = data.tabularOptions
 	Meteor.defer(() => {
 		tabularTable(instance, tables)
 		const table = findParentContext('Template.tabular', instance.find('table')),
@@ -366,19 +316,20 @@ Template.tabularTable.onRendered(function () {
 					instance[`tabularSub_${i}`] = instance.subscribe('simplePublish', i, {}, { fields: { _id: 1 } })
 					instance[`collection_${i}`](Collections[i].find().fetch())
 					if (instance[`tabularSub_${i}`].ready() && instance[`collection_${i}`]) {
-						instance.reactiveSelector({ _id: false })
+						instance.selector({ _id: "FAKE" })
 						Meteor.setTimeout(() => {
-							instance.reactiveSelector({})
-						}, 100)
+							instance.selector({})
+						}, 50)
 					}
 				})
 			}
 		}
 	})
-	if (options && options.keyTable) {
+	if (data.tabularOptions && data.tabularOptions.keyTable) {
 		instance.currentCell = new ReactiveField(null)
-		const opts = __.get(options, options.keyTable),
-			modal = findOwnContext(document.querySelector(`.${opts.modal}`))
+		const opts = data.tabularOptions,
+			options = __.get(opts, opts.keyTable),
+			modal = findOwnContext(document.querySelector(`.${options.modal}`))
 		Meteor.defer(() => {
 			modal.keyTable = new ReactiveField(true)
 			const dt = $(`table#${data.id}`).DataTable()
@@ -407,18 +358,18 @@ Template.tabularTable.onRendered(function () {
 								modal.find('.modal input, .modal textarea, .modal select').focus()
 							}
 							if (modal.data.options.openReady) {
-								FlowRouter.current().route.options[modal.data.options.openReady].call(modal)
+								FlowRouter.current().route.options[modal.data.options.openReady].call(modal, modal)
 							}
 						},
 						complete () {
 							if (modal.data.options.openComplete) {
-								FlowRouter.current().route.options[modal.data.options.openComplete].call(modal)
+								FlowRouter.current().route.options[modal.data.options.openComplete].call(modal, modal)
 							}
 						},
-					}, !modal.data.options.openOptions ? {} : FlowRouter.current().route.options[modal.data.options.openOptions].call(modal)))
+					}, !modal.data.options.openOptions ? {} : FlowRouter.current().route.options[modal.data.options.openOptions].call(modal, modal)))
 					Meteor.defer(() => {
 						modal.modalReady(true)
-						if (opts.edit) {
+						if (options.edit) {
 							modal.doc(Collections[modal.data.options.autoForm.collection].findOne({ _id: context._id }))
 							modal.editAutoForm(true)
 						}
@@ -436,60 +387,4 @@ Template.tabularTable.onRendered(function () {
 			})
 		})
 	}
-	if (options && options.renderFunctions && options.renderFunctions.constructor === Array) {
-		for (let i of options.renderFunctions) {
-			FlowRouter.current().route.options[i].call(instance)
-		}
-	}
-	if (options && options.hideColumns) {
-		const columns = options.hideColumns,
-			table = instance.$('table').DataTable()
-		if (columns.constructor !== Array) {
-			table.column(columns).visible(false)
-		} else {
-			for (let i of columns) {
-				table.column(i).visible(false)
-			}
-		}
-	}
-})
-
-Template.tabularTable.onDestroyed(function () {
-	const instance = this
-	if (instance.checkboxValues) {
-		instance.checkboxValues([])
-	}
-})
-
-Template.tabularCheckbox.onCreated(function () {
-	const instance = this
-	instance.checked = new ReactiveField()
-})
-
-Template.tabularCheckbox.onRendered(function () {
-	const instance = this
-	instance.tabular = findParentContext('Template.tabularTable', instance.firstNode.parentElement)
-	if (instance.tabular) {
-		instance.autorun(computation => {
-			if (instance.tabular.checkboxValues()) {
-				const arr = __.clone(instance.tabular.checkboxValues())
-				if (arr.indexOf(instance.data.self._id) !== -1) {
-					instance.find('input.js-tabular-checkbox').checked = true
-				}
-				computation.stop()
-			}
-		})
-	}
-})
-
-Template.tabularCheckbox.events({
-	'change input' (e, instance) {
-		const vals = __.clone(instance.tabular.checkboxValues())
-		if (vals.indexOf(this.self._id) !== -1) {
-			vals.splice(vals.indexOf(this.self._id), 1)
-		} else {
-			vals.push(this.self._id)
-		}
-		instance.tabular.checkboxValues(vals)
-	},
 })
