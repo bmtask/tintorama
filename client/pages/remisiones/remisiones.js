@@ -109,7 +109,7 @@ Template.remisiones.onCreated(function () {
 			// const remisionAbierta = window.localStorage.remisionAbierta ? window.localStorage.remisionAbierta : ''
 			// let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', { _id: remisionAbierta })
 			if (idRemisionPendiente) {
-				if (instance.remisionPendiente().facturado == undefined || instance.remisionPendiente().facturado == false) {
+				if (!instance.remisionPendiente() || instance.remisionPendiente().facturado == undefined || instance.remisionPendiente().facturado == false) {
 					instance.remisionFacturada(false)
 				} else {
 					instance.remisionFacturada(true)
@@ -127,7 +127,7 @@ Template.remisiones.onCreated(function () {
 				})
 				instance.clienteSeleccionado(result.cliente)
 				// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
-				instance.numPrendas(instance.remisionAbierta().numPrendas)
+				instance.numPrendas((instance.remisionAbierta() && instance.remisionAbierta().numPrendas) ? instance.remisionAbierta().numPrendas : 0)
 				let Call = result.prendasRemision
 				// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 				let contadorPiezas = 0
