@@ -633,7 +633,7 @@ Template.remisiones.onCreated(function () {
 	})
 	instance.autorun(function () {
 		instance.catalyzer2()
-		instance.subtotal = function () {
+		instance.subtotal = () => {
 			const prendasRemision = instance.prendasRemision()
 			// const prendasRemision = Collections.PrendasRemision.find(instance.idRemision()).fetch()
 			let subtotal = 0
@@ -1687,6 +1687,10 @@ Template.remisiones.onCreated(function () {
 										instance.catalyzer2(a + 1)
 									}
 								})
+								const idRemisionAbierta = instance.idRemisionAbierta()
+								const idRemisionPendiente = instance.idRemisionPendiente()
+								const prendasRemision = await callMethod('getPrendasRemision', idRemisionAbierta, idRemisionPendiente)
+								instance.prendasRemision(prendasRemision)
 							}
 						})
 					} else {
@@ -1714,7 +1718,7 @@ Template.remisiones.onCreated(function () {
 									const numPrendas = instance.numPrendas() + 1
 									instance.numPrendas(numPrendas)
 									instance.fechaEntrega()
-									Meteor.defer(() => {
+									Meteor.defer(async () => {
 										const data = {
 											$set: {
 												numPrendas: instance.numPrendas(),
@@ -1736,6 +1740,10 @@ Template.remisiones.onCreated(function () {
 												instance.catalyzer2(a + 1)
 											}
 										})
+										const idRemisionAbierta = instance.idRemisionAbierta()
+										const idRemisionPendiente = instance.idRemisionPendiente()
+										const prendasRemision = await callMethod('getPrendasRemision', idRemisionAbierta, idRemisionPendiente)
+										instance.prendasRemision(prendasRemision)
 									})
 								}
 							})
@@ -1746,14 +1754,14 @@ Template.remisiones.onCreated(function () {
 				}
 			}
 		},
-		'click .js-eliminar-prendaRemision'(e) {
+		'click .js-eliminar-prendaRemision': async function(e) {
 			e.preventDefault()
 			const context = findOwnContext(e.target),
 				idPR = { _id: context.data.self._id }
 			if (instance.idPrendaRemision()._id == idPR._id) {
 				Materialize.toast('Favor de bajar la prenda antes de eliminar', 3000, 'red')
 			} else {
-				Meteor.call('deletePrendaRemision', idPR, function (e, r) {
+				Meteor.call('deletePrendaRemision', idPR, async function (e, r) {
 					if (e) {
 						Materialize.toast('Hubo un error al eliminar la prenda', 3000, 'red')
 					} else {
@@ -1778,6 +1786,10 @@ Template.remisiones.onCreated(function () {
 								Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 							}
 						})
+						const idRemisionAbierta = instance.idRemisionAbierta()
+						const idRemisionPendiente = instance.idRemisionPendiente()
+						const prendasRemision = await callMethod('getPrendasRemision', idRemisionAbierta, idRemisionPendiente)
+						instance.prendasRemision(prendasRemision)
 					}
 				})
 			}

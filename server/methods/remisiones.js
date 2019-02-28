@@ -102,6 +102,21 @@ Meteor.methods({
 			return linksFactura
 		}
 	},
+	'getPrendasRemision'(idRemisionAbierta, idRemisionPendiente){
+		check(idRemisionAbierta, Match.Optional(Match.OneOf(String, null)))
+		check(idRemisionPendiente, Match.Optional(Match.OneOf(String, null)))
+		let prendasRemision
+		if(idRemisionAbierta){
+			prendasRemision = Collections.PrendasRemision.find({
+				idRemision: idRemisionAbierta
+			}).fetch()
+		}else if(idRemisionPendiente){
+			prendasRemision = Collections.PrendasRemision.find({
+				idRemision: idRemisionPendiente
+			}).fetch()
+		}
+		return prendasRemision
+	},
 	'remisionInfo'(idRemisionAbierta, idRemisionPendiente, idSucursal){
 		check(idRemisionAbierta, Match.Optional(Match.OneOf(String, null)))
 		check(idRemisionPendiente, Match.Optional(Match.OneOf(String, null)))
