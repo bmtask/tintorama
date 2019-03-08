@@ -200,8 +200,8 @@ Meteor.methods({
 			servicio			: servicio
 		}
 	},
-	'getRemisionByFolio'(idRemision){
-		check(idRemision, String)
+	'getRemisionByFolio'(folio){
+		check(folio, String)
 		const idRemisionFolio = Collections.Remisiones.findOne({ folio: folio })
 		return idRemisionFolio
 	},
