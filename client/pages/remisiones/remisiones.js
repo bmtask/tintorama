@@ -2418,16 +2418,19 @@ Template.remisiones.onCreated(function () {
 
 		},
 		'keyup .js-remision-folio': async function (e) {
-			let folio = e.target.value
-			folio = folio.toUpperCase()
-			const result = await callMethod('getRemisionByFolio', folio)
-			const idRemisionFolio = result
-			// const idRemisionFolio = Collections.Remisiones.findOne({ folio: folio })
-			if (idRemisionFolio != undefined) {
-				window.localStorage.remisionAbierta = idRemisionFolio._id
-				instance.idRemisionAbierta(window.localStorage.remisionAbierta)
-				instance.catalyzerFolio(instance.catalyzerFolio() + 1)
-				instance.catalyzerNav(instance.catalyzerNav() + 1)
+			if (e.which === 13) {
+				let folio = e.target.value
+				folio = folio.toUpperCase()
+				// console.log('buscar remision', folio, e)
+				const result = await callMethod('getRemisionByFolio', folio)
+				const idRemisionFolio = result
+				// const idRemisionFolio = Collections.Remisiones.findOne({ folio: folio })
+				if (idRemisionFolio != undefined) {
+					window.localStorage.remisionAbierta = idRemisionFolio._id
+					instance.idRemisionAbierta(window.localStorage.remisionAbierta)
+					instance.catalyzerFolio(instance.catalyzerFolio() + 1)
+					instance.catalyzerNav(instance.catalyzerNav() + 1)
+				}
 			}
 		},
 		'click .js-remision-anterior'(e) {
