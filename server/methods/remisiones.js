@@ -1,4 +1,6 @@
 import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js";
+import { callMethod } from '../../lib/utils/asyncMethod'
+
 
 Meteor.methods({
 	//REMISIONES
@@ -273,5 +275,144 @@ Meteor.methods({
 			cliente				: cliente,
 			serviciosSucursal	: serviciosSucursal
 		}
-	}
+	},
+	'terminarRemision': async function(idRemision, idCliente, idSucursal, fechaEntrega, subtotal, total, cargo, descuentoTotal){
+		check(idRemision, Match.Optional(Match.OneOf(String, null)))
+		check(idCliente, Match.Optional(Match.OneOf(String, null)))
+		check(idSucursal, Match.Optional(Match.OneOf(String, null)))
+		check(fechaEntrega, Match.Optional(Match.OneOf(String, null)))
+		check(subtotal, Match.Optional(Match.OneOf(Number, null)))
+		check(total, Match.Optional(Match.OneOf(Number, null)))
+		check(cargo, Match.Optional(Match.OneOf(Number, null)))
+		check(descuentoTotal, Match.Optional(Match.OneOf(Number, null)))
+		console.log('ejecutar terminar')
+		const prendasRemision = Collections.PrendasRemision.find({ idRemision: idRemision }).fetch()
+		const sucursal = Collections.Sucursales.findOne({ _id: idSucursal })
+		const cliente = Collections.Clientes.findOne({ _id: idCliente })
+		const remisionAbierta = Collections.Remisiones.findOne({ _id: idRemision })
+		// let subtotal = 0
+		// for (let x of prendasRemision) {
+		// 	subtotal = subtotal + x.importe
+		// }
+		// subtotal = subtotal.toFixed(2)
+		// return prendasRemision
+		if (prendasRemision.length == 0) {
+			return {
+				result	: false,
+				error	: 'No se pueden terminar remisiones sin servicios asignados'
+			}
+			// Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
+		} else {
+			let trues = 0,
+				falses = 0
+			for (let x of prendasRemision) {
+				const servicio = Collections.Servicios.findOne({ _id: x.idServicio })
+				if (servicio.etiquetaRoja) {
+					trues += 1
+				} else {
+					falses += 1
+				}
+			}
+			if (trues == prendasRemision.length || falses == prendasRemision.length) {
+				let dia = {}
+				if (trues == 0) {
+					const hoy = new Date(),
+						day = hoy.getDay()
+					dia = Collections.Dias.findOne({ dia: day })
+				} else {
+					dia = Collections.Dias.findOne({ dia: 0 })
+				}
+				const idEtiqueta = sucursal.etiquetas[`${dia._id}`],
+					etiqueta = Collections.Etiquetas.findOne({ _id: idEtiqueta }),
+					numPrendasIndex = remisionAbierta.numPrendas - 1
+				if (idEtiqueta != undefined) {
+					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
+						newConsecutivoArray = etiqueta.numerosConsecutivos
+					if (remisionAbierta.estado === 1 || remisionAbierta.estado === 2) {
+						// REMISIÓN EN EDICIÓN
+						const adeudoViejo = remisionAbierta.adeudo * (0 - 1)
+						adeudoNuevo = total - adeudoViejo - remisionAbierta.total
+						entregadoNuevo = remisionAbierta.entregado
+						folioNuevo = remisionAbierta.folio
+						consecutivoSucursal = { $set: { consecutivo: sucursal.consecutivo } }
+						numeroConsecutivoNuevo = remisionAbierta.numeroConsecutivo
+						idEtiquetaNueva = remisionAbierta.idEtiqueta
+						if (adeudoNuevo == 0) {
+							estadoNuevo = 2
+						} else {
+							estadoNuevo = 1
+						}
+					} else {
+						// REMISIÓN NUEVA
+						const siglasFolio = sucursal.siglas,
+							consecutivoFolio = sucursal.consecutivo
+						adeudoNuevo = total
+						estadoNuevo = 1
+						entregadoNuevo = false
+						folioNuevo = siglasFolio + consecutivoFolio
+						consecutivoSucursal = { $set: { consecutivo: consecutivoFolio + 1 } }
+						numeroConsecutivoNuevo = remisionAbierta.numPrendas + "-" + numeral(etiqueta.numerosConsecutivos[numPrendasIndex]).format('000')
+						idEtiquetaNueva = idEtiqueta
+						if (newConsecutivoArray[numPrendasIndex] >= 999) {
+							newConsecutivoArray[numPrendasIndex] = 1
+						} else {
+							newConsecutivoArray[numPrendasIndex] += 1
+						}
+					}
+					if (adeudoNuevo >= 0) {
+						const data = {
+							$set: {
+								total: total,
+								adeudo: adeudoNuevo,
+								subtotal: subtotal,
+								cargo: cargo,
+								descuento: descuentoTotal,
+								fechaEntrega: fechaEntrega,
+								idEtiqueta: idEtiquetaNueva,
+								numeroConsecutivo: numeroConsecutivoNuevo,
+								folio: folioNuevo,
+								entregado: entregadoNuevo,
+								estado: estadoNuevo,
+								idSucursal: idSucursal,
+								fechaCreacion: moment().format('YYYY/MM/DD'),
+							}
+						}
+						const consecutivoEtiqueta = { $set: { numerosConsecutivos: newConsecutivoArray } }
+						try{
+							Promise.all([
+								callMethod('updateEtiqueta', { _id: idEtiqueta }, consecutivoEtiqueta),
+								callMethod('updateSucursal', { _id: sucursal._id }, consecutivoSucursal),
+								callMethod('updateRemision', { _id: remisionAbierta._id }, data)
+							])
+						}catch(error){
+							return {
+								result	: false,
+								error	: 'Hubo un error creando la remision'
+							}
+						}
+						return {
+							result: true
+						}
+					} else {
+						return {
+							result	: false,
+							error	: 'El nuevo total es menor a la cantidad abonada. Favor de ingresar un total válido'
+						}
+					}
+
+				} else {
+					return {
+						result	: false,
+						error	: 'Favor de asignar una etiqueta al día de hoy.'
+					}
+				}
+
+			} else {
+				return {
+					result	: false,
+					error	: 'Realizar remisión separada para servicios urgentes'
+				}
+			}
+		}
+	},
 });
