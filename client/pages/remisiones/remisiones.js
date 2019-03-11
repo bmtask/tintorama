@@ -2261,10 +2261,10 @@ Template.remisiones.onCreated(function () {
 			document.querySelector('.js-tipoDePago-select').value = ''
 			$('#abonarRemisionModal').closeModal({})
 		},
-		'click .js-abono-remision-accept'(e) {
+		'click .js-abono-remision-accept': async function(e) {
 			e.preventDefault()
 			instance.abonando(true)
-			console.log(instance.abonando);
+			// console.log(instance.abonando);
 			let preAbono = document.querySelector('.js-abono-remision').value
 			if (preAbono > 0) {
 				let abono = parseFloat(document.querySelector('.js-abono-remision').value),
@@ -2295,7 +2295,7 @@ Template.remisiones.onCreated(function () {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
 							instance.abonando(false)
 						} else {
-							Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { adeudo: nuevaDeuda, estado: 2 } }, function (err, res) {
+							Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { adeudo: nuevaDeuda, estado: 2 } }, async function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', { _id: r }, function (error, result) {
 										if (error) {
@@ -2311,6 +2311,17 @@ Template.remisiones.onCreated(function () {
 									document.querySelector('.js-tipoDePago-select').value = ''
 									$('#abonarRemisionModal').closeModal({})
 									setTimeout(function () { instance.abonando(false) }, 500)
+									//update abono y deuda
+									const idRemisionAbierta = instance.idRemisionAbierta()
+									const idRemisionPendiente = instance.idRemisionPendiente()
+									const idSucursal = window.localStorage.sucursal
+									console.log('solicitar info - ', idRemisionAbierta, idRemisionPendiente, idSucursal)
+									const result = await callMethod('remisionInfo', idRemisionAbierta, idRemisionPendiente, idSucursal)
+									console.log(result)
+									instance.remisionAbierta(result.remisionAbierta)
+									instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
+									let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo
+									instance.remisionAbono(abono.toFixed(2))
 								}
 							})
 						}
@@ -2321,7 +2332,7 @@ Template.remisiones.onCreated(function () {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
 							instance.abonando(false)
 						} else {
-							Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { adeudo: nuevaDeuda } }, function (err, res) {
+							Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { adeudo: nuevaDeuda } }, async function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', { _id: r }, function (error, result) {
 										if (error) {
@@ -2337,10 +2348,23 @@ Template.remisiones.onCreated(function () {
 									document.querySelector('.js-tipoDePago-select').value = ''
 									$('#abonarRemisionModal').closeModal({})
 									setTimeout(function () { instance.abonando(false) }, 500)
+									//update abono y deuda
+									const idRemisionAbierta = instance.idRemisionAbierta()
+									const idRemisionPendiente = instance.idRemisionPendiente()
+									const idSucursal = window.localStorage.sucursal
+									console.log('solicitar info - ', idRemisionAbierta, idRemisionPendiente, idSucursal)
+									const result = await callMethod('remisionInfo', idRemisionAbierta, idRemisionPendiente, idSucursal)
+									console.log(result)
+									instance.remisionAbierta(result.remisionAbierta)
+									instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
+									let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo
+									instance.remisionAbono(abono.toFixed(2))
 								}
 							})
 						}
 					})
+					// console.log('test pago')
+					
 				}
 			} else if (preAbono == 0) {
 				Materialize.toast('El abono no puede ser 0.', 4000, 'red')
