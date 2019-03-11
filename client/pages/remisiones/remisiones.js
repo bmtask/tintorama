@@ -2322,6 +2322,22 @@ Template.remisiones.onCreated(function () {
 									instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
 									let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo
 									instance.remisionAbono(abono.toFixed(2))
+									const estadoRemision = instance.remisionAbierta().estado,
+										entragado = instance.remisionAbierta().entregado
+									instance.remisionAbono(abono.toFixed(2))
+									if (estadoRemision != 0) {
+										instance.remisionCerrada(true)
+										if (estadoRemision == 2) {
+											instance.remisionPagada(true)
+										} else {
+											instance.remisionPagada(false)
+										}
+									}
+									if (entragado == true) {
+										instance.remisionEntregada(true)
+									} else {
+										instance.remisionEntregada(false)
+									}
 								}
 							})
 						}
