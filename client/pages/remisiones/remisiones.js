@@ -2481,6 +2481,7 @@ Template.remisiones.onCreated(function () {
 				instance.descuentoPorcentual(0),
 				instance.descuentoContado(0),
 				window.localStorage.removeItem("remisionAbierta")
+			location.reload()
 		},
 		'click .js-remision-siguiente'(e) {
 			e.preventDefault()
