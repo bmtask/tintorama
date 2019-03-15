@@ -2061,6 +2061,7 @@ Template.remisiones.onCreated(function () {
 				// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
 				instance.catalyzer(2)
 				instance.catalyzer2(2)
+				location.reload()
 			}else if(terminarRemision && !terminarRemision.result){
 				Materialize.toast(terminarRemision.error, 3000, 'red')
 			}else{
