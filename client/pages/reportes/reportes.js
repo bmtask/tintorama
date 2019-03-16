@@ -96,13 +96,15 @@ Template.reportes.onCreated(function(){
                     instance.dataReporte(Collections.Pagos.find({idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
                     
                     for (let i of instance.dataReporte()) {
-                        const remision = Collections.Remisiones.findOne({_id: i.idRemision}),
-                        remisionFolio = remision.folio,
-                        remisionCliente = Collections.Clientes.findOne({_id: remision.idCliente}),
-                        tipoDePago = Collections.TiposDePago.findOne({_id: i.idTipoDePago}),
-                        array = [remisionFolio,remisionCliente.nombre,tipoDePago.nombre,i.fecha,i.cantidad]
-                        instance.dataReportesShow().push(array)
-                        instance.total(instance.total() + i.cantidad)
+                        const remision = Collections.Remisiones.findOne({_id: i.idRemision})
+                        if(remision){
+                            const remisionFolio = remision.folio,
+                            remisionCliente = Collections.Clientes.findOne({_id: remision.idCliente}),
+                            tipoDePago = Collections.TiposDePago.findOne({_id: i.idTipoDePago}),
+                            array = [remisionFolio,remisionCliente.nombre,tipoDePago.nombre,i.fecha,i.cantidad]
+                            instance.dataReportesShow().push(array)
+                            instance.total(instance.total() + i.cantidad)
+                        }
                     }
                     instance.showTablePagos(true)
                 } else if(instance.dataToSearch().tipoReporte == 'entregadas'){
