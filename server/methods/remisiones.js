@@ -292,7 +292,6 @@ Meteor.methods({
 	},
 	'cancelarEntregaRemision'(data){
 		check(data, Match.Optional(Match.OneOf(Object, null)))
-		console.log(data)
 		const remision = Collections.Remisiones.update(data,{
 			$set: {
 				entregado: false
