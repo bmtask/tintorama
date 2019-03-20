@@ -23,5 +23,21 @@ Meteor.methods({
 	'createCorteDeCaja' (data) {
 		check(data, Schemas.CorteDeCaja);
 		return Collections.CortesDeCaja.insert(data);
+	},
+	'eliminarPago' (data) {
+		check(data, Object);
+		const pago = Collections.Pagos.findOne(data)
+		if(pago && pago.cantidad){
+			Collections.Pagos.remove(data)
+			const remision = Collections.Remisiones.findOne({ _id: pago.idRemision })
+			const adeudo = (remision && remision.adeudo ? remision.adeudo : 0) + pago.cantidad
+			Collections.Remisiones.update({ _id: pago.idRemision }, {
+				$set: {
+					adeudo: adeudo,
+					estado: 1
+				}
+			})
+		}
+		return
 	}
 });

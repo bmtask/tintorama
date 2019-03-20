@@ -61,33 +61,47 @@ Meteor.methods({
 		check(concepto, String)
 		switch (concepto) {
 			case 'devolucion':
-			if (data=="DEVREM") {
-				return true
-			} else {
-				throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
-			}
-				break;
+				if (data=="DEVREM") {
+					return true
+				} else {
+					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+				}
+			break;
 			case 'cancelar':
 				if (data=="canrem") {
 					return true
 				} else {
 					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
 				}
-					break;
+			break;
+			case 'cancelarPago':
+				if (data=="canpago") {
+					return true
+				} else {
+					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+				}
+			break;
+			case 'cancelarEntrega':
+				if (data=="canentrega") {
+					return true
+				} else {
+					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
+				}
+			break;
 			case 'reimpresion':
 				if (data=="imprimir1") {
 					return true
 				} else {
 					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
 				}
-					break;
+			break;
 			case 'edicion':
 				if (data=="modrem") {
 						return true
 					} else {
 						throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
 					}
-						break;
+			break;
 			default:
 		}
 	},
@@ -275,6 +289,16 @@ Meteor.methods({
 			cliente				: cliente,
 			serviciosSucursal	: serviciosSucursal
 		}
+	},
+	'cancelarEntregaRemision'(data){
+		check(data, Match.Optional(Match.OneOf(Object, null)))
+		console.log(data)
+		const remision = Collections.Remisiones.update(data,{
+			$set: {
+				entregado: false
+			}
+		})
+		return remision
 	},
 	'terminarRemision': async function(idRemision, idCliente, idSucursal, fechaEntrega, subtotal, total, cargo, descuentoTotal){
 		check(idRemision, Match.Optional(Match.OneOf(String, null)))

@@ -2726,6 +2726,69 @@ Template.remisiones.onCreated(function () {
 				}
 			})
 		},
+		"click .js-eliminar-pago"(e, template){
+			$('#cancelarPagoModal').openModal()
+			$('.js-cancelar-pago-password').focus()
+			Session.set('pagoId', e.currentTarget.getAttribute('rel'))
+		},
+		"click .js-cancelar-pago-accept"(e, template){
+			e.preventDefault();
+			const password = document.querySelector("#cancelarPagoPassword").value,
+				concepto = 'cancelarPago'
+			Meteor.call('verifyPassword', {}, password, concepto, function (err, res) {
+				if (res) {
+					Meteor.call('eliminarPago', { _id: Session.get('pagoId') }, function (error, result) {
+						if (error) {
+							Materialize.toast('No se pudo eliminar el pago', 5000, 'red')
+						} else {
+							Materialize.toast('Se elimino el pago correctamente', 3000, 'red')
+							location.reload()
+						}
+					})
+				} else {
+					Materialize.toast('Contraseña incorrecta.', 5000, 'red')
+				}
+			})
+			// template.selectedPago.set(Pagos.findOne(e.currentTarget.getAttribute('rel')));
+			// $('#deletePagoModal').openModal();
+			
+		},
+		'click .js-cancelar-pago-cancel'(e) {
+			e.preventDefault()
+			$('#cancelarPagoModal').closeModal({})
+			document.querySelector('#cancelarPagoPassword').value = ''
+		},
+		"click .js-cancelar-entregar-remision"(e, template){
+			$('#cancelarEntregaModal').openModal()
+			$('.js-cancelar-pago-password').focus()
+		},
+		'click .js-cancelar-entrega-cancel'(e) {
+			e.preventDefault()
+			$('#cancelarEntregaModal').closeModal({})
+			document.querySelector('#cancelarEntregaPassword').value = ''
+		},
+		"click .js-cancelar-entrega-accept"(e, template){
+			e.preventDefault();
+			const password = document.querySelector("#cancelarEntregaPassword").value,
+				concepto = 'cancelarEntrega'
+			Meteor.call('verifyPassword', {}, password, concepto, function (err, res) {
+				if (res) {
+					Meteor.call('cancelarEntregaRemision', { _id: instance.idRemision().idRemision }, function (error, result) {
+						if (error) {
+							Materialize.toast('Error al cancelar entrega', 5000, 'red')
+						} else {
+							Materialize.toast('Se cancelo la entrega correctamente', 3000, 'red')
+							location.reload()
+						}
+					})
+				} else {
+					Materialize.toast('Contraseña incorrecta.', 5000, 'red')
+				}
+			})
+			// template.selectedPago.set(Pagos.findOne(e.currentTarget.getAttribute('rel')));
+			// $('#deletePagoModal').openModal();
+			
+		},
 	}
 });	//END REMISIONES ON CREATED
 

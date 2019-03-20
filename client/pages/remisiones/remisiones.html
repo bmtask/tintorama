@@ -405,15 +405,15 @@
 							Imprimir
 						</div>
 						{{#if instance.remisionEntregada}}
-						<div class="btn resumen-boton-entregar-disable">
-							Entregar
+						<div class="btn resumen-boton-cancelar-entregar js-cancelar-entregar-remision">
+							Cancelar Entrega
 						</div>
 						{{else}}
-						{{#if instance.remisionPagada}}
+						{{!-- {{#if instance.remisionPagada}} --}} 
 						<div class="btn resumen-boton-entregar js-entregar-remision">
 							Entregar
 						</div>
-						{{/if}}
+						{{!-- {{/if}} --}}
 						{{/if}}
 					</div>
 				{{/if}}
@@ -441,6 +441,8 @@
 	{{>modalEditarRemision parent=instance}}
 	{{>modalDevolucion parent=instance}}
 	{{>modalReimpresion parent=instance}}
+	{{>modalCancelarPago parent=instance}}
+	{{>modalCancelarEntrega parent=instance}}
 </template>
 
 <template name="modalBuscarClienteRemisiones">
@@ -631,6 +633,66 @@
 						CANCELAR
 					</div>
 					<div class="modal-confirm js-cancelar-remision-accept waves-effect waves-proyecto">
+						ACEPTAR
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+<template name="modalCancelarPago">
+	{{>modalStyles}}
+	<div id="cancelarPagoModal" class="modal">
+		<div class="modal-header">
+			<span>CANCELAR Pago</span>
+		</div>
+		<form class="js-cancelar-remision-form">
+			<div class="modal-form">
+				<div class="modal-container">
+					{{#if parent.cancelarLock}}
+					<span>¿Desea cancelar definitivamente este Pago?</span>
+					{{else}}
+					<div class="modal-input">
+						<div class="modal-input-label">Contraseña</div>
+						<input class="modal-input input-bar js-cancelar-pago-password" type="password" id="cancelarPagoPassword" placeholder="Ingresar Contraseña">
+					</div>
+					{{/if}}
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-cancelar-pago-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-cancelar-pago-accept waves-effect waves-proyecto">
+						ACEPTAR
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+</template>
+<template name="modalCancelarEntrega">
+	{{>modalStyles}}
+	<div id="cancelarEntregaModal" class="modal">
+		<div class="modal-header">
+			<span>CANCELAR ENTREGA</span>
+		</div>
+		<form class="js-cancelar-remision-form">
+			<div class="modal-form">
+				<div class="modal-container">
+					{{#if parent.cancelarLock}}
+					<span>¿Desea cancelar esta Entrega?</span>
+					{{else}}
+					<div class="modal-input">
+						<div class="modal-input-label">Contraseña</div>
+						<input class="modal-input input-bar js-cancelar-pago-password" type="password" id="cancelarEntregaPassword" placeholder="Ingresar Contraseña">
+					</div>
+					{{/if}}
+				</div>
+				<div class="modal-actions">
+					<div class="modal-cancel js-cancelar-entrega-cancel waves-effect waves-proyecto">
+						CANCELAR
+					</div>
+					<div class="modal-confirm js-cancelar-entrega-accept waves-effect waves-proyecto">
 						ACEPTAR
 					</div>
 				</div>
