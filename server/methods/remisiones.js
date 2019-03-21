@@ -22,6 +22,15 @@ Meteor.methods({
 		})
 		// return Collections.Remisiones.remove(data);
 	},
+	//ENTREGAR REMISION
+	'entregarRemision' (id,data) {
+		check(id,Object);
+		check(data,Schemas.Remision);
+		if(data.fechaEntregada){
+			data.fechaEntregada = new Date(data.fechaEntregada)
+		}
+		return Collections.Remisiones.update(id, data);
+	},
 	//PRENDAS EN REMISIONES
 	'createPrendaRemision' (data) {
 		check(data,Schemas.PrendaRemision)

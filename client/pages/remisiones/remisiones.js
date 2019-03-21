@@ -2534,7 +2534,12 @@ Template.remisiones.onCreated(function () {
 		},
 		'click .js-entregar-remision-accept'(e) {
 			e.preventDefault()
-			Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { entregado: true } }, function (e, r) {
+			Meteor.call('entregarRemision', { _id: instance.remisionAbierta()._id }, { 
+				$set: { 
+					entregado: true,
+					fechaEntregada: moment().format() 
+				}
+			}, function (e, r) {
 				if (e) {
 					Materialize.toast('Hubo un error al querer actualizar la remision', 3000, 'red')
 				} else {

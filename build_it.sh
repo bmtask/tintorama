@@ -1,7 +1,7 @@
 #!/bin/bash
 set -x
 
-VERSION=1.4.0
+VERSION=1.4.1
 
 : ${VERSION?"VERSION has not been set."}
 
