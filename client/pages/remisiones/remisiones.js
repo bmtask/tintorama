@@ -2296,7 +2296,11 @@ Template.remisiones.onCreated(function () {
 							Materialize.toast('Hubo un error al grabar el pago', 3000, 'red')
 							instance.abonando(false)
 						} else {
-							Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { adeudo: nuevaDeuda, estado: 2 } }, async function (err, res) {
+							Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, { $set: { 
+								adeudo: nuevaDeuda, 
+								estado: 2,
+								fechaPagado: moment().format('Y-MM-D') 
+							} }, async function (err, res) {
 								if (err) {
 									Meteor.call('deletePago', { _id: r }, function (error, result) {
 										if (error) {
@@ -2537,13 +2541,14 @@ Template.remisiones.onCreated(function () {
 			Meteor.call('entregarRemision', { _id: instance.remisionAbierta()._id }, { 
 				$set: { 
 					entregado: true,
-					fechaEntregada: moment().format() 
+					fechaEntregada: moment().format('Y-MM-D') 
 				}
 			}, function (e, r) {
 				if (e) {
 					Materialize.toast('Hubo un error al querer actualizar la remision', 3000, 'red')
 				} else {
 					$('#entregarRemisionModal').closeModal({})
+					location.reload()
 				}
 			})
 		},

@@ -27,7 +27,8 @@ Meteor.methods({
 		check(id,Object);
 		check(data,Schemas.Remision);
 		if(data.fechaEntregada){
-			data.fechaEntregada = new Date(data.fechaEntregada)
+			data.fechaEntregada = moment(data.fechaEntregada).format('Y-MM-D')
+			console.log(data.fechaEntregada)
 		}
 		return Collections.Remisiones.update(id, data);
 	},
@@ -358,7 +359,8 @@ Meteor.methods({
 					etiqueta = Collections.Etiquetas.findOne({ _id: idEtiqueta }),
 					numPrendasIndex = remisionAbierta.numPrendas - 1
 				if (idEtiqueta != undefined) {
-					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva,
+					let adeudoNuevo, estadoNuevo, entregadoNuevo, folioNuevo, 
+						consecutivoSucursal, numeroConsecutivoNuevo, idEtiquetaNueva, fechaPagado, 
 						newConsecutivoArray = etiqueta.numerosConsecutivos
 					if (remisionAbierta.estado === 1 || remisionAbierta.estado === 2) {
 						// REMISIÓN EN EDICIÓN
@@ -371,8 +373,10 @@ Meteor.methods({
 						idEtiquetaNueva = remisionAbierta.idEtiqueta
 						if (adeudoNuevo == 0) {
 							estadoNuevo = 2
+							fechaPagado = moment().format('Y-MM-D') 
 						} else {
 							estadoNuevo = 1
+							fechaPagado = ''
 						}
 					} else {
 						// REMISIÓN NUEVA
@@ -407,6 +411,7 @@ Meteor.methods({
 								estado: estadoNuevo,
 								idSucursal: idSucursal,
 								fechaCreacion: moment().format('YYYY/MM/DD'),
+								fechaPagado: fechaPagado
 							}
 						}
 						const consecutivoEtiqueta = { $set: { numerosConsecutivos: newConsecutivoArray } }
