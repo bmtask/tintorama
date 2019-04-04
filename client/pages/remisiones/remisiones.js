@@ -45,7 +45,7 @@ Template.remisiones.onCreated(function () {
 	instance.remisionCerrada = new ReactiveField(false)
 	instance.etiquetaActual = new ReactiveField()
 	const diasSub = instance.subscribe('simplePublish', 'Dias', {}),
-		etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', { idSucursal: window.localStorage.sucursal })
+		etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', { })
 	instance.prendaRemisionServicio = new ReactiveField()
 	instance.prendaRemisionCantidadServicio = new ReactiveField()
 	instance.prendaRemisionGrupo = new ReactiveField()
@@ -161,6 +161,7 @@ Template.remisiones.onCreated(function () {
 				// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 				instance.numPrendas(instance.remisionAbierta().numPrendas)
 				instance.etiquetaActual(Collections.Etiquetas.findOne({ _id: instance.remisionAbierta().idEtiqueta }))
+				console.log(instance.remisionAbierta().idEtiqueta)
 				instance.prendaRemisionServicio('Seleccionar un elemento de la tabla')
 				instance.prendaRemisionCantidadServicio('--')
 				instance.prendaRemisionGrupo('--')
