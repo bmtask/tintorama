@@ -311,6 +311,7 @@
 						</div>
 					</div>
 				</div>
+				{{#unless instance.remisionAbierta.cancelado}}
 				<div class="resumen-carta-estadoDeCuenta z-depth-1 font-title">
 					<div class="resumen-header">
 						<span>ESTADO DE CUENTA</span>
@@ -335,9 +336,10 @@
 						</div>
 					</div>
 				</div>
+				{{/unless}}
 				<div class="resumen-botones">
 					{{#if instance.idCliente}}
-						{{#unless instance.cancelado}}
+						{{#unless instance.remisionAbierta.cancelado}}
 							{{#if instance.remisionCerrada}}
 								<div class="resumen-botones-cancelar js-cancelar-remision">
 									<i class='material-icons z-depth-1'>delete_forever</i>
@@ -378,15 +380,17 @@
 						{{/unless}}
 					{{/if}}
 				</div>
-				{{#unless instance.remisionAbierta.facturado}}
-				<div class="resumen-botones">
-					<div class="resumen-botones-ppd js-facturar-ppd z-depth-1">
-						<span>PPD</span>
+				{{#unless instance.remisionAbierta.cancelado}}
+					{{#unless instance.remisionAbierta.facturado}}
+					<div class="resumen-botones">
+						<div class="resumen-botones-ppd js-facturar-ppd z-depth-1">
+							<span>PPD</span>
+						</div>
+						<div class="resumen-botones-ppd js-facturar-pue z-depth-1">
+							<span>PUE</span>
+						</div>
 					</div>
-					<div class="resumen-botones-ppd js-facturar-pue z-depth-1">
-						<span>PUE</span>
-					</div>
-				</div>
+					{{/unless}}
 				{{/unless}}
 				{{#if instance.remisionPagada}}
 					{{#if instance.remisionFacturada}}
@@ -399,24 +403,26 @@
 					</div>
 					{{/if}}
 				{{/if}}
-				{{#if instance.remisionCerrada}}
-					<div class="resumen-botones-ultimos">
-						<div class="btn resumen-boton-imprimir">
-							Imprimir
+				{{#unless instance.remisionAbierta.cancelado}}
+					{{#if instance.remisionCerrada}}
+						<div class="resumen-botones-ultimos">
+							<div class="btn resumen-boton-imprimir">
+								Imprimir
+							</div>
+							{{#if instance.remisionEntregada}}
+							<div class="btn resumen-boton-cancelar-entregar js-cancelar-entregar-remision">
+								Cancelar Entrega
+							</div>
+							{{else}}
+							{{!-- {{#if instance.remisionPagada}} --}} 
+							<div class="btn resumen-boton-entregar js-entregar-remision">
+								Entregar
+							</div>
+							{{!-- {{/if}} --}}
+							{{/if}}
 						</div>
-						{{#if instance.remisionEntregada}}
-						<div class="btn resumen-boton-cancelar-entregar js-cancelar-entregar-remision">
-							Cancelar Entrega
-						</div>
-						{{else}}
-						{{!-- {{#if instance.remisionPagada}} --}} 
-						<div class="btn resumen-boton-entregar js-entregar-remision">
-							Entregar
-						</div>
-						{{!-- {{/if}} --}}
-						{{/if}}
-					</div>
-				{{/if}}
+					{{/if}}
+				{{/unless}}
 			</div>
 			<div class="">
 				{{> tabularTable 
