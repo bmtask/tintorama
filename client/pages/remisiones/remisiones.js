@@ -161,7 +161,7 @@ Template.remisiones.onCreated(function () {
 				// instance.clienteSeleccionado(Collections.Clientes.findOne(instance.remisionAbierta().idCliente))
 				instance.numPrendas(instance.remisionAbierta().numPrendas)
 				instance.etiquetaActual(Collections.Etiquetas.findOne({ _id: instance.remisionAbierta().idEtiqueta }))
-				console.log(instance.remisionAbierta().idEtiqueta)
+				// console.log(instance.remisionAbierta().idEtiqueta)
 				instance.prendaRemisionServicio('Seleccionar un elemento de la tabla')
 				instance.prendaRemisionCantidadServicio('--')
 				instance.prendaRemisionGrupo('--')
