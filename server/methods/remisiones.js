@@ -355,6 +355,7 @@ Meteor.methods({
 				} else {
 					dia = Collections.Dias.findOne({ dia: 0 })
 				}
+				remisionAbierta.numPrendas = prendasRemision.length
 				const idEtiqueta = sucursal.etiquetas[`${dia._id}`],
 					etiqueta = Collections.Etiquetas.findOne({ _id: idEtiqueta }),
 					numPrendasIndex = remisionAbierta.numPrendas - 1
