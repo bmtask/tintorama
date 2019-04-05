@@ -213,7 +213,7 @@
 						<div class="fecha-actual">
 							<span class="font-title resumen-labels">Fecha: </span>
 							{{#if instance.remisionCerrada}}
-							<span> {{instance.remisionAbierta.fechaCreacion}}</span>
+							<span> {{getMoment instance.remisionAbierta.createdAt "YYYY/MM/DD"}}</span>
 							{{else}}
 							<span> {{instance.date}}</span>
 							{{/if}}
