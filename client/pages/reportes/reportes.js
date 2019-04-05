@@ -18,6 +18,8 @@ Template.reportes.onCreated(function(){
     instance.nombresClientes = new ReactiveField([])
     instance.dataReportesShow = new ReactiveField([])
     instance.total = new ReactiveField(0)
+    instance.user = Meteor.user()
+	instance.userRol = instance.user.roles[0] === 'admin' ? 1 : 0 
     
     let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
     let sucursalesSub = instance.subscribe('simplePublish', 'Sucursales', {})
@@ -26,8 +28,22 @@ Template.reportes.onCreated(function(){
     let	tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
     
     instance.autorun(function(){
-        instance.sucursales(Collections.Sucursales.find().fetch())
-        
+        // instance.sucursales(Collections.Sucursales.find().fetch())
+        if (sucursalesSub.ready()) {
+			if(instance.userRol){
+				instance.sucursales (Collections.Sucursales.find().fetch())
+			}else{
+				const filter = {}
+				filter.$or=[]
+				if(instance.user.idSucursal){
+					filter.$or.push({_id: instance.user.idSucursal})
+				}
+				if(instance.user.idSucursal2){
+					filter.$or.push({_id: instance.user.idSucursal2})
+				}
+				instance.sucursales (Collections.Sucursales.find(filter).fetch())
+			}
+		}
     })
     
     instance.view.template.__eventMaps[0] = {
