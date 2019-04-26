@@ -2,7 +2,7 @@ pipeline:
   docker:
     image: plugins/docker
     repo: raymsa/tintorama
-    tags: [ 1.6.1, 1.6, 1, latest ]
+    tags: [ 1.6.2, 1.6, 1, latest ]
     secrets: [ docker_username, docker_password ]
 
 branches: developtimizado

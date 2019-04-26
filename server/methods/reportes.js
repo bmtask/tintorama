@@ -41,7 +41,7 @@ Meteor.methods({
             
             for (let i of dataReporte) {
                 let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
-                instance.total(instance.total() + i.total)
+                total = total + i.total
                 nombresClientes.push(nombre[0].nombre)
             }
             for (let i = 0, max = nombresClientes.length; i < max; i++) {
