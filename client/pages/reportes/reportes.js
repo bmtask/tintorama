@@ -1,4 +1,5 @@
 import {Collections} from "/lib/collections/schema.js"
+import { callMethod } from "/lib/utils/asyncMethod.js"
 
 Template.reportes.onCreated(function(){
     const instance = this
@@ -21,11 +22,11 @@ Template.reportes.onCreated(function(){
     instance.user = Meteor.user()
 	instance.userRol = instance.user.roles[0] === 'admin' ? 1 : 0 
     
-    let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
+    // let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
     let sucursalesSub = instance.subscribe('simplePublish', 'Sucursales', {})
-    let pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
-    let clientesSub = instance.subscribe('simplePublish', 'Clientes', {})
-    let	tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
+    // let pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
+    // let clientesSub = instance.subscribe('simplePublish', 'Clientes', {})
+    // let	tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
     
     instance.autorun(function(){
         // instance.sucursales(Collections.Sucursales.find().fetch())
@@ -65,7 +66,7 @@ Template.reportes.onCreated(function(){
             instance.fechaFinal(new Date(fecha2.format("YYYY MM DD")+ " 23:59:59 " + "GMT-0500"))
 
         },
-        'click .js-sendReportOptions'(e){
+        async 'click .js-sendReportOptions'(e){
             e.preventDefault()
             instance.showTableRemisiones(false)
             instance.showTablePagos(false)
@@ -95,48 +96,18 @@ Template.reportes.onCreated(function(){
                     fechaFinal: instance.fechaFinal()
                 }
                 instance.dataToSearch(data)
-                if(instance.dataToSearch().tipoReporte == 'remisiones'){
-                    instance.dataReporte(Collections.Remisiones.find({idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
-                    
-                    for (let i of instance.dataReporte()) {
-                        let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
-                        instance.total(instance.total() + i.total)
-                        instance.nombresClientes().push(nombre[0].nombre)
-                    }
-                    for (let i = 0, max = instance.nombresClientes().length; i < max; i++) {
-                        const array = [instance.dataReporte()[i],instance.nombresClientes()[i]]
-                        instance.dataReportesShow().push(array)
-                    }
-                    instance.showTableRemisiones(true)
-                }else if(instance.dataToSearch().tipoReporte == 'pagos'){
-                    instance.dataReporte(Collections.Pagos.find({idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
-                    
-                    for (let i of instance.dataReporte()) {
-                        const remision = Collections.Remisiones.findOne({_id: i.idRemision})
-                        if(remision){
-                            const remisionFolio = remision.folio,
-                            remisionCliente = Collections.Clientes.findOne({_id: remision.idCliente}),
-                            tipoDePago = Collections.TiposDePago.findOne({_id: i.idTipoDePago}),
-                            array = [remisionFolio,remisionCliente.nombre,tipoDePago.nombre,i.fecha,i.cantidad]
-                            instance.dataReportesShow().push(array)
-                            instance.total(instance.total() + i.cantidad)
-                        }
-                    }
-                    instance.showTablePagos(true)
-                } else if(instance.dataToSearch().tipoReporte == 'entregadas'){
-                    instance.dataReporte(Collections.Remisiones.find({entregado: true,idSucursal: data.idSucursal, createdAt: {$gte: data.fechaInicio, $lte: data.fechaFinal}}).fetch())
-                    
-                    for (let i of instance.dataReporte()) {
-                        let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
-                        instance.total(instance.total() + i.total)
-                        instance.nombresClientes().push(nombre[0].nombre)
-                    }
-                    for (let i = 0, max = instance.nombresClientes().length; i < max; i++) {
-                        const array = [instance.dataReporte()[i],instance.nombresClientes()[i]]
-                        instance.dataReportesShow().push(array)
-                    }
-                    instance.showTableEntregadas(true)
-                }
+                try{
+                    let result = await callMethod('generarReporte', data)
+                    instance.dataReportesShow(result.dataReportesShow)
+                    instance.nombresClientes(result.nombresClientes)
+                    instance.dataReporte(result.dataReporte)
+                    instance.showTableRemisiones(result.showTableRemisiones)
+                    instance.showTablePagos(result.showTablePagos)
+                    instance.showTableEntregadas(result.showTableEntregadas)
+                    instance.total(result.total)
+                }catch(error){
+                    console.log(error)
+                } 
             }
         }
     }
