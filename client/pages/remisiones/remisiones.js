@@ -1698,11 +1698,12 @@ Template.remisiones.onCreated(function () {
 						if (instance.numPrendas() >= instance.sucursal().maxRenglones) {
 							Materialize.toast('Ha alcanzado el máximo de prendas permitidas por remisión', 3000, 'red')
 						} else {
-							Meteor.call('createPrendaRemision', data, function (error, result) {
+							Meteor.call('createPrendaRemision', data, async function (error, result) {
 								if (error) {
 									Materialize.toast('Hubo un error al agregar el servicio', 3000, 'red')
 								} else {
-									let Call = instance.prendasRemision()
+									// let Call = instance.prendasRemision()
+									let Call = await callMethod('getPrendasRemisionByRemision', window.localStorage.remisionPendiente)
 									// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 									let contadorPiezas = 0
 									for (let rem of Call) {
@@ -1726,11 +1727,12 @@ Template.remisiones.onCreated(function () {
 												fechaEntrega: instance.fechaEntrega(),
 											}
 										}
-										Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, data, function (e, r) {
+										Meteor.call('updateRemision', { _id: instance.remisionAbierta()._id }, data, async function (e, r) {
 											if (e) {
 												Materialize.toast('Hubo un error actualizando la remision', 3000, 'red')
 											} else {
-												let Call = instance.prendasRemision()
+												// let Call = instance.prendasRemision()
+												let Call = await callMethod('getPrendasRemisionByRemision', window.localStorage.remisionPendiente)
 												// let Call = Collections.PrendasRemision.find({ idRemision: window.localStorage.remisionPendiente }).fetch()
 												let contadorPiezas = 0
 												for (let rem of Call) {
