@@ -9,7 +9,11 @@ Meteor.methods({
         let total = 0, showTableRemisiones = false, showTablePagos = false, showTableEntregadas = false, dataReporte = []
         check(searchData, Object)
         if(searchData.tipoReporte == 'remisiones'){
-            dataReporte = Collections.Remisiones.find({idSucursal: searchData.idSucursal, createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal}}).fetch()
+            dataReporte = Collections.Remisiones.find({
+                idSucursal: searchData.idSucursal, 
+                createdAt: { $gte: searchData.fechaInicio, $lte: searchData.fechaFinal },
+                folio: { $exists: true }
+            }, { sort: { folio: 1 }}).fetch()
             
             for (let i of dataReporte) {
                 let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
@@ -22,7 +26,10 @@ Meteor.methods({
             }
             showTableRemisiones = true
         }else if(searchData.tipoReporte == 'pagos'){
-            dataReporte = Collections.Pagos.find({idSucursal: searchData.idSucursal, createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal}}).fetch()
+            dataReporte = Collections.Pagos.find({
+                idSucursal: searchData.idSucursal, 
+                createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal}
+            }).fetch()
             
             for (let i of dataReporte) {
                 const remision = Collections.Remisiones.findOne({_id: i.idRemision})
@@ -37,7 +44,12 @@ Meteor.methods({
             }
             showTablePagos = true
         } else if(searchData.tipoReporte == 'entregadas'){
-            dataReporte = Collections.Remisiones.find({entregado: true,idSucursal: searchData.idSucursal, createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal}}).fetch()
+            dataReporte = Collections.Remisiones.find({
+                entregado: true,
+                idSucursal: searchData.idSucursal, 
+                createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal},
+                folio: { $exists: true }
+            }, { sort: { folio: 1 }}).fetch()
             
             for (let i of dataReporte) {
                 let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()

@@ -1,6 +1,75 @@
 import {Collections} from "/lib/collections/schema.js"
 import { callMethod } from "/lib/utils/asyncMethod.js"
 
+function MakeCssInline(elementParam) {
+    var cloned = $(elementParam).clone();
+    $(cloned).find("script").remove();
+    $(cloned).find("link").remove();
+    $(cloned).find("iframe").remove();
+    //
+    var domE = $(elementParam).get()[0];
+    var domCloned = $(cloned).get()[0];
+    //
+    var cssText = window.getComputedStyle(domE).cssText;
+    $(cloned).attr("style", cssText);
+    // children
+    var items = domE.getElementsByTagName("*");
+    var itemsCloned = domCloned.getElementsByTagName("*");
+    for (var i = 0; i < items.length; i++) {
+        var domE2 = items[i];
+        var cssText2 = window.getComputedStyle(domE2).cssText;
+        $(itemsCloned[i]).attr("style", cssText2);
+    }
+    return domCloned;
+};
+function printTicket(){
+	let script = `<script>
+		// let pageContent = document.querySelector('.page-content');
+		// pageContent.style.cssText +=
+		// 	'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';
+		// $('.ds-imprimir-btn').hide();
+		// $('.agr-nav-fixed').hide();
+		// document.getElementsByClassName('js-printReport')[0].remove()
+		setTimeout(function () {
+			window.print();
+			window.close();
+		}, 500);
+	</script>`
+	// script = "<script>let pageContent = document.querySelector('.page-content');pageContent.style.cssText = 'top: 0; height: 100% !important; width: 100% !important; overflow: inherit; margin-top: 60px';$('.ds-imprimir-btn').hide();$('.agr-nav-fixed').hide();setTimeout(function(){ window.print();window.close(); }, 100);</script>";
+	// window.print();
+	// window.close();
+	let navHTML = "<div><nav><div><div style='width:250px'><img style='height:50px;display:block;margin:auto;' class='agr-logo'src='/logos/LaundryBox.png'alt='Logo'/></div></div></nav></div>";
+
+	var yourDOCTYPE = "<!DOCTYPE html...";
+	var printPreview = window.open('about:blank', 'print_preview');
+	var printDocument = printPreview.document;
+	// console.log(window)
+	window.resizeTo(250, 250);
+
+	// console.log($('.open-side-order-content')[0].cloneNode(true))
+
+	var element = $('.tabReporte')[0]
+	// let element = $('#__blaze-root')[0]
+	// var copy = element.cloneNode(true)
+	// // document.getElementsByClassName('.open-side-order-content').appendChild()
+	// // copy.appendChild(navHTML)
+	// // copyComputedStyle(element, copy);
+	// // synchronizeCssStyles(element,copy,true)
+	// copyNodeStyle(element,copy)
+	copy = MakeCssInline(element)
+	// copy.innerHTML
+	// copy.style=element.style
+	// console.log(element.style)
+
+	printDocument.open();
+	printDocument.write(yourDOCTYPE+
+		"<html>"+
+		// document.documentElement.innerHTML+navHTML+script+
+		navHTML+copy.innerHTML+script+
+		"</html>"
+	);
+}
+
 Template.reportes.onCreated(function(){
     const instance = this
     instance.remisionesTab = new ReactiveField(false)
@@ -65,6 +134,10 @@ Template.reportes.onCreated(function(){
             let fecha2 = moment(e.target.value)
             instance.fechaFinal(new Date(fecha2.format("YYYY MM DD")+ " 23:59:59 " + "GMT-0500"))
 
+        },
+        'click .js-printReport'(e){
+            e.preventDefault()
+            printTicket()
         },
         async 'click .js-sendReportOptions'(e){
             e.preventDefault()
