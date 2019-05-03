@@ -847,8 +847,10 @@ Template.remisiones.onCreated(function () {
 				instance.cantidadServicio(1)
 				instance.piezas(instance.prenda().cantidad * instance.cantidadServicio())
 				document.querySelector('.js-remision-importe').value = (instance.prenda().precio * instance.cantidadServicio() * instance.servicioSucursalSelect().porcentajeCobro).toFixed(2)
-				$('#buscarPrendaModal').closeModal({})
-				$('.js-cantidad-servicio').focus()
+				Meteor.defer(() => {
+					$('#buscarPrendaModal').closeModal({})
+					$('.js-cantidad-servicio').focus()
+				})
 			}
 		}
 	}
