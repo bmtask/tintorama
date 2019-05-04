@@ -37,8 +37,8 @@ S3.config = {
  * Fin de facebook login
  */
 
-Kadira.connect('ypctk4kwdWC8G3Hhn', 'bcfc087b-f13a-4ba9-87ef-c842f0964224',{
-	endpoint: "http://bmtkadira.tk:10001"
+Kadira.connect('LvRCTTEMHu4b3vYsc', 'af5a0cd1-f59a-46d0-b1ef-2fe613268447',{
+	endpoint: "http://kadira.develbmt.com:10001"
 });
 
 
