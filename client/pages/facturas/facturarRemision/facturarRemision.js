@@ -6,12 +6,18 @@ Template.facturarRemision.onCreated(function () {
 	instance.remisionActual = new ReactiveField()
 	instance.clienteActual = new ReactiveField()
 	instance.autorun ( function () {
-		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {_id: FlowRouter.getParam('idRemision')}),
-			clientesSub = instance.subscribe('simplePublish', 'Clientes', {})
-		if (remisionesSub.ready()&&clientesSub.ready()) {
+		let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {_id: FlowRouter.getParam('idRemision')})
+		if (remisionesSub.ready()) {
 			instance.remisionActual(Collections.Remisiones.findOne())
+		}
+	})
+	instance.autorun ( function () {
+		if(instance.remisionActual()){
 			const idCliente = instance.remisionActual().idCliente
-			instance.clienteActual(Collections.Clientes.findOne({_id: idCliente}))
+			clientesSub = instance.subscribe('simplePublish', 'Clientes', {_id: idCliente})
+			if(clientesSub.ready()){
+				instance.clienteActual(Collections.Clientes.findOne({_id: idCliente}))
+			}
 		}
 	})
 })
