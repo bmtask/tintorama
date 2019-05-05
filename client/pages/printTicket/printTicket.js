@@ -178,28 +178,28 @@ Template.printTicket.onCreated(function () {
 
 	//Nuevas Subscriptions
 	let subRemision = instance.subscribe("simplePublish","Remisiones",{"_id":instance.idRemision()})
-	let subConceptos = instance.subscribe("simplePublish","TiposDePago",{})
+	// let subConceptos = instance.subscribe("simplePublish","TiposDePago",{})
 	let subPago = instance.subscribe("simplePublish","Pagos",{"idRemision":instance.idRemision()})
 	let subProductosRemision = instance.subscribe("simplePublish","PrendasRemision",{"idRemision":instance.idRemision()})
-	let subPrendas = instance.subscribe("simplePublish","Prendas",{})
-	let subTiposDePago = instance.subscribe("simplePublish","TiposDePago",{})
-	let subServicios = instance.subscribe("simplePublish","Servicios",{})
+	// let subPrendas = instance.subscribe("simplePublish","Prendas",{})
+	// let subTiposDePago = instance.subscribe("simplePublish","TiposDePago",{})
+	// let subServicios = instance.subscribe("simplePublish","Servicios",{})
 	instance.autorun(function(){
 		if(instance.remision()){
-			let subEtiquetas = instance.subscribe('simplePublish', 'Etiquetas', {idSucursal:instance.remision().idSucursal})
-			if(subEtiquetas.ready()){
+			// let subEtiquetas = instance.subscribe('simplePublish', 'Etiquetas', {idSucursal:instance.remision().idSucursal})
+			// if(subEtiquetas.ready()){
 				let etiqueta = Collections.Etiquetas.findOne({_id: instance.remision().idEtiqueta})
 				if(etiqueta){
 					instance.dict.set("colorEtiqueta", etiqueta.color)
 				}
 				instance.dict.set("consecutivoEtiqueta",instance.remision().numeroConsecutivo)
-			}
+			// }
 		}
 	})
 	
 	//Nuevo autorun
 	instance.autorun(function(){
-		if (subRemision.ready() && subProductosRemision.ready() && subPago.ready() && subConceptos.ready() && subPrendas.ready() && subTiposDePago.ready() && subServicios.ready()) {
+		if (subRemision.ready() && subProductosRemision.ready() && subPago.ready()) {
 
 			instance.remision(Collections.Remisiones.findOne())
 			instance.productosPedido.set(Collections.PrendasRemision.find().fetch())
@@ -237,8 +237,8 @@ Template.printTicket.onCreated(function () {
             }
 
 			instance.productos.set(Collections.Prendas.find().fetch())
-			let subSucursal = instance.subscribe("simplePublish", "Sucursales", {})
-			if (subSucursal.ready()) {
+			// let subSucursal = instance.subscribe("simplePublish", "Sucursales", {})
+			// if (subSucursal.ready()) {
 				instance.sucursal.set(Collections.Sucursales.findOne({_id: instance.remision().idSucursal}))
 				instance.dict.set("sucursal", instance.sucursal.get().nombre)
 				instance.dict.set("direccion", instance.sucursal.get().direccion)
@@ -248,7 +248,7 @@ Template.printTicket.onCreated(function () {
 					instance.logo('/logos/LaundryBox.png')
 				}
 				// instance.dict.set("infoTicket", instance.sucursal.get().infoTicket)
-			}
+			// }
 			cleanProductos(instance)
 
 			instance.dict.set("total", instance.remision().total)

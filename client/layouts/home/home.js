@@ -19,11 +19,20 @@ $(document).keyup(function(e){
 Template.homeLayout.onCreated(function () {
 	let instance = this
 	// instance.catalyzer = new ReactiveField(0)
+	instance.ready = new ReactiveField(false)
 	instance.autorun(function () {
 		// instance.catalyzer()
-		sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
-
-		if (sucursalesSub.ready()) {
+		const sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
+		const subPrendas = instance.subscribe("simplePublish","Prendas",{})
+		const subTiposDePago = instance.subscribe("simplePublish","TiposDePago",{})
+		const subServicios = instance.subscribe("simplePublish","Servicios",{})
+		const diasSub = instance.subscribe('simplePublish', 'Dias', {})
+		const etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', { })
+		if (
+			sucursalesSub.ready() && subPrendas.ready() && subTiposDePago.ready() && subServicios.ready() &&
+			diasSub.ready() && etiquetasSub.ready()
+		) {
+			instance.ready(true)
 		}
 	})
 })
@@ -67,12 +76,12 @@ Template.homeUserSideNav.onCreated(function () {
 	instance.autorun(function () {
 		FlowRouter.watchPathChange()
 		$('.button-collapse').sideNav('hide')
-		sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
+		// sucursalesSub = instance.subscribe('simplePublish', 'Sucursales')
 
-		if (sucursalesSub.ready()) {
-			let nombre = Collections.Sucursales.findOne({_id:window.localStorage.sucursal}).nombre
-			instance.nombreSucursal.set(nombre)
-		}
+		// if (sucursalesSub.ready()) {
+			let nombre = Collections.Sucursales.findOne({_id:window.localStorage.sucursal})
+			instance.nombreSucursal.set(nombre ? nombre.nombre : '')
+		// }
 	})
 })
 

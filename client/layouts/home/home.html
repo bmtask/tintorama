@@ -11,7 +11,11 @@
 	</div>
 	{{> Template.dynamic template=sideNav }}
 	<div class="page-content">
-		{{> Template.dynamic template=content data=contentData}}
+		{{#if instance.ready}}
+			{{> Template.dynamic template=content data=contentData}}
+		{{else}}
+			{{> spinner }}
+		{{/if}}
 		{{> modalSwitchSucursal}}
 	</div>
 </template>

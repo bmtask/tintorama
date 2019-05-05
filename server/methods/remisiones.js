@@ -241,6 +241,11 @@ Meteor.methods({
 		const pagos = Collections.Pagos.find({ idRemision: idRemision }).fetch()
 		return pagos
 	},
+	'getPagosByCorte'(filtro){
+		check(filtro, Match.Optional(Match.OneOf(Object, null)))
+		const pagos = Collections.Pagos.find(filtro).fetch()
+		return pagos
+	},
 	'getServicioSucursalByServicio'(idSerSuc){
 		check(idSerSuc, Match.Optional(Match.OneOf(String, null)))
 		const servicioSucursal = Collections.ServiciosSucursal.findOne({ idServicio: idSerSuc })

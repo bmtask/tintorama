@@ -92,14 +92,14 @@ Template.reportes.onCreated(function(){
 	instance.userRol = instance.user.roles[0] === 'admin' ? 1 : 0 
     
     // let remisionesSub = instance.subscribe('simplePublish', 'Remisiones', {})
-    let sucursalesSub = instance.subscribe('simplePublish', 'Sucursales', {})
+    // let sucursalesSub = instance.subscribe('simplePublish', 'Sucursales', {})
     // let pagosSub = instance.subscribe('simplePublish', 'Pagos', {})
     // let clientesSub = instance.subscribe('simplePublish', 'Clientes', {})
     // let	tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
     
     instance.autorun(function(){
         // instance.sucursales(Collections.Sucursales.find().fetch())
-        if (sucursalesSub.ready()) {
+        // if (sucursalesSub.ready()) {
 			if(instance.userRol){
 				instance.sucursales (Collections.Sucursales.find().fetch())
 			}else{
@@ -113,7 +113,7 @@ Template.reportes.onCreated(function(){
 				}
 				instance.sucursales (Collections.Sucursales.find(filter).fetch())
 			}
-		}
+		// }
     })
     
     instance.view.template.__eventMaps[0] = {

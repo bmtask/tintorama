@@ -44,8 +44,8 @@ Template.remisiones.onCreated(function () {
 	instance.asuetos = new ReactiveField()
 	instance.remisionCerrada = new ReactiveField(false)
 	instance.etiquetaActual = new ReactiveField()
-	const diasSub = instance.subscribe('simplePublish', 'Dias', {}),
-		etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', { })
+	// const diasSub = instance.subscribe('simplePublish', 'Dias', {}),
+	// 	etiquetasSub = instance.subscribe('simplePublish', 'Etiquetas', { })
 	instance.prendaRemisionServicio = new ReactiveField()
 	instance.prendaRemisionCantidadServicio = new ReactiveField()
 	instance.prendaRemisionGrupo = new ReactiveField()
@@ -489,14 +489,14 @@ Template.remisiones.onCreated(function () {
 		// let	categoriasSub = instance.subscribe('simplePublish', 'Categorias', {})
 		// let	prendasSub = instance.subscribe('simplePublish', 'Prendas', {})
 		// let	prendasSucursalSub = instance.subscribe('simplePublish', 'PrendasSucursal', { idSucursal: idSucursal })
-		let	serviciosSub = instance.subscribe('simplePublish', 'Servicios', {})
+		// let	serviciosSub = instance.subscribe('simplePublish', 'Servicios', {})
 		// let	servicioSucursalSub = instance.subscribe('simplePublish', 'ServiciosSucursal', { idSucursal: idSucursal, bloqueado: false })
 		// let	sucursalSub = instance.subscribe('simplePublish', 'Sucursales', { _id: idSucursal })
 		// let	tiposDePagoSub = instance.subscribe('simplePublish', 'TiposDePago', {})
 		// let	asuetosSub = instance.subscribe('simplePublish', 'Asuetos', {})
 		// let	pagosSub = instance.subscribe('simplePublish', 'Pagos', { idRemision: remisionAbierta })
 
-		if (serviciosSub && instance.idCliente()) {
+		if (instance.idCliente()) {
 			instance.subscriptionReady(true)
 			instance.servicios(result.servicios)
 			// instance.servicios(Collections.Servicios.find().fetch())

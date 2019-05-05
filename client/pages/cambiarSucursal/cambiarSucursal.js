@@ -8,8 +8,8 @@ Template.cambiarSucursal.onCreated(function() {
 	instance.user = Meteor.user()
 	instance.userRol = instance.user.roles[0] === 'admin' ? 1 : 0 
 	instance.autorun(function () {
-		const sucursalesSub = instance.subscribe('simplePublish', "Sucursales", {})
-		if (sucursalesSub.ready()) {
+		// const sucursalesSub = instance.subscribe('simplePublish', "Sucursales", {})
+		// if (sucursalesSub.ready()) {
 			if(instance.userRol){
 				instance.sucursales (Collections.Sucursales.find().fetch())
 			}else{
@@ -23,7 +23,7 @@ Template.cambiarSucursal.onCreated(function() {
 				}
 				instance.sucursales (Collections.Sucursales.find(filter).fetch())
 			}
-		}
+		// }
 	});
 })
 
