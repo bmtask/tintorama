@@ -425,12 +425,14 @@
 				{{/unless}}
 			</div>
 			<div class="">
-				{{> tabularTable 
-					table='PagosRemision' 
-					tabularOptions=instance.tablePrendasRemision 
-					id="tablePagosRemision" 
-					selector=(concatObject (instance.idRemision))
-				}}
+					{{#if instance.remisionCerrada }}
+						{{> tabularTable 
+							table='PagosRemision' 
+							tabularOptions=instance.tablePrendasRemision 
+							id="tablePagosRemision" 
+							selector=(concatObject (instance.idRemision))
+						}}
+					{{/if}}
 			</div>
 		<!-- {{/unless}} -->
 	</div>	<!-- END CONTAINER -->
