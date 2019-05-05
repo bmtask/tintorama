@@ -2,7 +2,7 @@ pipeline:
   docker:
     image: plugins/docker
     repo: raymsa/tintorama
-    tags: [ 1.9.3, 1.9, 1, latest ]
+    tags: [ 1.9.4, 1.9, 1, latest ]
     secrets: [ docker_username, docker_password ]
 
 branches: develIntermedio
