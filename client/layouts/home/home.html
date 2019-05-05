@@ -195,20 +195,22 @@
 </template>
 
 <template name="modalSwitchSucursal">
-	{{>modalStyles}}
-	<div id="switchSucursal" class="modal">
-		<div class="modal-header">
-			Seleccionar Sucursal
-		</div>
-		<form class="js-buscar-sucursal-form">
-			<div class="modal-form">
-				{{> tabularTable table='BuscarSucursal' tabularOptions=instance.tableBuscarSucursal id="tablebuscarSucursal"}}
-				<div class="modal-actions">
-					<div class="modal-cancel js-buscar-sucursal-cancel waves-effect waves-proyecto">
-						CANCELAR
+	{{!--
+		{{>modalStyles}}
+		<div id="switchSucursal" class="modal">
+			<div class="modal-header">
+				Seleccionar Sucursal
+			</div>
+			<form class="js-buscar-sucursal-form">
+				<div class="modal-form">
+					{{> tabularTable table='BuscarSucursal' tabularOptions=instance.tableBuscarSucursal id="tablebuscarSucursal"}}
+					<div class="modal-actions">
+						<div class="modal-cancel js-buscar-sucursal-cancel waves-effect waves-proyecto">
+							CANCELAR
+						</div>
 					</div>
 				</div>
-			</div>
-		</form>
-	</div>
+			</form>
+		</div>
+	--}}
 </template>
