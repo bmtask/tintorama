@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: tintoramabeta2
-        image: raymsa/tintorama:2.0.1
+        image: raymsa/tintorama:2.0.2
         env:
           - name: ROOT_URL
             value: http://beta.tintorama.tk
