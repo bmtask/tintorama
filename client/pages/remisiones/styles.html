@@ -384,8 +384,8 @@
 		.resumen-titles {
 			grid-area: titulos;
 			display: grid;
-			grid-template: repeat(4,1fr) / 1fr;
-			grid-template-areas: "subtotal" "cargos" "descuento" "total"
+			grid-template: repeat(5,1fr) / 1fr;
+			grid-template-areas: "subtotal" "cargos" "descuento" "redondeo" "total"
 		}
 		.titleg {
 			display: flex;
@@ -395,8 +395,8 @@
 		.resumen-carta-botones {
 			grid-area: botones;
 			display: grid;
-			grid-template: repeat(4, 1fr) / 1fr;
-			grid-template-areas: "." "cargos" "descuento" "total";
+			grid-template: repeat(5, 1fr) / 1fr;
+			grid-template-areas: "." "cargos" "descuento" "redondeo" "total";
 		}
 		.resumen-carta-botones-cargos {
 			display: flex;
@@ -447,8 +447,8 @@
 		.resumen-valores {
 			grid-area: valores;
 			display: grid;
-			grid-template: repeat(4, 1fr) / 1fr;
-			grid-template-areas: "subtotal" "cargos" "descuento" "total"
+			grid-template: repeat(5, 1fr) / 1fr;
+			grid-template-areas: "subtotal" "cargos" "descuento" "redondeo" "total"
 		}
 		.resumen-valores>div{
 			display: flex;
@@ -463,6 +463,9 @@
 		}
 		.grid-descuento {
 			grid-area: descuento;
+		}
+		.grid-redondeo {
+			grid-area: redondeo;
 		}
 		.grid-total {
 			grid-area: total;

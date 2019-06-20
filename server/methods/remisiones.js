@@ -328,11 +328,30 @@ Meteor.methods({
 		const sucursal = Collections.Sucursales.findOne({ _id: idSucursal })
 		const cliente = Collections.Clientes.findOne({ _id: idCliente })
 		const remisionAbierta = Collections.Remisiones.findOne({ _id: idRemision })
-		// let subtotal = 0
-		// for (let x of prendasRemision) {
-		// 	subtotal = subtotal + x.importe
-		// }
-		// subtotal = subtotal.toFixed(2)
+		let subtotalCalculado = 0
+		let redondeo = 0
+		for (let x of prendasRemision) {
+			subtotalCalculado = subtotalCalculado + x.importe
+		}
+		subtotalCalculado = parseFloat(subtotalCalculado.toFixed(2))
+		let totalCalculado = subtotalCalculado + cargo - descuentoTotal
+		const getDecimals = Math.round((parseFloat(totalCalculado).toFixed(2)-parseFloat(totalCalculado).toFixed()) * 100)
+		switch(true){
+			case (getDecimals === 0):
+				redondeo = 0
+			break
+			case (getDecimals <= 49):
+				redondeo = (-1) * (getDecimals / 100)
+			break;
+			case (getDecimals <= 99):
+				redondeo = 1 - (getDecimals / 100)
+			break;
+			default: 
+				redondeo = 0
+			break;
+		}
+		totalCalculado = subtotalCalculado + cargo - descuentoTotal + redondeo
+		console.log(totalCalculado, subtotalCalculado, redondeo, remisionAbierta._id)
 		// return prendasRemision
 		if (prendasRemision.length == 0) {
 			return {
@@ -371,7 +390,7 @@ Meteor.methods({
 					if (remisionAbierta.estado === 1 || remisionAbierta.estado === 2) {
 						// REMISIÓN EN EDICIÓN
 						const adeudoViejo = remisionAbierta.adeudo * (0 - 1)
-						adeudoNuevo = total - adeudoViejo - remisionAbierta.total
+						adeudoNuevo = totalCalculado - adeudoViejo - remisionAbierta.total
 						entregadoNuevo = remisionAbierta.entregado
 						folioNuevo = remisionAbierta.folio
 						consecutivoSucursal = { $set: { consecutivo: sucursal.consecutivo } }
@@ -388,7 +407,7 @@ Meteor.methods({
 						// REMISIÓN NUEVA
 						const siglasFolio = sucursal.siglas,
 							consecutivoFolio = sucursal.consecutivo
-						adeudoNuevo = total
+						adeudoNuevo = totalCalculado
 						estadoNuevo = 1
 						entregadoNuevo = false
 						folioNuevo = siglasFolio + consecutivoFolio
@@ -404,20 +423,21 @@ Meteor.methods({
 					if (adeudoNuevo >= 0) {
 						const data = {
 							$set: {
-								total: total,
-								adeudo: adeudoNuevo,
-								subtotal: subtotal,
-								cargo: cargo,
-								descuento: descuentoTotal,
-								fechaEntrega: fechaEntrega,
-								idEtiqueta: idEtiquetaNueva,
-								numeroConsecutivo: numeroConsecutivoNuevo,
-								folio: folioNuevo,
-								entregado: entregadoNuevo,
-								estado: estadoNuevo,
-								idSucursal: idSucursal,
-								fechaCreacion: moment().format('YYYY/MM/DD'),
-								fechaPagado: fechaPagado
+								total				: totalCalculado,
+								adeudo				: adeudoNuevo,
+								subtotal			: subtotalCalculado,
+								redondeo			: redondeo,
+								cargo				: cargo,
+								descuento			: descuentoTotal,
+								fechaEntrega		: fechaEntrega,
+								idEtiqueta			: idEtiquetaNueva,
+								numeroConsecutivo	: numeroConsecutivoNuevo,
+								folio				: folioNuevo,
+								entregado			: entregadoNuevo,
+								estado				: estadoNuevo,
+								idSucursal			: idSucursal,
+								fechaCreacion		: moment().format('YYYY/MM/DD'),
+								fechaPagado			: fechaPagado
 							}
 						}
 						const consecutivoEtiqueta = { $set: { numerosConsecutivos: newConsecutivoArray } }

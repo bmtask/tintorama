@@ -32,6 +32,7 @@ Template.remisiones.onCreated(function () {
 	instance.idRemision = new ReactiveField(false)
 	instance.idPrendaRemision = new ReactiveField(false)
 	instance.cargo = new ReactiveField(0)
+	instance.redondeo = new ReactiveField(0)
 	instance.descuento = new ReactiveField(0)
 	instance.descuentoPorcentual = new ReactiveField(0)
 	instance.descuentoContado = new ReactiveField(0)
@@ -174,6 +175,7 @@ Template.remisiones.onCreated(function () {
 				instance.remisionAdeudo(instance.remisionAbierta().adeudo.toFixed(2))
 				instance.descuentoContado(instance.remisionAbierta().descuento)
 				instance.cargo(instance.remisionAbierta().cargo)
+				instance.redondeo(instance.remisionAbierta().redondeo ? instance.remisionAbierta().redondeo : 0)
 				let abono = instance.remisionAbierta().total - instance.remisionAbierta().adeudo,
 					estadoRemision = instance.remisionAbierta().estado,
 					entragado = instance.remisionAbierta().entregado
@@ -649,7 +651,8 @@ Template.remisiones.onCreated(function () {
 			const subtotal = instance.subtotal(),
 				cargo = instance.cargo() * (0 - 1),
 				descuento = instance.descuentoTotal(),
-				suma = subtotal - cargo - descuento
+				redondeo = (-1) * instance.redondeo()
+				suma = subtotal - cargo - descuento - redondeo
 			// Se hizo negativo cargo porque si no al sumar cargo daba NaN
 			return parseFloat(suma.toFixed(2))
 		}
