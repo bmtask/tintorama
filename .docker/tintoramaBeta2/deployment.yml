@@ -17,10 +17,10 @@ spec:
     spec:
       containers:
       - name: tintoramabeta2
-        image: raymsa/tintorama:2.0.2
+        image: raymsa/tintorama:2.0.5
         env:
           - name: ROOT_URL
-            value: http://beta.tintorama.tk
+            value: http://beta2.tintorama.tk
           - name: MONGO_URL
             value: mongodb://165.227.254.62:27017/tintorama
           - name: MONGO_OPLOG_URL
