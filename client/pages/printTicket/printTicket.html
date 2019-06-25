@@ -242,7 +242,11 @@
 							<td>Descuento Total</td>
 							<td>$ {{ getCurrency (instance.dict.get "descuentoTotal") }}</td>
 						</tr>
-						{{/if}}
+                        {{/if}}
+                        <tr>
+	                        <td>Redondeo</td>
+	                        <td>$ {{ getCurrency (instance.dict.get "redondeo") }}</td>
+	                    </tr>
 						{{#if instance.dict.get "pagoPendiente"}}
 						<tr>
 							<td>Pago Pendiente</td>
@@ -541,7 +545,11 @@
 									<td>Descuento Total</td>
 									<td>$ {{ getCurrency (instance.dict.get "descuentoTotal") }}</td>
 								</tr>
-								{{/if}}
+                                {{/if}}
+                                <tr>
+                                    <td>Redondeo</td>
+                                    <td>$ {{ getCurrency (instance.dict.get "redondeo") }}</td>
+                                </tr>
 								{{#if instance.dict.get "pagoPendiente"}}
 								<tr>
 									<td>Pago Pendiente</td>
@@ -842,7 +850,11 @@
 									<td>Descuento Total</td>
 									<td>$ {{ getCurrency (instance.dict.get "descuentoTotal") }}</td>
 								</tr>
-								{{/if}}
+                                {{/if}}
+                                <tr>
+                                    <td>Redondeo</td>
+                                    <td>$ {{ getCurrency (instance.dict.get "redondeo") }}</td>
+                                </tr>
 								{{#if instance.dict.get "pagoPendiente"}}
 								<tr>
 									<td>Pago Pendiente</td>

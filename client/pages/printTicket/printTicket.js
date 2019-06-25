@@ -252,7 +252,8 @@ Template.printTicket.onCreated(function () {
 			cleanProductos(instance)
 
 			instance.dict.set("total", instance.remision().total)
-			instance.dict.set("cargo", instance.remision().cargo)
+            instance.dict.set("cargo", instance.remision().cargo)
+            instance.dict.set("redondeo", instance.remision().redondeo)
 			instance.dict.set("pagoPendiente", instance.remision().adeudo)
 			instance.dict.set("fecha", instance.remision().fechaEntrega)
 
