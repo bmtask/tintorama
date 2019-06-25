@@ -335,14 +335,19 @@ Meteor.methods({
 		}
 		subtotalCalculado = parseFloat(subtotalCalculado.toFixed(2))
 		let totalCalculado = subtotalCalculado + cargo - descuentoTotal
-		const getDecimals = Math.round((parseFloat(totalCalculado).toFixed(2)-parseFloat(totalCalculado).toFixed()) * 100)
+        // const getDecimals = Math.round((parseFloat(totalCalculado).toFixed(2)-parseFloat(totalCalculado).toFixed()) * 100)
+        const getDecimals = Math.round((parseFloat(totalCalculado).toFixed(2)-Math.trunc(totalCalculado)) * 100)
+        // console.log(getDecimals, parseFloat(totalCalculado).toFixed(2), Math.trunc(totalCalculado))
 		switch(true){
 			case (getDecimals === 0):
 				redondeo = 0
 			break
 			case (getDecimals <= 49):
 				redondeo = (-1) * (getDecimals / 100)
-			break;
+            break;
+            case (getDecimals === 50):
+                redondeo = 0
+            break;
 			case (getDecimals <= 99):
 				redondeo = 1 - (getDecimals / 100)
 			break;
@@ -378,7 +383,10 @@ Meteor.methods({
 					dia = Collections.Dias.findOne({ dia: day })
 				} else {
 					dia = Collections.Dias.findOne({ dia: 0 })
-				}
+                }
+                if (!sucursal.etiquetas || !sucursal.etiquetas[`${dia._id}`]) {
+                    throw new Meteor.Error("No se cuenta con etiqueta")
+                }
 				remisionAbierta.numPrendas = prendasRemision.length
 				const idEtiqueta = sucursal.etiquetas[`${dia._id}`],
 					etiqueta = Collections.Etiquetas.findOne({ _id: idEtiqueta }),
