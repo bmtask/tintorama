@@ -2049,32 +2049,38 @@ Template.remisiones.onCreated(function () {
 
 			console.log('click terminar')
 
-			const terminarRemision = await callMethod('terminarRemision', instance.idRemision().idRemision, 
-				idCliente._id, idSucursal, fechaEntrega, subtotal, total, cargo, descuentoTotal)
+            try{
+                const terminarRemision = await callMethod('terminarRemision', instance.idRemision().idRemision, 
+                    idCliente._id, idSucursal, fechaEntrega, subtotal, total, cargo, descuentoTotal)
 
-			console.log(terminarRemision)
-			if(terminarRemision && terminarRemision.result){
-				Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
-				instance.descuento(0)
-				instance.descuentoTotal(0)
-				instance.descuentoContado(0)
-				instance.descuentoPorcentual(0)
-				window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
-				window.localStorage.removeItem("remisionPendiente")
-				instance.idRemisionAbierta('')
-				instance.remisionCerrada(true)
-				instance.cancelarLock(false)
-				instance.editLock(false)
-				//revisar si es necesario
-				// instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
-				instance.catalyzer(2)
-				instance.catalyzer2(2)
-				location.reload()
-			}else if(terminarRemision && !terminarRemision.result){
-				Materialize.toast(terminarRemision.error, 3000, 'red')
-			}else{
-				Materialize.toast('Error inesperado', 3000, 'red')
-			}
+                console.log(terminarRemision)
+                if(terminarRemision && terminarRemision.result){
+                    Materialize.toast('Remisión finalizada exitosamente', 2000, 'green')
+                    instance.descuento(0)
+                    instance.descuentoTotal(0)
+                    instance.descuentoContado(0)
+                    instance.descuentoPorcentual(0)
+                    window.localStorage.remisionAbierta = window.localStorage.remisionPendiente
+                    window.localStorage.removeItem("remisionPendiente")
+                    instance.idRemisionAbierta('')
+                    instance.remisionCerrada(true)
+                    instance.cancelarLock(false)
+                    instance.editLock(false)
+                    //revisar si es necesario
+                    // instance.remisionAbierta(Collections.Remisiones.findOne({ _id: window.localStorage.remisionAbierta }))
+                    instance.catalyzer(2)
+                    instance.catalyzer2(2)
+                    location.reload()
+                }else if(terminarRemision && !terminarRemision.result){
+                    Materialize.toast(terminarRemision.error, 3000, 'red')
+                }else{
+                    Materialize.toast('Error inesperado', 3000, 'red')
+                }
+            } catch (error) {
+                // console.log('this is an error', error)
+                Materialize.toast(error.message, 3000, 'red')
+            }
+			
 
 			// if (prendasRemision.length == 0) {
 			// 	Materialize.toast('No se pueden terminar remisiones sin servicios asignados', 3000, 'red')
