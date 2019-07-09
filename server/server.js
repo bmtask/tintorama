@@ -44,26 +44,26 @@ Kadira.connect('LvRCTTEMHu4b3vYsc', 'af5a0cd1-f59a-46d0-b1ef-2fe613268447',{
 
 Meteor.startup(function() {
 
-  SyncedCron.add({
-  		name: 'Generar Facturas Globales',
-  		schedule: function(parser) {
-  			// parser is a later.parse object
-  			// return parser.text('at 04:08 pm');
-  			return parser.text('at 5:50 am');
-  		},
-  		job: function() {
-  			Meteor.call('cronJob_facturasGlobales', (callError, callResult) => {
-  				if (callError) {
-  					console.log(callError)
-  				}
-  				if (callResult) {
+//   SyncedCron.add({
+//   		name: 'Generar Facturas Globales',
+//   		schedule: function(parser) {
+//   			// parser is a later.parse object
+//   			// return parser.text('at 04:08 pm');
+//   			return parser.text('at 5:50 am');
+//   		},
+//   		job: function() {
+//   			Meteor.call('cronJob_facturasGlobales', (callError, callResult) => {
+//   				if (callError) {
+//   					console.log(callError)
+//   				}
+//   				if (callResult) {
 
-  				}
-  			}) // END METHOD
-  		}//END JOB FUNCTION
-  })//END CRON JOB FACTURAS GLOBALES
+//   				}
+//   			}) // END METHOD
+//   		}//END JOB FUNCTION
+//   })//END CRON JOB FACTURAS GLOBALES
 
-  SyncedCron.start()
+//   SyncedCron.start()
 
 	let idSuc, idSer
 	//Crear Admin
