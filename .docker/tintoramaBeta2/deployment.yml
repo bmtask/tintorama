@@ -6,7 +6,7 @@ metadata:
   labels:
     app: tintoramabeta2
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: tintoramabeta2
@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: tintoramabeta2
-        image: raymsa/tintorama:2.0.5
+        image: raymsa/tintorama:2.0.6
         env:
           - name: ROOT_URL
             value: http://beta2.tintorama.tk
@@ -25,5 +25,7 @@ spec:
             value: mongodb://165.227.254.62:27017/tintorama
           - name: MONGO_OPLOG_URL
             value: mongodb://165.227.254.62:27017/local
+          - name: NODE_OPTIONS
+            value: --max-old-space-size=3072
           - name: PORT
             value: '80'
