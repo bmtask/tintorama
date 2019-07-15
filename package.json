@@ -6,6 +6,9 @@
     "postinstall": "node ./private/submoduleInstall.js",
     "submoduleUpdate": "node ./private/submoduleUpdate.js"
   },
+  "config": {
+    "unsafe-perm":true
+  },
   "dependencies": {
     "atob": "^2.0.3",
     "autonumeric": "^2.0.12",
