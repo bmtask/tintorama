@@ -20,4 +20,12 @@
 # EXPOSE 80
 # ENTRYPOINT bash $METEORD_DIR/run_app.sh
 
-FROM bmtask/meteord-alpine:1.6.0.1-onbuild
+# FROM bmtask/meteord-alpine:1.6.0.1-onbuild
+FROM bmtask/meteord2:onbuild
+
+#RUN apt-get update && apt-get install -y --no-install-recommends apt-utils
+
+# ENV METEORD_DIR /opt/divinata
+# COPY scripts $METEORD_DIR
+
+# RUN bash $METEORD_DIR/lib/timezone.sh
