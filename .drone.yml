@@ -2,7 +2,7 @@ pipeline:
   docker:
     image: plugins/docker
     repo: raymsa/tintorama
-    tags: [ 2.2.0, 2.2, 2, latest ]
+    tags: [ 2.3.0, 2.3, 2, latest ]
     secrets: [ docker_username, docker_password ]
 
 branches: develSubsUnify
