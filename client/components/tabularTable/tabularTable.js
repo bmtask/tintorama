@@ -312,16 +312,16 @@ Template.tabularTable.onRendered(function () {
 					i = "Users"
 				}
 				instance[`collection_${i}`] = new ReactiveField(null)
-				instance.autorun(computation => {
-					instance[`tabularSub_${i}`] = instance.subscribe('simplePublish', i, {}, { fields: { _id: 1 } })
-					instance[`collection_${i}`](Collections[i].find().fetch())
-					if (instance[`tabularSub_${i}`].ready() && instance[`collection_${i}`]) {
-						instance.selector({ _id: "FAKE" })
-						Meteor.setTimeout(() => {
-							instance.selector({})
-						}, 50)
-					}
-				})
+				// instance.autorun(computation => {
+				// 	instance[`tabularSub_${i}`] = instance.subscribe('simplePublish', i, {}, { fields: { _id: 1 } })
+				// 	instance[`collection_${i}`](Collections[i].find().fetch())
+				// 	if (instance[`tabularSub_${i}`].ready() && instance[`collection_${i}`]) {
+				// 		instance.selector({ _id: "FAKE" })
+				// 		Meteor.setTimeout(() => {
+				// 			instance.selector({})
+				// 		}, 50)
+				// 	}
+				// })
 			}
 		}
 	})
