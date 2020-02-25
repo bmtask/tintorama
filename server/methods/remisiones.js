@@ -78,7 +78,7 @@ Meteor.methods({
 				}
 			break;
 			case 'cancelar':
-				if (data=="canrem") {
+				if (data=="cancelrem") {
 					return true
 				} else {
 					throw new Meteor.Error("Contraseña Equivocada", 'Contraseña Equivocada')
