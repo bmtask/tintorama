@@ -42,8 +42,35 @@ Meteor.methods({
                     total = total + i.cantidad
                 }
             }
+            // console.log(dataReportesShow)
+            dataReportesShow.sort(function(a, b){
+                if(a[0] < b[0]) { return -1 }
+                if(a[0] > b[0]) { return 1 }
+                return 0
+            })
             showTablePagos = true
         } else if(searchData.tipoReporte == 'entregadas'){
+            console.log(searchData)
+            // dataReporte = Collections.Remisiones.aggregate([
+            //     {
+            //         $project: {
+            //             dateFechaEntregado: {
+            //                 $dateFromString: {
+            //                     dateString: '$fechaEntregada',
+            //                     timezone: 'america/mexico_city'
+            //                 }
+            //             }
+            //         }
+            //     },
+            //     {
+            //         $match:{
+            //             idSucursal: 'wkCtkPRyofgbfGAQv',
+            //             entregado: true,
+            //             folio: { $exists: true }
+            //         }
+            //     }
+            // ])
+
             dataReporte = Collections.Remisiones.find({
                 entregado: true,
                 idSucursal: searchData.idSucursal, 
