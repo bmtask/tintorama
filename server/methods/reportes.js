@@ -50,33 +50,49 @@ Meteor.methods({
             })
             showTablePagos = true
         } else if(searchData.tipoReporte == 'entregadas'){
-            console.log(searchData)
-            // dataReporte = Collections.Remisiones.aggregate([
-            //     {
-            //         $project: {
-            //             dateFechaEntregado: {
-            //                 $dateFromString: {
-            //                     dateString: '$fechaEntregada',
-            //                     timezone: 'america/mexico_city'
-            //                 }
-            //             }
-            //         }
-            //     },
-            //     {
-            //         $match:{
-            //             idSucursal: 'wkCtkPRyofgbfGAQv',
-            //             entregado: true,
-            //             folio: { $exists: true }
-            //         }
-            //     }
-            // ])
+            // console.log(searchData)
+            let dataReporte = Collections.Remisiones.aggregate([
+                {
+                    $project: {
+                        dateFechaEntregado: {
+                            $dateFromString: {
+                                dateString: '$fechaEntregada',
+                                timezone: 'America/Monterrey'
+                            }
+                        },
+                        idSucursal: 1,
+                        entregado: 1,
+                        folio: 1,
+                        createdAt: 1,
+                        fechaEntrega: 1,
+                        fechaEntregada: 1,
+                        fechaCreacion: 1,
+                        total: 1,
+                        idCliente: 1
+                    }
+                },
+                {
+                    $match:{
+                        idSucursal: 'wkCtkPRyofgbfGAQv',
+                        entregado: true,
+                        folio: { $exists: true },
+                        dateFechaEntregado: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal}
+                    }
+                },
+                { 
+                    $sort : { 
+                        folio : 1 
+                    } 
+                }
+            ])
+            // console.log(dataReporte)
 
-            dataReporte = Collections.Remisiones.find({
-                entregado: true,
-                idSucursal: searchData.idSucursal, 
-                createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal},
-                folio: { $exists: true }
-            }, { sort: { folio: 1 }}).fetch()
+            // dataReporte = Collections.Remisiones.find({
+            //     entregado: true,
+            //     idSucursal: searchData.idSucursal, 
+            //     createdAt: {$gte: searchData.fechaInicio, $lte: searchData.fechaFinal},
+            //     folio: { $exists: true }
+            // }, { sort: { folio: 1 }}).fetch()
             
             for (let i of dataReporte) {
                 let nombre = Collections.Clientes.find({_id: i.idCliente}).fetch()
