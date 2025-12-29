@@ -12,10 +12,10 @@ import { Collections, Schemas, TabularTables } from "/lib/collections/schema.js"
 
 var client = s3.createClient({
 	s3Client: new AWS.S3({
-		accessKeyId: "AKIAJAKAVLU3NGCEUQQQ",
-		secretAccessKey: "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",
-		bucket: "bmttintorama",
-		region: "us-east-2",
+		accessKeyId: process.env.S3_UPLOAD_KEY,
+		secretAccessKey: process.env.S3_UPLOAD_SECRET,
+		bucket: process.env.S3_UPLOAD_BUCKET,
+		region: process.env.S3_UPLOAD_REGION,
 	})
 })
 
@@ -260,10 +260,10 @@ Meteor.methods({
 			futFactura = new Future(),
 			Putter = Npm.require('base64-string-s3'),
 			options = { 
-				key: 'AKIAJAKAVLU3NGCEUQQQ',
-				secret: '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',
-				bucket: 'bmttintorama',
-				region: 'us-east-2'
+				key: process.env.S3_UPLOAD_KEY,
+				secret: process.env.S3_UPLOAD_SECRET,
+				bucket: process.env.S3_UPLOAD_BUCKET,
+				region: process.env.S3_UPLOAD_REGION
 			},
 			putterXML = new Putter2(options),
 			putterPDF = new Putter2(options)

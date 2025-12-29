@@ -6,18 +6,18 @@ Future = Npm.require('fibers/future');
 import {Users} from "meteor-user-roles";
 
 S3.config = {
-    key: 'AKIAJAKAVLU3NGCEUQQQ',
-    secret: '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',
-    bucket: 'bmttintorama',
-    region: 'us-east-2' // Only needed if not "us-east-1" or "us-standard"
+    key: process.env.S3_UPLOAD_KEY,
+    secret: process.env.S3_UPLOAD_SECRET,
+    bucket: process.env.S3_UPLOAD_BUCKET,
+    region: process.env.S3_UPLOAD_REGION // Only needed if not "us-east-1" or "us-standard"
 };
 
 /**
  * Inicio de facebook login
  */
 	Meteor.settings.facebook={
-		appId:"172109233319431",
-		secret:"729d926c25b7f377fb5ea313d8825878"
+		appId: process.env.FACEBOOK_APP_ID,
+		secret: process.env.FACEBOOK_APP_SECRET
 	}
 	Meteor.settings.public={
 		facebook: {
